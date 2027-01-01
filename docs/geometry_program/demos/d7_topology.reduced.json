@@ -73,7 +73,7 @@
    "id": "T6",
    "what": "compliance of the CAD part without correction over that of the density: what smoothing costs",
    "reason": "five per cent is what a designer would take",
-   "value": 1.0006442131919475,
+   "value": 1.0193657043173427,
    "unit": "",
    "beside": null,
    "by": "",
@@ -97,7 +97,7 @@
    "id": "T8",
    "what": "compliance of the final part in Netgen and NGSolve over ours, larger difference of the two cases",
    "reason": "another mesh from the STEP file and another solver",
-   "value": 0.0021002179537036314,
+   "value": 0.0021002179535610788,
    "unit": "",
    "beside": null,
    "by": "",
@@ -109,11 +109,11 @@
    "id": "T9",
    "what": "first natural frequency in Netgen and NGSolve over ours",
    "reason": "as T8",
-   "value": 4441.095830452958,
+   "value": 4441.0958304528485,
    "unit": "Hz",
    "beside": 4437.379105483224,
    "by": "this library",
-   "off": 0.0008375946434555637,
+   "off": 0.0008375946434309167,
    "limit": "within 0.01",
    "verdict": "PASS"
   },
@@ -121,11 +121,11 @@
    "id": "T10",
    "what": "compliance in NGSolve on a finer mesh and on this one",
    "reason": "convergence of the judge",
-   "value": 40.369595445696326,
+   "value": 40.3695954457,
    "unit": "N mm",
-   "beside": 40.37055259256303,
+   "beside": 40.37055259256999,
    "by": "another program",
-   "off": -2.3709035552821334e-05,
+   "off": -2.3709035634311704e-05,
    "limit": "within 0.01",
    "verdict": "PASS"
   },
@@ -157,7 +157,7 @@
    "id": "T13",
    "what": "compliance of a plain ribbed arm of the same mass over that of the final part",
    "reason": "otherwise optimization is not worth it",
-   "value": 2.3854355876748845,
+   "value": 2.385435587674857,
    "unit": "",
    "beside": null,
    "by": "",
@@ -187,14 +187,14 @@
    "error": null
   },
   "compliance of the density": {
-   "value": 42.77736779571565,
+   "value": 41.99172618724935,
    "unit": "N mm",
    "by": "this library",
    "stage": "smooth field",
    "error": null
   },
   "cost of the CAD part": {
-   "value": 1.0006442131919475,
+   "value": 1.0193657043173427,
    "unit": "",
    "by": "this library",
    "stage": "CAD solid, corrected by its mechanics",
@@ -313,28 +313,28 @@
    "error": null
   },
   "other compliance": {
-   "value": 40.37055259256303,
+   "value": 40.37055259256999,
    "unit": "N mm",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "other compliance off": {
-   "value": 0.0021002179537036314,
+   "value": 0.0021002179535610788,
    "unit": "",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "other frequency": {
-   "value": 4441.095830452958,
+   "value": 4441.0958304528485,
    "unit": "Hz",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "other compliance fine": {
-   "value": 40.369595445696326,
+   "value": 40.3695954457,
    "unit": "N mm",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
@@ -348,7 +348,7 @@
    "error": null
   },
   "plain over final": {
-   "value": 2.3854355876748845,
+   "value": 2.385435587674857,
    "unit": "",
    "by": "another program",
    "stage": "a plain arm of the same mass",
@@ -358,37 +358,37 @@
  "stages": [
   {
    "stage": "densities",
-   "seconds": 21.8,
+   "seconds": 30.6,
    "left out": ""
   },
   {
    "stage": "smooth field",
-   "seconds": 71.6,
+   "seconds": 80.2,
    "left out": ""
   },
   {
    "stage": "CAD solid, corrected by its mechanics",
-   "seconds": 610.7,
+   "seconds": 821.7,
    "left out": ""
   },
   {
    "stage": "mechanics of the final part",
-   "seconds": 267.6,
+   "seconds": 533.8,
    "left out": ""
   },
   {
    "stage": "in FreeCAD",
-   "seconds": 8.0,
+   "seconds": 13.9,
    "left out": ""
   },
   {
    "stage": "in Netgen and NGSolve",
-   "seconds": 85.6,
+   "seconds": 216.8,
    "left out": ""
   },
   {
    "stage": "a plain arm of the same mass",
-   "seconds": 5.7,
+   "seconds": 17.6,
    "left out": ""
   }
  ],
@@ -403,9 +403,9 @@
  ],
  "verdict": "PASS",
  "files": {
-  "arm.step": "d31020389f88145c",
-  "arm.FCStd": "8454dd20d92b69f3",
-  "plain_arm.step": "f64b011ceb26ab75"
+  "arm.step": "3c1650244f53900f",
+  "arm.FCStd": "87acfe20cc03d03b",
+  "plain_arm.step": "fecb3f470cb50e88"
  },
  "kept": {},
  "machine": {

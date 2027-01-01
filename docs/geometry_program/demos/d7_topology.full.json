@@ -49,11 +49,11 @@
    "id": "T4",
    "what": "volume of the CAD part over that of the finished density",
    "reason": "mass is what was optimized",
-   "value": 0.9996287972353307,
+   "value": 0.9993605525311369,
    "unit": "",
    "beside": 1.0,
    "by": "closed form",
-   "off": -0.00037120276466928726,
+   "off": -0.0006394474688631302,
    "limit": "within 0.02",
    "verdict": "PASS"
   },
@@ -61,11 +61,11 @@
    "id": "T5",
    "what": "volume that FreeCAD measures on the STEP file over ours",
    "reason": "another program reads the file",
-   "value": 1.000000050813548,
+   "value": 1.0000000000999185,
    "unit": "",
    "beside": 1.0,
    "by": "closed form",
-   "off": 5.0813548035932854e-08,
+   "off": 9.991851790402961e-11,
    "limit": "within 1e-05",
    "verdict": "PASS"
   },
@@ -73,7 +73,7 @@
    "id": "T6",
    "what": "compliance of the CAD part without correction over that of the density: what smoothing costs",
    "reason": "five per cent is what a designer would take",
-   "value": 1.0007685313210568,
+   "value": 1.0026288444688698,
    "unit": "",
    "beside": null,
    "by": "",
@@ -85,7 +85,7 @@
    "id": "T7",
    "what": "compliance with the corrected surface over that without",
    "reason": "GP_G10d found more",
-   "value": 0.889532552801602,
+   "value": 0.8889707763857211,
    "unit": "",
    "beside": null,
    "by": "",
@@ -97,7 +97,7 @@
    "id": "T8",
    "what": "compliance of the final part in Netgen and NGSolve over ours, larger difference of the two cases",
    "reason": "another mesh from the STEP file and another solver",
-   "value": 0.0027197205687260473,
+   "value": 0.0030763667292205144,
    "unit": "",
    "beside": null,
    "by": "",
@@ -109,11 +109,11 @@
    "id": "T9",
    "what": "first natural frequency in Netgen and NGSolve over ours",
    "reason": "as T8",
-   "value": 4599.584381739503,
+   "value": 4598.097651247799,
    "unit": "Hz",
-   "beside": 4595.258691464353,
+   "beside": 4592.930771650587,
    "by": "this library",
-   "off": 0.000941337706011014,
+   "off": 0.0011249635263619329,
    "limit": "within 0.01",
    "verdict": "PASS"
   },
@@ -121,11 +121,11 @@
    "id": "T10",
    "what": "compliance in NGSolve on a finer mesh and on this one",
    "reason": "convergence of the judge",
-   "value": 38.4317973871292,
+   "value": 38.50780896413987,
    "unit": "N mm",
-   "beside": 38.4069101666753,
+   "beside": 38.4782163617443,
    "by": "another program",
-   "off": 0.0006479880924004089,
+   "off": 0.0007690741721850802,
    "limit": "within 0.01",
    "verdict": "PASS"
   },
@@ -133,7 +133,7 @@
    "id": "T11",
    "what": "stress of the working loads that a thousandth of the volume exceeds, times the factor, over the yield stress",
    "reason": "what the part has to have; single points at sharp corners of the bolts are not judged",
-   "value": 0.28541810708706894,
+   "value": 0.28620060673094844,
    "unit": "",
    "beside": null,
    "by": "",
@@ -145,7 +145,7 @@
    "id": "T12",
    "what": "lowest frequency over the required one",
    "reason": "what the part has to have",
-   "value": 5.105842990515948,
+   "value": 5.103256412945097,
    "unit": "",
    "beside": null,
    "by": "",
@@ -157,7 +157,7 @@
    "id": "T13",
    "what": "compliance of a plain ribbed arm of the same mass over that of the final part",
    "reason": "otherwise optimization is not worth it",
-   "value": 2.566354662089043,
+   "value": 2.57087753513913,
    "unit": "",
    "beside": null,
    "by": "",
@@ -169,7 +169,7 @@
    "id": "T14",
    "what": "compliance of the final part over the least that any body of its volume can have which is held no further out than the bosses reach",
    "reason": "a part that is stiffer than possible has a wrong support; the reduced runs with the first drawing had one",
-   "value": 8.24584985842094,
+   "value": 8.249300045498595,
    "unit": "",
    "beside": null,
    "by": "",
@@ -187,28 +187,28 @@
    "error": null
   },
   "compliance of the density": {
-   "value": 43.24917301751883,
+   "value": 43.292326028073006,
    "unit": "N mm",
    "by": "this library",
    "stage": "smooth field",
    "error": null
   },
   "cost of the CAD part": {
-   "value": 1.0007685313210568,
+   "value": 1.0026288444688698,
    "unit": "",
    "by": "this library",
    "stage": "CAD solid, corrected by its mechanics",
    "error": null
   },
   "gain": {
-   "value": 0.889532552801602,
+   "value": 0.8889707763857211,
    "unit": "",
    "by": "this library",
    "stage": "CAD solid, corrected by its mechanics",
    "error": null
   },
   "volume kept": {
-   "value": 0.9996287972353307,
+   "value": 0.9993605525311369,
    "unit": "",
    "by": "this library",
    "stage": "CAD solid, corrected by its mechanics",
@@ -229,7 +229,7 @@
    "error": null
   },
   "faces": {
-   "value": 1708.0,
+   "value": 1712.0,
    "unit": "",
    "by": "this library",
    "stage": "CAD solid, corrected by its mechanics",
@@ -250,105 +250,105 @@
    "error": null
   },
   "mass": {
-   "value": 53.266708871308445,
+   "value": 53.17068268341625,
    "unit": "g",
    "by": "this library",
    "stage": "mechanics of the final part",
    "error": null
   },
   "compliance": {
-   "value": 38.501113869886524,
+   "value": 38.5867853707466,
    "unit": "N mm",
    "by": "this library",
    "stage": "mechanics of the final part",
    "error": null
   },
   "over the least possible": {
-   "value": 8.24584985842094,
+   "value": 8.249300045498595,
    "unit": "",
    "by": "this library",
    "stage": "mechanics of the final part",
    "error": null
   },
   "frequency": {
-   "value": 4595.258691464353,
+   "value": 4592.930771650587,
    "unit": "Hz",
    "by": "this library",
    "stage": "mechanics of the final part",
    "error": null
   },
   "strength used": {
-   "value": 0.28541810708706894,
+   "value": 0.28620060673094844,
    "unit": "",
    "by": "this library",
    "stage": "mechanics of the final part",
    "error": null
   },
   "frequency margin": {
-   "value": 5.105842990515948,
+   "value": 5.103256412945097,
    "unit": "",
    "by": "this library",
    "stage": "mechanics of the final part",
    "error": null
   },
   "surface that hangs over by more than 45 degrees": {
-   "value": 0.1474379654400006,
+   "value": 0.14688961790926008,
    "unit": "",
    "by": "this library",
    "stage": "mechanics of the final part",
    "error": null
   },
   "volume in FreeCAD": {
-   "value": 1.000000050813548,
+   "value": 1.0000000000999185,
    "unit": "",
    "by": "another program",
    "stage": "in FreeCAD",
    "error": null
   },
   "unknowns of NGSolve": {
-   "value": 353943.0,
+   "value": 358347.0,
    "unit": "",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "other compliance": {
-   "value": 38.4069101666753,
+   "value": 38.4782163617443,
    "unit": "N mm",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "other compliance off": {
-   "value": 0.0027197205687260473,
+   "value": 0.0030763667292205144,
    "unit": "",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "other frequency": {
-   "value": 4599.584381739503,
+   "value": 4598.097651247799,
    "unit": "Hz",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "other compliance fine": {
-   "value": 38.4317973871292,
+   "value": 38.50780896413987,
    "unit": "N mm",
    "by": "another program",
    "stage": "in Netgen and NGSolve",
    "error": null
   },
   "mass of the plain arm": {
-   "value": 53.26670807454279,
+   "value": 53.17068205587655,
    "unit": "g",
    "by": "this library",
    "stage": "a plain arm of the same mass",
    "error": null
   },
   "plain over final": {
-   "value": 2.566354662089043,
+   "value": 2.57087753513913,
    "unit": "",
    "by": "another program",
    "stage": "a plain arm of the same mass",
@@ -358,37 +358,37 @@
  "stages": [
   {
    "stage": "densities",
-   "seconds": 42.2,
+   "seconds": 74.4,
    "left out": ""
   },
   {
    "stage": "smooth field",
-   "seconds": 142.6,
+   "seconds": 202.0,
    "left out": ""
   },
   {
    "stage": "CAD solid, corrected by its mechanics",
-   "seconds": 1916.0,
+   "seconds": 2031.5,
    "left out": ""
   },
   {
    "stage": "mechanics of the final part",
-   "seconds": 395.6,
+   "seconds": 331.5,
    "left out": ""
   },
   {
    "stage": "in FreeCAD",
-   "seconds": 11.9,
+   "seconds": 9.2,
    "left out": ""
   },
   {
    "stage": "in Netgen and NGSolve",
-   "seconds": 162.7,
+   "seconds": 145.1,
    "left out": ""
   },
   {
    "stage": "a plain arm of the same mass",
-   "seconds": 5.8,
+   "seconds": 6.7,
    "left out": ""
   }
  ],
@@ -403,13 +403,13 @@
  ],
  "verdict": "PASS",
  "files": {
-  "arm.step": "2d9b3164eecd1a0c",
-  "arm.FCStd": "0f161df1b5d9dbdc",
-  "plain_arm.step": "5abd23413374469e"
+  "arm.step": "3ef7bc6ff237e6d2",
+  "arm.FCStd": "789699c6a8a2a460",
+  "plain_arm.step": "c5b40ac9cca8b9a3"
  },
  "kept": {},
  "machine": {
   "cores": 2,
-  "threads": "2"
+  "threads": "1"
  }
 }

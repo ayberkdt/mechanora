@@ -19,7 +19,7 @@ They need FreeCAD for the drawings (`TOPORLOGY_FREECADCMD` or `FreeCADCmd` in th
 | [D4. Stiffened panel between solid ends](demos/d4_stiffened_panel.md) | 13 of 13 | none | none | 35 min, 1 |
 | [D5. A sandwich panel that lets less sound through](demos/d5_quiet_sandwich.md) | 11 of 11 | none | none | 8 min, 1 |
 | [D6. Rotor of a small turbopump](demos/d6_shaft.md) | 16 of 16 | none | none | 8 min, 2 |
-| [D7. Camera arm](demos/d7_topology.md) | 14 of 14 | none | none | 45 min, 2 |
+| [D7. Camera arm](demos/d7_topology.md) | 14 of 14 | none | none | 47 min, 1 |
 | [D8. A spring clip that has to hold but not too hard](demos/d8_robust_clip.md) | 11 of 11 | none | none | 27 min, 1 |
 
 Times on a cloud machine with 2 cores and 8 GB, mostly with other work beside them. Python 3.13.18, NumPy 2.5.3, SciPy 1.17.1, OpenCASCADE 8.0.1 (cadquery-ocp-novtk 8.0.1.2), gmsh 5.0.0, FreeCAD 1.1.4 with OpenCASCADE 7.6.3, Netgen and NGSolve 6.2.2608, CalculiX 2.21, PanelAero 2025.8.
@@ -78,9 +78,9 @@ Stages: drawing 1 s, axis and sections 3 s, rotor of beams 30 s, rotor of tetrah
 
 density → surface → patches → solid with exact bores → correction → FreeCAD reads it, Netgen meshes it, NGSolve calculates it.
 
-The first drawing of this arm was wrong, and every target was kept with it: the holes of its bolts went through the whole block, and their walls held the arm up to the lug. All programs had been given the same supports and agreed on a part 14 times stiffer than any body of its volume can be. The holes end in their bosses now, with space for heads and tools before them, and target T14 compares with that least, by a formula. The solid of 1708 faces is as stiff as the density that it comes from (0.1 % less), and moving its free surface by its own energy takes 11 % off the compliance at equal mass: 38.5 N mm for both loads, 8.2 times the least. Netgen and NGSolve, from the STEP file, have the compliances within 0.3 % and the first frequency, 4600 Hz, within 0.1 %. An arm of the same 53 g as somebody would draw it by hand, a plate with a web and a flange, gives 2.6 times as much. The STEP file of the arm has 11 MB and is made by the script; the kept document of FreeCAD holds the same solid.
+The first drawing of this arm was wrong, and every target was kept with it: the holes of its bolts went through the whole block, and their walls held the arm up to the lug. All programs had been given the same supports and agreed on a part 14 times stiffer than any body of its volume can be. The holes end in their bosses now, with space for heads and tools before them, and target T14 compares with that least, by a formula. The solid of 1712 faces is as stiff as the density that it comes from (0.3 % less), and moving its free surface by its own energy takes 11 % off the compliance at equal mass: 38.6 N mm for both loads, 8.2 times the least. Netgen and NGSolve, from the STEP file, have the compliances within 0.3 % and the first frequency, 4600 Hz, within 0.1 %. An arm of the same 53 g as somebody would draw it by hand, a plate with a web and a flange, gives 2.6 times as much. The STEP file of the arm has 11 MB and is made by the script; the kept document of FreeCAD holds the same solid.
 
-Stages: densities 42 s, smooth field 143 s, CAD solid, corrected by its mechanics 1916 s, mechanics of the final part 396 s, in FreeCAD 12 s, in Netgen and NGSolve 163 s, a plain arm of the same mass 6 s.
+Stages: densities 74 s, smooth field 202 s, CAD solid, corrected by its mechanics 2031 s, mechanics of the final part 332 s, in FreeCAD 9 s, in Netgen and NGSolve 145 s, a plain arm of the same mass 7 s.
 
 ## D8. A spring clip that has to hold but not too hard
 
