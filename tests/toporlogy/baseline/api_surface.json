@@ -13801,6 +13801,14 @@
   "evened": "evened(s,phi,rounds,share)",
   "surface_topology": "surface_topology(Q,n)"
  },
+ "toporlogy.post.edges": {
+  "ShapeFace": {
+   "attrs": [],
+   "class": "ShapeFace"
+  },
+  "exact_faces": "exact_faces(shape)",
+  "with_edges": "with_edges(V,F,shapes,phi,e)"
+ },
  "toporlogy.post.export": {
   "export_phase_surfaces": "export_phase_surfaces(labels,names,folder,h,origin,prefix)",
   "export_result": "export_result(res,folder,name,formats,checks,print_stock,extra,length_unit)",

@@ -917,11 +917,11 @@ Records: [GP_G10c_solid_of_patches](../foundations/prereg/GP_G10c_solid_of_patch
 
 **Criterion.** On at least five designs: loss of performance of the CAD solid with and without the feedback, by another mesher and another solver; no design is called good before that.
 
-**Found.** Five designs, rebuilt without and with a correction of the free surface by its energy density, each judged by this library and by Netgen with NGSolve from the STEP file. The correction gains 9 to 19 % of the compliance at equal volume, and both programs see it. What patches cost: at most 1.2 % against finer ones, and the solids are within 1.6 % of the densities. The bracket was first judged under supports that it was not made for, where its load goes through a ring as thin as a patch: 22 % lost. Held in its bosses it loses nothing.
+**Found.** Five designs, rebuilt without and with a correction of the free surface by its energy density, each judged by this library and by Netgen with NGSolve from the STEP file. The correction gains 9 to 19 % of the compliance at equal volume, and both programs see it. What patches cost: at most 1.2 % against finer ones, and the solids are within 1.8 % of the densities. The bracket was first judged under supports that it was not made for, where its load goes through a ring as thin as a patch: 22 % lost. Held in its bosses it loses nothing.
 
 **Missed or missing.**
 
-* MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 48 % softer than the triangles of its field (2 and 4 % asked); held as it was made for, both limits hold (MJ7)
+* MISSED: the bracket, held along the whole of its holes, is 22 % softer than with patches of 2 mm and 44 % softer than the triangles of its field (2 and 4 % asked); held as it was made for, both limits hold (MJ7)
 * Compliance is what the correction follows; frequency, buckling and stress are reported
 * Local: the correction moves the surface that is there and opens no hole
 
