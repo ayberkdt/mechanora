@@ -97,7 +97,7 @@
    "nodeid": "tests/toporlogy/test_sweep_post.py::test_sweep_post_real[r1_cantilever]",
    "as": "corrected",
    "registered": "son işlem kapısı ön kayıtlı ölçütü tutmadı: T10/voksel uyum oranı 1,0h->0,5h arası %12,4 (> %5)",
-   "why": "T10 ağı için yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyordu: kaba ağda bu kenarlardaki malzemenin sekizde biri yoktu. Kenarlar, köşeler ve hacim artık korunuyor, yuvarlak elemanlarda hücreler eğriliğe uyuyor, örgü ızgarasının düzlemleri de kutunun yüzlerine değmiyor: iki ağ boyu arasındaki fark %12,4 yerine %0,1 (kayıtlı sınır %5). Hausdorff ölçütü, elemanın kutuya dar açıyla girdiği yerde (0,65 h_f) ızgara örneklemesine karşı kuruluydu; orada uzaklık alanın kendisinden ölçülüyor.",
+   "why": "T10 ağı için yeniden örülen yüzey tasarım kutusunun kenarlarını kesiyordu: kaba ağda bu kenarlardaki malzemenin sekizde biri yoktu. Kenarlar, köşeler ve hacim artık korunuyor, yuvarlak elemanlarda hücreler eğriliğe uyuyor, örgü ızgarasının düzlemleri de kutunun yüzlerine değmiyor: iki ağ boyu arasındaki fark %12,4 yerine %0,6 (kayıtlı sınır %5). Hausdorff ölçütü, elemanın kutuya dar açıyla girdiği yerde (0,65 h_f) ızgara örneklemesine karşı kuruluydu; orada uzaklık alanın kendisinden ölçülüyor.",
    "now": [
     "tests/toporlogy/test_sweep_post.py::test_sweep_post_real_with_acute_edges[r1_cantilever]"
    ],
