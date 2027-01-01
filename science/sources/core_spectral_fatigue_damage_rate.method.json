@@ -1,0 +1,19 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.core_spectral_fatigue_damage_rate",
+ "summary": "Damage in a unit of time for the moments (6, …) of :data:`ORDERS`, or (4, …) without the last two, and the S–N line N = C Δs^−k.",
+ "implementations": [
+  {
+   "symbol": "toporlogy.core.spectral_fatigue.damage_rate"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-BENASCIUTTI-TOVO-2006",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "alpha_075: narrow-band damage times the square of the bandwidth parameter; reading: not read"
+  }
+ ]
+}

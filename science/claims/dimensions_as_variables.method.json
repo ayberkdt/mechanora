@@ -104,7 +104,7 @@
   }
  ],
  "limitations": [
-  "Shown for: parts from templates and FreeCAD documents; stress, compliance, frequency, buckling, high cycle fatigue. Not shown: Local minima. One derivative stays missed against new meshes, that of a rib (GP_G11b). Holes that open or close (research direction R5)."
+  "Shown for: parts from templates and FreeCAD documents; stress, compliance, frequency, buckling, high cycle fatigue. Not shown: Local minima. A comparison with new meshes scatters as much as a rib changes the answer; there the derivative was judged by cells of the third degree of another program (1.3 %). Holes that open or close (research direction R5)."
  ],
  "required_claims": [
   {

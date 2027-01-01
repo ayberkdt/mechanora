@@ -47,7 +47,7 @@
       "test_cad_meshes.py::test_cm1_volumes_and_areas[rib]",
       "test_cad_meshes.py::test_cm1_volumes_and_areas[sheet]",
       "test_cad_meshes.py::test_cm1_volumes_and_areas[pinned]",
-      "test_cad_meshes.py::test_cm8_a_hollow_sphere[1.0-limits1]",
+      "test_cad_meshes.py::test_cm8_a_hollow_sphere",
       "test_cad_meshes.py::test_cm7_refinement_with_graded_cells"
      ]
     }

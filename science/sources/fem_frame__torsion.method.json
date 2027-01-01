@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.3",
+ "method_id": "toporlogy.sources.fem_frame__torsion",
+ "summary": "A member of length ``L`` that twists by θ(x) and warps by f(x) ω, without loads along it, for θ₁, f₁, θ₂, f₂: T = G J θ′ + G J_s (θ′ − f) and E C_w f″ = −G J_s (θ′ − f), so that f = T/(G J) + A e^(−κx",
+ "implementations": [
+  {
+   "symbol": "toporlogy.fem.frame._Torsion.turn"
+  },
+  {
+   "symbol": "toporlogy.fem.frame._Torsion.warp"
+  }
+ ],
+ "citations": [
+  {
+   "reference_id": "REF-VLASOV-1961",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "torsion of thin open sections with warping that is held; the equations from memory, the shear of the warping added by the energy of its stress; reading: no record"
+  }
+ ]
+}

@@ -16,6 +16,9 @@
    "symbol": "toporlogy.core.cohesive.CohesiveLaw.onset_separation"
   },
   {
+   "symbol": "toporlogy.core.cohesive.CohesiveLaw.secant"
+  },
+  {
    "symbol": "toporlogy.core.cohesive.CohesiveLaw.update"
   },
   {

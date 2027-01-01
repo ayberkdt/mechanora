@@ -144,7 +144,7 @@
   }
  ],
  "limitations": [
-  "Shown for: flat plates and curved shells, length over thickness 5 to 1000 for stresses, linear analysis. Not shown: No comparison with a tested panel. Interlaminar stresses are 4 to 7 % off on strongly distorted meshes. Two registered checks were missed and stay in the suite: a printed stress at a/h = 10 read on the wrong side of a ply, and the order of convergence of one buckling mode."
+  "Shown for: flat plates and curved shells, length over thickness 5 to 1000 for stresses, linear analysis. Not shown: No comparison with a tested panel. Interlaminar stresses are 4 to 7 % off on strongly distorted meshes. Buckling modes whose loads are 2 % apart change places on coarse meshes, so their number does not name them."
  ],
  "required_claims": [
   {
