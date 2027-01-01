@@ -8,6 +8,33 @@
    "numpy": "2.5.3",
    "scipy": "1.17.1",
    "torch": "2.16.0+cu132",
+   "commit": "4934a11"
+  },
+  {
+   "date": "2027-01-01",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
+   "commit": "8a38cb4"
+  },
+  {
+   "date": "2027-01-01",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
+   "commit": "23b4de0"
+  },
+  {
+   "date": "2027-01-01",
+   "python": "3.13.18",
+   "system": "Linux",
+   "numpy": "2.5.3",
+   "scipy": "1.17.1",
+   "torch": "2.16.0+cu132",
    "commit": "2c32519"
   },
   {
