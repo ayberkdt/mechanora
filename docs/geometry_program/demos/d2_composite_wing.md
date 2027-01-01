@@ -9,8 +9,8 @@ A research demonstration on a synthetic part. No number below was measured on th
 | W1 | volume of the document as drawn against the section by hand times the span | 4.1888e+05 mm3 | 4.1888e+05 | closed form | -1.1e-16 | PASS |
 | W2 | walls that were found: skin before, over and behind the box, lower skin, two spars | 6  | 6 | closed form | +0.0e+00 | PASS |
 | W3 | area of the middle surfaces against that by hand | 5.998e+05 mm2 | 5.998e+05 | closed form | -2.2e-16 | PASS |
-| W4 | in metal: first three frequencies of the shells against solids in NGSolve, hexahedra on the corners of the STEP file, largest difference | 0.010012  | at most 0.03 |  |  | PASS |
-| W5 | in metal: first bending frequency of the beam against the shells | 2.1374 Hz | 2.1655 | this library | -1.30% | PASS |
+| W4 | in metal: first three frequencies of the shells against solids in NGSolve, hexahedra on the corners of the STEP file, largest difference | 0.010682  | at most 0.03 |  |  | PASS |
+| W5 | in metal: first bending frequency of the beam against the shells | 2.1374 Hz | 2.1669 | this library | -1.36% | PASS |
 | W6 | first bending frequency with plies against a beam with the moduli of the laminates by hand | 2.8763 Hz | 2.821 | closed form | +1.96% | PASS |
 | W7 | lowest critical speed of the final wing on a finer mesh, with finer air and its own middle surfaces, over the required one | 1.0047  | at least 0.97 |  |  | PASS |
 | W8 | deflection of the tip of the final wing over the one allowed | 0.97039  | at most 1.03 |  |  | PASS |
@@ -29,10 +29,10 @@ A research demonstration on a synthetic part. No number below was measured on th
 | skin and spars | walls | 6  |  | this library |
 | skin and spars | middle area | 5.998e+05 mm2 |  | this library |
 | skin and spars | middle area by hand | 5.998e+05 mm2 |  | closed form |
-| shells and a beam in metal | shell bending | 2.1655 Hz |  | this library |
+| shells and a beam in metal | shell bending | 2.1669 Hz |  | this library |
 | shells and a beam in metal | beam bending | 2.1374 Hz |  | this library |
 | shells and a beam in metal | unknowns of the others | 44496  |  | another program |
-| shells and a beam in metal | metal apart | 0.010012  |  | another program |
+| shells and a beam in metal | metal apart | 0.010682  |  | another program |
 | plies, vibration, air | ply bending | 2.8763 Hz |  | this library |
 | plies, vibration, air | ply bending by hand | 2.821 Hz |  | closed form |
 | plies, vibration, air | first speed | 60.296 m/s |  | this library |
