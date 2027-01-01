@@ -7,12 +7,14 @@ import mpmath
 import numpy as np
 import pytest
 import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 
 from toporlogy.core.linear_elastic import isotropic_plane_strain
 from toporlogy.fem.mesh import ElasticProblem, rectangle
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.solvers.diagnostics import (check_compatible, inertia, krylov_solve, iterative_refinement, solve_report,
                                            solve_with_gauge)
+from toporlogy.solvers.direct import DirectSolver
 from toporlogy.solvers.ordering import MeshOrder
 
 
@@ -110,6 +112,24 @@ def test_l2c_every_path_names_an_indefinite_matrix(min_size: int) -> None:
         factor(0.5 * (low[2] + low[3]))
     with contextlib.suppress(RuntimeError):                       # singular, which is another complaint
         Factorization(K, "spd", order=order, unknowns=np.arange(K.shape[0]), min_size=min_size)
+
+
+def test_l2c_the_pivots_are_read_without_a_second_factor_in_memory() -> None:
+    """SuperLU copies both factors when it is asked for one of them, and keeps the copies. The check of the pivots lets them go."""
+    m = rectangle(20, 20, element="Q4")
+    free = np.flatnonzero(np.repeat(m.points[:, 0] > 1e-9, 2))
+    A = sp.csr_matrix(ElasticProblem(m, isotropic_plane_strain(1.0, 0.3)).K)[free][:, free]
+    half = sp.triu(A, format="csr")
+    f, lu = DirectSolver("splu"), spla.splu((half + sp.triu(half, k=1).T).tocsc(), permc_spec="MMD_AT_PLUS_A")
+    f.factor(half)
+    assert 0.0 < f.lowest_pivot() <= 1.0 and f.lowest_pivot() == f.lowest_pivot()
+    assert f.fill_nnz == lu.L.nnz + lu.U.nnz and f._solver.L.nnz == f._solver.U.nnz == 0
+    b = np.ones(len(free))
+    assert np.abs(A @ f.solve(b) - b).max() <= 1e-10
+    f.factor(2.0 * half)                                                      # nothing is left of the first
+    assert f.fill_nnz == lu.L.nnz + lu.U.nnz and 0.0 < f.lowest_pivot() <= 1.0                         # whichever is asked for first
+    f.release()
+    assert f.fill_nnz is None
 
 
 def test_l2d_nonsymmetric() -> None:

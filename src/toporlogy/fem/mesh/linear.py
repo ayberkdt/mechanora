@@ -266,8 +266,9 @@ class Factorization:
         """Stored entries of the factors, None for PARDISO."""
         if self._ordered:
             return self.report.factor_nnz
-        s: Any = self.solver._solver if self.structure == "spd" else self.solver
-        return int(s.L.nnz + s.U.nnz) if hasattr(s, "L") else None
+        if self.structure == "spd":
+            return getattr(self.solver, "fill_nnz", None)
+        return int(self.solver.L.nnz + self.solver.U.nnz)
 
     def solve(self, B: np.ndarray) -> np.ndarray:
         """X with A X = B, B (n,) or (n, k); residual-checked."""

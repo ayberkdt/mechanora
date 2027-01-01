@@ -30,6 +30,17 @@ __all__ = ["DirectSolver", "METHODS"]
 METHODS = ("auto", "pardiso", "splu", "cholesky")
 
 
+def _read(lu: Any) -> tuple[np.ndarray, int]:
+    """The pivots of a factorisation of SuperLU and the number of its entries. To show them it copies both factors and
+    keeps the copies as long as itself, as much memory as it takes again; they are emptied here, and can be read no
+    second time."""
+    L, U = lu.L, lu.U
+    out = np.asarray(U.diagonal()), int(L.nnz + U.nnz)
+    for half in (L, U):
+        half.data, half.indices, half.indptr = np.empty(0), np.empty(0, np.int32), np.zeros(len(out[0]) + 1, np.int32)
+    return out
+
+
 class DirectSolver:
     """Factor once per matrix, solve many right-hand sides.
 
@@ -59,6 +70,8 @@ class DirectSolver:
         self._pp_holds = False                             # the current factorisation is PARDISO's
         self._perm_map: _PermutedPattern | None = None    # SuperLU input in elimination order, per pattern
         self._chol: Any = None                             # SupernodalCholesky, its analysis kept across factorisations
+        self._seen: tuple[np.ndarray, int] | None = None   # what _read gives for the current factorisation of SuperLU
+        self._lowest: float | None = None
         self.n_factor = 0
         self.n_solve = 0
 
@@ -144,13 +157,18 @@ class DirectSolver:
             raise RuntimeError("factor() first")
         if self._pp_holds or self.method == "cholesky":
             return 1.0
-        d, lu = np.asarray(self._A.diagonal()), self._solver
+        if self._lowest is None:
+            self._lowest = self._lowest_of_superlu(self._A, self._solver)
+        return self._lowest
+
+    def _lowest_of_superlu(self, A: sp.csr_matrix, lu: Any) -> float:
+        d = np.asarray(A.diagonal())
         if (d <= 0.0).any():
             return -np.inf
         if self._order is not None:
             d = d[self._order]
         elif not np.array_equal(lu.perm_r, lu.perm_c):
-            full = (self._A + sp.triu(self._A, k=1).T).tocsc()
+            full = (A + sp.triu(A, k=1).T).tocsc()
             try:
                 lu = spla.splu(full, permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0, options={"SymmetricMode": True})
             except RuntimeError:                                       # a pivot that is exactly zero
@@ -159,12 +177,26 @@ class DirectSolver:
                 return -np.inf
         at = np.empty(len(d), np.int64)
         at[lu.perm_c] = np.arange(len(d))
-        return float(np.min(lu.U.diagonal() / d[at], initial=1.0))
+        pivots = self._halves()[0] if lu is self._solver else _read(lu)[0]
+        return float(np.min(pivots / d[at], initial=1.0))
+
+    def _halves(self) -> tuple[np.ndarray, int]:
+        if self._seen is None:
+            self._seen = _read(self._solver)
+        return self._seen
+
+    @property
+    def fill_nnz(self) -> int | None:
+        """Entries of both factors of SuperLU without the zeros among them; None for the others."""
+        if self._solver is None or self._pp_holds or self.method == "cholesky":
+            return None
+        return self._halves()[1]
 
     def release(self) -> None:
         if self._pp_holds and self._solver is not None:
             self._solver.free_memory(everything=True)
         self._solver, self._A, self._order, self._pp_holds = None, None, None, False
+        self._seen, self._lowest = None, None
 
     def __del__(self) -> None:  # pragma: no cover - best effort
         with contextlib.suppress(Exception):

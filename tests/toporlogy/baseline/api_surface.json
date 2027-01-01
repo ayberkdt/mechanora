@@ -14287,6 +14287,7 @@
   "DirectSolver": {
    "attrs": [
     "factor",
+    "fill_nnz",
     "lowest_pivot",
     "name",
     "release",
@@ -14508,6 +14509,7 @@
   "DirectSolver": {
    "attrs": [
     "factor",
+    "fill_nnz",
     "lowest_pivot",
     "name",
     "release",
