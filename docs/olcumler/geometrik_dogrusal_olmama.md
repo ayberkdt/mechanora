@@ -271,7 +271,7 @@ ifadesi doğrusal burkulma için doğru kalır. Önerilen yeni madde (Limitation
 >   linear solver at small load (1.4e-9), the elastica of a cantilever (n = 16 through the thickness: deflection
 >   −0.13 %, Richardson 0.04 %) and finite differences (tangent 1.9e-10, design gradient 1.2e-9); one
 >   pre-registered check (three-point Newton order, neo-Hooke) failed and is recorded
->   ([`docs/olcumler/geometrik_dogrusal_olmama.md`](docs/olcumler/geometrik_dogrusal_olmama.md)). No plasticity,
+>   ([`docs/olcumler/geometrik_dogrusal_olmama.md`](geometrik_dogrusal_olmama.md)). No plasticity,
 >   contact, follower loads, incompatible-mode elements or non-linear stress/buckling responses.
 
 ## 8. Birleştirme sonrası: eleman başına D ile SVK (koordinatör)

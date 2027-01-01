@@ -269,6 +269,21 @@ if __name__ == "__main__":
     print(f"wrote {len(pages())} pages")
 
 
+# ---------------------------------------------------------------------------------------------------------- links
+def test_links_of_the_pages_lead_to_files_of_the_repository() -> None:
+    """A page that is there on one machine only is no page: what .gitignore leaves out has to be let in by name."""
+    found = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=False).stdout.split("\n") if (REPO / ".git").exists() else []
+    kept, lost = set(found), []
+    for page in [REPO / "README.md", *(p for d in ("docs", "examples", "research") for p in (REPO / d).rglob("*.md"))]:
+        for to in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", page.read_text(encoding="utf-8")):
+            if re.match(r"[a-z]+:", to):
+                continue
+            at = (page.parent / to).resolve()
+            if not at.exists() or (len(kept) > 100 and at.is_file() and at.relative_to(REPO).as_posix() not in kept):
+                lost.append(f"{page.relative_to(REPO)}: {to}")
+    assert not lost, lost
+
+
 # ---------------------------------------------------------------------------------------------- risk coverage matrix
 def test_every_test_file_is_classified() -> None:
     import _vv_layers as R
