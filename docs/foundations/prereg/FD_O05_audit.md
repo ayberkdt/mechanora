@@ -75,6 +75,16 @@ Runs: `docs/olcumler/fd_o05_ilk_kosu.txt`. No limit was changed.
 
 **State of O05.** The criteria of the plan are met: every response is calculated anew for the returned design and on its part, errors stand beside the values, derivatives are tested, rivals had the same cost, and a stored value counts for nothing. NOT VERIFIED: any measurement on a designed part.
 
+## Addition, 1 January 2027: what belonged to the first designs only
+
+The subproblems of MMA and GCMMA are now solved to the end (`optimizers/_mma_core.sharpened`), and MMA damps variables that swing. Both studies then stop at other designs, as good as the first ones: the shaken bracket answers 0.02 % less, the heated one is 0.014 % heavier. Three numbers of this page went with the designs.
+
+| Check | First design | Design of today | What holds for both |
+|---|---|---|---|
+| MA2, part within 3 % of the densities | 2.1 % at 150 Hz, 1.1 % static | **3.8 %** at 150 Hz, 1.9 % static | At 150 Hz the bracket answers twice its static compliance, and a change of its stiffness counts twice there too: 1/(1 - r^2) for r = f/f_1. The limit is now held by the static compliance and the volume, and the answer has to differ by 2.03 times as much (within 0.5 %; 0.1 measured). That the first design met 3 % at 150 Hz was chance: with the outline at equal volume it has 3.8 and the new one 3.6 %. |
+| MA3, without room the fatigue on the outline fails | 0.1007 for 0.1 | 0.0999: it holds | The verdict without room has to name the responses that are over their limit, and no others; the value of the first design is given to it once more and has to fail. |
+| MA3, the stiffest bracket misses a limit by more than 5 % | 3.1 % | 7.1 % | Two starts of the rival end equally stiff within 0.3 %: one misses the fatigue by 3 to 4 % and the temperature by 2, the other by 7 and by 3 %. Which of them is the stiffest is decided in the third digit. Both are looked at now; the 5 % are true of one of them alone. |
+
 <!-- vv_kapanan: generated -->
 ## What became of the misses (2026-12-31)
 

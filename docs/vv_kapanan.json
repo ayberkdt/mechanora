@@ -3447,7 +3447,7 @@
    "nodeid": "tests/toporlogy/test_audit_of_a_design.py::test_ma3_beside_the_stiffest_bracket",
    "as": "finding",
    "registered": "yalnız katı olan braket sıcaklığı % 2,1, yorulmayı % 3,1 aşıyor; % 5 bekleniyordu",
-   "why": "Dört sınırla tasarlamanın kazancı bu örnekte %2–3; %5'ten çok beklenmişti.",
+   "why": "Rijitlikçe %0,3 içinde eşit iki rakip tasarım var: biri yorulmayı %3–4, öteki %7 aşıyor. Beklenen %5'ten çoğu yalnız biri için doğru; ikisi de sınanıyor.",
    "now": [
     "tests/toporlogy/test_audit_of_a_design.py::test_ma3b_beside_the_stiffest_bracket"
    ],
