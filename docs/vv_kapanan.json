@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0.0",
  "note": "Kapanan strict xfail kayıtları; tests/toporlogy/test_catalog_ledger.py denetler.",
- "last_seen": "f44959d6",
+ "last_seen": "f44959d9",
  "kinds": {
   "fixed": [
    "Yöntem düzeldi",
