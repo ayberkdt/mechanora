@@ -67,3 +67,13 @@ First run (`docs/olcumler/fd_c01_ilk_kosu.txt`): 12 of 24 failed. Ten failures w
 **One calculation less.** The resultant of nodal forces was written twice, for the reactions of a model and now for any structure; `ModelSolution` uses the new one.
 
 Not covered: the dynamics refuses ties, reference points and oblique supports of a structure until task D01; nonlinear equilibrium keeps the contract of `solvers/newton.py`; a grid design and a mesh are two discretisations, so their digests differ although the part is the same.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_structure.py::test_c01_1_displacements_as_registered` | check corrected | `test_structure.py::test_c01_1_grid_and_mesh_are_the_same_structure` |
+<!-- /vv_kapanan -->

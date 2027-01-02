@@ -10,11 +10,12 @@
 
 **The doubt** of an answer is computed from the simple model alone. Each reason why it can be wrong has a number: the
 share of the strain energy that sits where the model is known to fail, times how badly the model fits there. For a beam
-these are its held ends, where a section can neither become narrower nor warp (over about its own size, and over
-√(E C_w/G J) for the torque in an open one); the shear; thin walls that bend by themselves, when a load acts on them or
-when their own frequency is near; a curved axis. For a shell: the zones of the joints, where walls run into each other;
-bending of walls that are not much wider than thick; the shear across the wall; walls on a small radius; what is in no
-wall at all. "always" is 1: what is left when none of the others is there.
+these are its held ends, where a section cannot become narrower (over about its own size); warping that is held, with
+which thin walls also lose their shape; the shear; thin walls that a load bends by themselves; the square of a frequency
+over that of the walls alone, which move with the part when the two are near; a curved axis. For a shell: the zones of
+the joints, where walls run into each other; bending of walls that are not much wider than thick; the shear across the
+wall; walls on a small radius; the volume that the elements have too much or too little. "always" is 1: what is left
+when none of the others is there.
 
 The numbers are added with weights to d, the share of the flexibility that may be wrong: the work of a load lies within
 1 ± d times the answer, a frequency between f/√(1 + d) and f/√(1 − d). The third frequency of the part is the third
@@ -46,14 +47,14 @@ from toporlogy.workflow.thin import ShellOfPart, shell_of
 
 __all__ = ["CASES", "Answer", "Chosen", "Question", "answer_by", "expected", "simplest"]
 
-BEAM = ("always", "held ends", "held torsion", "shear", "walls", "curved axis")
-SHELL = ("always", "joints", "narrow walls", "shear", "small radius", "no wall")
+BEAM = ("always", "held ends", "held warping", "shear", "walls", "own modes", "curved axis")
+SHELL = ("always", "joints", "narrow walls", "shear", "small radius", "volume")
 CASES = 40
-WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.039, 1.1, 0.12, 0.35, 1.0),
-                                         "shell": (0.018, 0.32, 0.01, 1.3, 0.052, 1.0)}
-"""In the order of :data:`BEAM` and :data:`SHELL`. The weight of a curved axis is a guess: no part had one. That of "no
-wall" is no fit: a share of the volume that the walls have too much or too little is the same share of the flexibility
-of a bar that is pulled."""
+WEIGHTS: dict[str, tuple[float, ...]] = {"beam": (0.01, 0.12, 0.015, 0.36, 0.017, 15.0, 1.0),
+                                         "shell": (0.013, 0.34, 0.0, 1.6, 0.058, 1.0)}
+"""In the order of :data:`BEAM` and :data:`SHELL`. The weight of a curved axis is a guess: no part had one. That of the
+volume is no fit: a share of it that the walls have too much or too little is the same share of the flexibility of a bar
+that is pulled."""
 
 
 @dataclass(frozen=True)
@@ -180,13 +181,11 @@ def _beam(part: CadPart, material: Elastic, q: Question, size: float | None) -> 
                 f.force(node[k], np.asarray(F, float) / len(ids), case=case)
     values: dict[str, float] = {}
     if q.modes:
-        hz, phi = f.modes(min(2 * q.modes + 4, f.n - 6))
+        hz, phi = f.modes(min(2 * q.modes + 4, 6 * (len(f.X) - 1)), whole=True)
         values = {f"f{i + 1}": float(v) for i, v in enumerate(hz)}
         M = f.mass()
         for i, v in enumerate(hz):                            # the forces of inertia: they bend it to the same shape
-            P = (2 * math.pi * float(v)) ** 2 * np.asarray(M @ phi[..., i].ravel()).reshape(len(f.X), -1)
-            for n in range(len(f.X)):
-                f.force(n, P[n, :3], P[n, 3:], case=f"f{i + 1}")
+            f.force_on_all((2 * math.pi * float(v)) ** 2 * np.asarray(M @ phi[:, i]), f"f{i + 1}")
     s = f.solve()
     U, F0 = s.base.U, s.base.F
     for c in q.loads:
@@ -201,28 +200,24 @@ def _beam(part: CadPart, material: Elastic, q: Question, size: float | None) -> 
 def _beam_reasons(b: BeamOfPart, s: Any, case: str, held: Sequence[int], m: Elastic, hz: float | None
                   ) -> dict[str, float]:
     f, n = b.frame, len(b.frame.members)
-    g, w = np.polynomial.legendre.leggauss(3)
-    whole, ends, torsion, walls, curved = np.zeros(4), 0.0, 0.0, 0.0, 0.0
+    g, w = np.polynomial.legendre.leggauss(6)
+    whole, ends, walls, own_modes, curved = np.zeros(5), 0.0, 0.0, 0.0, 0.0
     bend = np.arccos(np.clip(np.einsum("ni,ni->n", b.axis.tangents[:-1], b.axis.tangents[1:]), -1.0, 1.0))
     R = float(np.diff(b.axis.way).sum() / max(float(bend.sum()), 1e-12))
-    G = m.E / 2 / (1 + m.nu)
     for i in range(n):
         x = b.sections[i].section
         L = float(f.L[i])
-        e = x.energies(s.forces(i, 0.5 * L * (1 + g), case), m)
-        whole += 0.5 * L * (w @ e)
+        whole += 0.5 * L * (w @ s.energies(i, 0.5 * L * (1 + g), case))
         d = 2.0 * math.sqrt((x.Iy + x.Iz) / x.A)
-        reach = min(math.sqrt(m.E * b.sections[i].Cw / (G * x.J)) + 0.2 * d, b.axis.length)
         for at, place in ((0.0, f.members[i][0]), (L, f.members[i][1])):
             if place in held:
-                q = x.energies(s.forces(i, at, case), m)[0]
+                q = s.energies(i, at, case)[0]
                 ends += d * float(q[0] + q[3])
-                torsion += reach * float(q[2])
         t, wide = b.sections[i].wall
         plate = m.E * t ** 3 / 12 / (1 - m.nu ** 2)
         if hz is not None:
             own = 0.5 * math.pi * math.sqrt(plate / ((m.rho or 1.0) * t)) / wide ** 2
-            walls = max(walls, (hz / own) ** 2)
+            own_modes = max(own_modes, (hz / own) ** 2)
         curved = max(curved, (d / R) ** 2)
     U = float(whole.sum())
     if hz is None:                                                    # a force across a wall at the end bends the wall
@@ -231,8 +226,8 @@ def _beam_reasons(b: BeamOfPart, s: Any, case: str, held: Sequence[int], m: Elas
         F = s.forces(n - 1, L, case)[0]
         V = float(F[1] ** 2 + F[2] ** 2)
         walls = 0.5 * V * wide ** 3 / (3 * m.E * t ** 3 / 12 * max(wide, x.A / t)) / U
-    return {"always": 1.0, "held ends": ends / U, "held torsion": torsion / U, "shear": float(whole[1]) / U,
-            "walls": walls, "curved axis": curved}
+    return {"always": 1.0, "held ends": ends / U, "held warping": float(whole[4]) / U, "shear": float(whole[1]) / U,
+            "walls": walls, "own modes": own_modes, "curved axis": curved}
 
 
 # ------------------------------------------------------------------------------------------------ shells
@@ -281,8 +276,10 @@ def _shell_reasons(s: ShellOfPart, u: np.ndarray) -> dict[str, float]:
     curve = np.array([float(np.abs(m.bends(i)).max()) for i in range(len(m.surface.faces))])[s.face_of]
     # the energy per area next to a joint, over a strip half as wide as the other wall is thick
     joints = float(bend @ s.beside_joints)
+    volume = float((h.area * t * s.stretch) @ (1.0 - s.less.sum(axis=1)))
     return {"always": 1.0, "joints": joints / U, "narrow walls": float((bend + shear) @ (t / wide)) / U,
-            "shear": float(shear.sum()) / U, "small radius": float(whole @ (t * curve)) / U, "no wall": abs(m.rest)}
+            "shear": float(shear.sum()) / U, "small radius": float(whole @ (t * curve)) / U,
+            "volume": abs(volume / m.part.volume - 1.0)}
 
 
 # ------------------------------------------------------------------------------------------------ the choice

@@ -61,7 +61,7 @@ exact kappa = e^80 = 5.5e34, which reproduces the order of magnitude of the risk
   samples exceed 1 by many orders of magnitude): the float matrix has the right norm and no meaningful small spectrum.
 * Float64 **cannot decide SPD** there by a spectral criterion: every sample with kappa above ~7e13 is refused by
   `check_positive_definite` ("numerically singular"; 0 of 40 accepted), and `cholesky_parameters` of such a tensor
-  raises. Plain float Cholesky of the 40 dense matrices of this family *succeeded* in every case (the existing xfail `test_anisotropy.py::test_p10_cholesky_parametrisation` records 37 of 1000 theta failing it, kappa 7.6e16 .. 1e35, in an N(0, 10) family); where it succeeds that is no evidence of
+  raises. Plain float Cholesky of the 40 dense matrices of this family *succeeded* in every case (of the 1000 theta of an N(0, 10) family in `test_anisotropy.py` 37 fail it, kappa 7.6e16 .. 1e35); where it succeeds that is no evidence of
   usable accuracy; the library criterion (lambda_min / lambda_max > 64 eps) is the conservative one.
 * No blanket acceptance was added. Consequence for use: a parameter vector reaching kappa > 1e10 should be bounded
   (clip the log-diagonal range) or the result flagged "forward accuracy not established"; the repository does not do
@@ -78,7 +78,7 @@ R03 (direction extrema sampled only) is unchanged: the SPD bound above certifies
 ## Failed or corrected predictions (full text in the prereg)
 
 * AC2 at kappa = 1: the proved bound is attained and float eigenvalues fall 2.6e-16 below the preregistered 4 u slack:
-  strict xfail + ledger entry; a labelled post-hoc test with 16 u passes.
+  a labelled post-hoc test with 16 u stands in its place (AC2).
 * nu rows at kappa = 1: reference nu = 0 (isotropic), relative error undefined; metric changed to
   |x - ref| / max(|ref|, 1) after the first run (threshold unchanged).
 * The prereg quoted kappa = 2.3333 for the isotropic E = 1, nu = 0.3 tensor; the derivation gives 3.25 (test asserts 3.25).

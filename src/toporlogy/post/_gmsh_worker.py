@@ -1,12 +1,13 @@
 """Subprocess worker: closed STL → 10-node tetrahedra with gmsh; writes X, T, faces to an .npz.
 
-Run as ``python _gmsh_worker.py in.stl out.npz size angle_deg [modes]``. Kept in its own process so that a gmsh hang
-(seen once after an OpenCASCADE STEP read in metres in the same process) cannot stall the caller, and so that gmsh's
-runtime never meets torch / MKL in one process. Imports only gmsh and numpy.
+Run as ``python _gmsh_worker.py in.stl out.npz size angle_deg [modes [sizes.npz]]``. Kept in its own process so that a
+gmsh hang (seen once after an OpenCASCADE STEP read in metres in the same process) cannot stall the caller, and so that
+gmsh's runtime never meets torch / MKL in one process. Imports only gmsh and numpy.
 
 Modes (comma-separated ``modes``, default ``reparametrize,discrete``, tried in order): "reparametrize" =
-``classifySurfaces`` + ``createGeometry`` (the surface is remeshed at the target size); if that fails, "discrete" =
-the STL triangles are kept as the boundary.
+``classifySurfaces`` + ``createGeometry`` (the surface is remeshed at the target size), split where it bends by more
+than ``angle_deg``, and if two pieces then overlap, by 1.25 or 1.5 times as much; if that fails, "discrete" = the STL
+triangles are kept as the boundary. ``sizes.npz``: V, F and an edge length at every vertex, which the cells follow.
 gmsh 10-node order: vertices 0-3, edges (0,1) (1,2) (2,0) (3,0) (3,2) (3,1).
 """
 from __future__ import annotations
@@ -35,11 +36,26 @@ def _collect(gmsh) -> tuple[np.ndarray, np.ndarray, np.ndarray]:  # noqa: ANN001
     return X, T, Fb
 
 
-def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "reparametrize,discrete") -> int:
+def _follow(gmsh, path: str) -> None:  # noqa: ANN001
+    with np.load(path) as d:
+        V, F, h = d["V"], d["F"], d["size"]
+    view = gmsh.view.add("sizes")
+    rows = np.concatenate([V[F].transpose(0, 2, 1).reshape(len(F), 9), h[F]], axis=1)        # x x x y y y z z z v v v
+    gmsh.view.addListData(view, "ST", len(F), rows.ravel())
+    field = gmsh.model.mesh.field.add("PostView")
+    gmsh.model.mesh.field.setNumber(field, "ViewTag", view)
+    gmsh.model.mesh.field.setAsBackgroundMesh(field)
+    for name in ("MeshSizeExtendFromBoundary", "MeshSizeFromPoints", "MeshSizeFromCurvature"):
+        gmsh.option.setNumber(f"Mesh.{name}", 0)
+
+
+def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "reparametrize,discrete",
+         sizes: str | None = None) -> int:
     import gmsh
     t0 = time.perf_counter()
     last = ""
-    for mode in modes.split(","):
+    tries = [(m, share) for m in modes.split(",") for share in ((1.0, 1.25, 1.5) if m == "reparametrize" else (1.0,))]
+    for mode, share in tries:
         gmsh.initialize()
         try:
             gmsh.option.restoreDefaults()
@@ -47,13 +63,15 @@ def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "repara
             gmsh.option.setNumber("General.NumThreads", 1)
             gmsh.merge(src)
             if mode == "reparametrize":
-                gmsh.model.mesh.classifySurfaces(angle_deg * math.pi / 180, True, True, math.pi)
+                gmsh.model.mesh.classifySurfaces(share * angle_deg * math.pi / 180, True, True, math.pi)
                 gmsh.model.mesh.createGeometry()
             surf = gmsh.model.getEntities(2)
             loop = gmsh.model.geo.addSurfaceLoop([e[1] for e in surf])
             gmsh.model.geo.addVolume([loop])
             gmsh.model.geo.synchronize()
             gmsh.option.setNumber("Mesh.MeshSizeMax", size)
+            if sizes is not None:
+                _follow(gmsh, sizes)
             # straight-sided T10 (midside nodes at edge midpoints): curved midside nodes snapped to the reparametrised
             # STL patches inverted 18 Gauss-point Jacobians on a cantilever (14 Nov 2026); the surface is already a
             # fine faceted approximation, so curving buys nothing
@@ -68,7 +86,7 @@ def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "repara
             np.savez(dst, X=X, T=T, faces=Fb, mode=np.array(mode), seconds=np.array(time.perf_counter() - t0))
             return 0
         except Exception as exc:  # noqa: BLE001 - try the next mode
-            last = f"{mode}: {exc}"
+            last = f"{mode} at {share * angle_deg:g} degrees: {exc}"
         finally:
             gmsh.finalize()
     sys.stderr.write(f"gmsh failed: {last}\n")
@@ -77,4 +95,4 @@ def main(src: str, dst: str, size: float, angle_deg: float, modes: str = "repara
 
 if __name__ == "__main__":
     a = sys.argv
-    sys.exit(main(a[1], a[2], float(a[3]), float(a[4]), a[5] if len(a) > 5 else "reparametrize,discrete"))
+    sys.exit(main(a[1], a[2], float(a[3]), float(a[4]), a[5] if len(a) > 5 else "reparametrize,discrete", *a[6:7]))

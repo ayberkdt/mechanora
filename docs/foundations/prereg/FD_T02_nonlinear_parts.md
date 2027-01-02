@@ -90,3 +90,13 @@ First run (`docs/olcumler/fd_t02_ilk_kosu.txt`): 47 passed, 16 failed. Final run
 | NH14 | all 1060 numbers of the twelve older examples (the lug is one of them) are the same | met |
 
 **State.** What the file knows now: metals that yield (linear, Voce or Chaboche hardening) and four rubber laws, each with small or large displacements, along courses of loads; release, springback, limit load, pressures that turn with the surface. **What it does not know:** contact, creep and rates, temperatures from a transient calculation, cuts and lines with large displacements, the way beyond a limit load. Laws are given by numbers in the file; no measured material was used here.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_part_history.py::test_nh2_newton_converges_quadratically` | check corrected | `test_part_history.py::test_nh2_the_tangent_of_a_step[rubber in the plane]`, `[metal in space]` |
+<!-- /vv_kapanan -->

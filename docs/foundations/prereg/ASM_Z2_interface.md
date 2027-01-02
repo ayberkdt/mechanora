@@ -71,3 +71,14 @@ production code was not changed after run 1.
 
 Scope stays as recorded above: no contact (Z13), friction, finite sliding or rotation, DCB/ENF/MMB (Z10–Z12), or
 path following. Sources R11–R13 not read.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_interface.py::test_ZI01_rigid_motions` | check corrected | `test_interface.py::test_ZI01b_posthoc_rigid_motions_roundoff_bound` |
+| `test_interface.py::test_ZI06_tangent_fd_rollback_refusals` | check corrected | `test_interface.py::test_ZI06b_posthoc_tangent_fd_rollback_refusals_in_softening` |
+<!-- /vv_kapanan -->

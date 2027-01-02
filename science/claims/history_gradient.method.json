@@ -128,7 +128,7 @@
   }
  ],
  "limitations": [
-  "Shown for: J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a load that turns. Not shown: No adjoint of another program was compared, and no finite strain. One of eight Taylor series misses its registered order (1.76 instead of 1.8)."
+  "Shown for: J2, Chaboche, Drucker-Prager, viscoelastic and creep laws on Q4, T6 and H8 meshes, up to twelve steps with a load that turns. Not shown: No adjoint of another program was compared, and no finite strain. Where a point yields in one design and not in its neighbour the order of two shows only for small steps (one of eight series)."
  ],
  "required_claims": [
   {

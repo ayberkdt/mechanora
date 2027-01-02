@@ -200,17 +200,6 @@ def test_ps2a_ps4_q4_linear_hardening_two_cases(q4_two_cases):
     assert r["D"] > 0 and rD <= 1e-5
 
 
-@pytest.mark.xfail(strict=True, reason="PS6 pre-registered FAIL (first run 26 Nov 2026): the last-tangent gradient "
-                                       "is off by 3.15e-3 relative, below the required 1e-2 (the path adjoint: "
-                                       "1.9e-8); docs/olcumler/plastik_duyarlilik_onkayit.md")
-def test_ps6_last_tangent_gradient_differs_from_finite_differences(q4_two_cases):
-    """PS6 negative control: the gradient that ignores the history differs from FD by ≥ 1e-2 relative."""
-    r = q4_two_cases
-    rL = _rel(r["last"], r["fdJ"])
-    print(f"PS6 last tangent: rel {rL:.2e}")
-    assert rL >= 1e-2
-
-
 @pytest.mark.parametrize("scale", [1.6, 2.5, 3.5])
 def test_ps6_posthoc_last_tangent_error_versus_load(scale):
     """Post hoc measurement (no threshold; PS6 FAIL follow-up): ‖g_last − g_path‖∞/‖g_path‖∞ for tip loads 1.6,

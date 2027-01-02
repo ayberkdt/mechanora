@@ -87,3 +87,13 @@ A product takes about 400 ns for a cell. An analysis from a file did not get sma
 **Found on the way.** Whether a tetrahedron is curved was decided by comparing a length with a volume (`kernels.is_curved`). In a part drawn in metres, or in cells smaller than one unit, rounding was enough to make every T10 cell curved: 18 points for each cell instead of 4, with the same result to rounding and four times the work and memory. It compares lengths now. The fourteen older examples have the same 1742 numbers as before.
 
 **State.** The acceptance of the plan is met. Products without a matrix exist for linear elasticity on the processor; nothing was tried on a graphics card.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_matrix_free.py::test_mf4_a_bar_of_blocks[5-1000000.0]` | check corrected | `test_matrix_free.py::test_mf4_a_contrast_of_a_million` |
+<!-- /vv_kapanan -->

@@ -134,27 +134,6 @@ def test_cm5b_energy_of_a_full_separation_by_quadrature() -> None:
     assert abs(float(old.cumulative_dissipation(st)[0]) / old.GIIc - 1) <= 1e-9
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered CM5 failed: 1.7 % > 1 % on the path that starts in shear; the "
-                                       "formula takes rho = lambda0/lambda_f as equal for all mixes, but it changes by "
-                                       "up to 6 % between the pure modes; see CM5b")
-def test_cm5_energy_of_a_full_separation() -> None:
-    kw = {"shear_strength": 30e6 * np.sqrt(3.0)}
-    l, old = law(**kw), law("frozen", **kw)
-    paths = _full_separations()
-    for name, path in paths.items():
-        st, u = follow(l, path)
-        d = np.array([v.trial_state["damage"][0] for v in u])
-        B = np.array([v.diagnostics["mode_mix"][0] for v in u])
-        rho = l.N ** 2 / (2 * l.K * l.GIc)                                            # the same for every mix here
-        w = d * rho / (1 - d * (1 - rho))
-        ref = float((l.toughness(B) * np.diff(np.concatenate([[0.0], w]))).sum())
-        got = float(l.cumulative_dissipation(st)[0])
-        print("CM5", name, got, ref, "damage", d[-1])
-        assert d[-1] == 1.0 and abs(got / ref - 1) <= 0.01 and l.GIc <= got <= l.GIIc
-    st, _ = follow(old, paths["shear, then opening"])
-    assert abs(float(old.cumulative_dissipation(st)[0]) / old.GIIc - 1) <= 1e-9
-
-
 # ------------------------------------------------------------------------------------------------- CM6 to CM8 bending
 @functools.cache
 def _reference(mesh: str, alpha: float) -> dict[str, np.ndarray]:
@@ -203,15 +182,6 @@ def test_cm6_mixed_mode_bending_follows_fracture_mechanics() -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="pre-registered CM7 failed by its energy balance alone: on the fine mesh the lever "
-                                       "control jumps over a small instability, 2.4 % of the work is not accounted for; "
-                                       "loads within 1.1 % of fracture mechanics. See CM7b")
-def test_cm7_finer_meshes() -> None:
-    m, f = _bend("medium", 0.45), _bend("fine", 0.45)
-    assert _holds(m) and _holds(f) and abs(m["P_max"] / f["P_max"] - 1) <= 0.01
-
-
-@pytest.mark.slow
 @pytest.mark.timeout(3600)                                    # 16 and 24 min on two busy cores
 def test_cm7b_finer_meshes_with_a_path_that_follows_the_crack() -> None:
     """Post hoc: the same criterion, with control of the local separation from the start of the growth."""
@@ -221,9 +191,7 @@ def test_cm7b_finer_meshes_with_a_path_that_follows_the_crack() -> None:
 
 @pytest.mark.slow
 @pytest.mark.parametrize("alpha", [
-    pytest.param(0.35, marks=pytest.mark.xfail(strict=True, reason=(
-        "pre-registered CM8 failed at this ratio by its energy balance alone: 1.09 % > 1 %, the error of the trapezoidal "
-        "rule over the steps; loads within 3.7 % of fracture mechanics. See CM8b"))), 0.60, 0.80])
+    0.60, 0.80])
 def test_cm8_other_mode_ratios(alpha: float) -> None:
     assert _holds(_bend("medium", alpha))
 

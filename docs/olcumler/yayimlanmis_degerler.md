@@ -241,3 +241,16 @@ deneyip tutanı seçmek sonuç avcılığı olacağından koşulmadı (UNVERIFIE
 **Durum özeti.** Gerilmede iki 2-B ve bir 3-B yayımlanmış sayı açıklandı; sonuncusu örneklem dışında, ön kayıtla.
 Burkulmada bir yayımlanmış FE sayısı (FS2019, Q4, 20 × 2) ön kayıtla tuttu. Duvar sayısının ise doğrulama
 referansı olamayacağı ölçüldü.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_fs2019_column.py::test_published_q6_error_20x2` | denetim düzeltildi | `test_fs2019_column.py::test_r1d_both_elements_go_to_the_continuum` |
+| `test_published_values.py::test_topbuck250_wall_solid_blf_against_published_value` | bulgu | `test_published_values.py::test_topbuck250_wall_toporlogy_equals_the_code`<br>`test_buckling_physics.py::test_singular_stress_mode_does_not_converge_and_is_flagged`<br>`test_buckling_geometry.py::test_a4_singular_wall_does_not_converge` |
+| `test_published_values.py::test_deng_displacements_agree_to_rounding` | denetim düzeltildi | `test_published_values.py::test_deng_displacements_are_backward_stable` |
+| `test_published_values.py::test_deng_initial_pnorm_against_published_value` | denetim düzeltildi | `test_published_values.py::test_deng_cantilever_published_value_is_after_the_first_mma_step`<br>`test_published_values.py::test_deng_lbracket_published_value_is_after_the_first_mma_step`<br>`test_published_values.py::test_deng_3d_lbracket_out_of_sample` |
+<!-- /vv_kapanan -->

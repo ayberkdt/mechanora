@@ -15,7 +15,7 @@ No measurement is at hand for any part of this programme. Level 6 stays empty, a
 
 ## Rules
 
-* Limits are committed before the first run that counts (`docs/foundations/prereg/GP_*.md`). What had been seen before is written there. A limit that was missed stays as a strict expected failure with an entry in `docs/vv_kutugu.json`; it is changed only when it was wrong as mathematics, and the change is written down.
+* Limits are committed before the first run that counts (`docs/foundations/prereg/GP_*.md`). What had been seen before is written there. A limit that was missed stays as a strict expected failure with an entry in `docs/vv_kutugu.json`; it is changed only when it was wrong as mathematics, and the change is written down. On 31 December 2026 the last of them was closed: what was asked for, what was measured, why, and the tests that stand there today are in [`docs/vv_kapanan.md`](../vv_kapanan.md).
 * A limit belongs to a method and a part. There is no common percentage.
 * An agreement of OpenCASCADE 8.0.1 with 7.6.3 (FreeCAD) is an agreement of two versions of one kernel. It finds errors of ours; it does not find errors of theirs.
 

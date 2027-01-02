@@ -62,3 +62,19 @@ That the constants are right for one material and small strains, and that beams 
 ## Added later
 
 SC3 in numbers: area, second moments, torsion constant and shear factors of the six sections are within 0.26 % of sectionproperties, the warping constant within 0.81 % (D tube, where the other program's finer mesh had changed it by 1.1 %).
+
+## 31 December 2026: the Z bar of SC7
+
+Beams now warp ([FD_C03_frames](FD_C03_frames.md), FR12). The two frequencies of the Z bar are −0.14 % and −0.07 % beside the solid (the second was −14 %), and SC7 holds as registered. New is SC7b: the same bar under a torque, against T10 cells two of which go through the walls. The rotations at a quarter, half and three quarters of the length are +1.2, +0.7 and +0.3 % beside the solid; without the warping constant they would be 153, 69 and 42 % too large. With one cell through the walls, as SC7 has them, the solid itself is 2 % too stiff in torsion.
+
+A section has one more constant for this, J_s, for the shear that a changing warping needs. Closed forms: ellipses to 1e-3; thin flanges of an I section 5/12 h² b t to 0.7 and 0.4 % at 1/40 and 1/80 of their width in thickness (SC9). Short bars between two plates that keep them from warping, against T10 cells: rectangle, box, I section and channel twice as long as they are large within 3.3 %, four times as long within 1.4 % (SC7c).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cross_sections.py::test_sc7_beams_and_solids[Z bar]` | method fixed | itself |
+<!-- /vv_kapanan -->

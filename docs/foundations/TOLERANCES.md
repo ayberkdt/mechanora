@@ -16,7 +16,7 @@ There are six kinds of reasons. A check names one of them and gives the estimate
 
 **Rules**
 
-- The reason is written before the first run. If the run misses the limit, the limit stays; the check becomes an expected failure, and a better one is added as post hoc.
+- The reason is written before the first run. If the run misses the limit, the limit stays; the check becomes an expected failure, and a better one is added as post hoc. The failure is closed when the method keeps the limit, or when the reason is known and the right check stands in its place ([`vv_kapanan.md`](../vv_kapanan.md)); never by a wider limit.
 - If a result is far better than its limit, the limit stays too.
 - "Identical bits" is a limit of its own. It is right for code that must not change a result, and wrong for two different algorithms.
 - The number of digits that two codes share says nothing about the size of the error they share.

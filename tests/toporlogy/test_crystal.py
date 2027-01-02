@@ -6,6 +6,9 @@ import math
 import numpy as np
 import pytest
 from scipy.optimize import linprog
+from scipy.spatial import HalfspaceIntersection
+from scipy.spatial.transform import Rotation
+from scipy.stats import qmc
 
 from toporlogy.core.crystal import (
     SLIP_FAMILIES, hill48_coefficients, max_schmid_factor, polycrystal_yield, r_value, random_orientations, schmid_tensors,
@@ -63,13 +66,30 @@ def test_cr4_sachs_average() -> None:
     assert abs(sachs - 2.238) <= 0.006
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered CR4 (torsion) FAILED on run 1: 1.663 against 1.654, a number quoted "
-                   "from memory that could not be looked up. The computed value is confirmed by the linear program and by "
-                   "another sample of orientations (post hoc CR4b)")
-def test_cr4_torsion() -> None:
-    shear = taylor_factor("fcc", random_orientations(60000, 2), SHEAR).mean() / math.sqrt(3)
-    print(f"\nCR4 torsion τ_y/τ = {shear:.4f} (literature, from memory: 1.654)")
-    assert abs(shear - 1.654) <= 0.005
+def test_cr4c_by_the_corners_of_the_yield_surface() -> None:
+    """Written without the module: the twelve slip systems bound a body in the five deviatoric stresses, whose 56 corners follow from the
+    intersection of its half-spaces; the most work on the strain is done in one of them; 2^17 evenly spread orientations. Tension 3.0666 and
+    torsion 1.6620. (1.654 for torsion had been registered, a number from memory that no source could be found for.)"""
+    r2, slip = math.sqrt(2), []
+    for a in np.array([[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1]]) / math.sqrt(3):
+        for d in ([0, 1, 1], [0, 1, -1], [1, 0, 1], [1, 0, -1], [1, 1, 0], [1, -1, 0]):
+            if abs(np.dot(d, a)) < 1e-12:
+                slip.append(0.5 * (np.outer(d, a) + np.outer(a, d)) / r2)
+    basis = np.zeros((5, 3, 3))
+    basis[0], basis[1] = np.diag([1, -1, 0]) / r2, np.diag([1, 1, -2]) / math.sqrt(6)
+    for k, (i, j) in enumerate(((0, 1), (0, 2), (1, 2)), 2):
+        basis[k, i, j] = basis[k, j, i] = 1 / r2
+    p = np.einsum("sij,bij->sb", np.array(slip), basis)
+    corners = np.unique(np.round(HalfspaceIntersection(np.c_[np.r_[p, -p], -np.ones(24)], np.zeros(5)).intersections, 9), axis=0)
+    u = qmc.Sobol(3, seed=0).random_base2(17)
+    a, b, s, t = np.sqrt(1 - u[:, 0]), np.sqrt(u[:, 0]), 2 * np.pi * u[:, 1], 2 * np.pi * u[:, 2]                       # even in SO(3)
+    R = Rotation.from_quat(np.c_[a * np.sin(s), a * np.cos(s), b * np.sin(t), b * np.cos(t)]).as_matrix()
+    mean = [float((np.einsum("nia,ij,njb,kab->nk", R, e, R, basis, optimize=True) @ corners.T).max(axis=1).mean())
+            for e in (np.diag([1.0, -0.5, -0.5]), SHEAR)]
+    here = taylor_factor("fcc", random_orientations(200000, 33), SHEAR) / math.sqrt(3)
+    print(f"\nCR4c {len(slip)} systems, {len(corners)} corners, tension {mean[0]:.4f}, torsion {mean[1]:.4f}, here {here.mean():.4f}")
+    assert len(slip) == 12 and len(corners) == 56 and abs(mean[0] - 3.067) <= 0.001 and abs(mean[1] - 1.6620) <= 0.001
+    assert abs(here.mean() - mean[1]) <= 4 * here.std() / math.sqrt(len(here))
 
 
 def test_cr4b_post_hoc_torsion() -> None:

@@ -10,8 +10,7 @@ raises that function's curvature parameter ρ_i and solves again (inner iteratio
 so a feasible iterate stays feasible and the objective cannot increase from one feasible outer iterate to the next,
 both up to the acceptance tolerance ``conservative_tol`` (checked in ``tests/toporlogy/test_gcmma.py``; measured
 there: at an interior optimum the iterates settle into a cycle whose amplitude in f is that tolerance, 1e-9 of the
-scaled objective, against 4e-3 in x for plain MMA). This removes the documented failure of plain MMA in this repository:
-the 2-cycle around an interior optimum (``mma.py`` module notes).
+scaled objective, against 4e-3 in x for the plain rule of MMA, ``MMA(settle=0)``).
 
 Approximations (i = 0 objective, i ≥ 1 constraints; l, u the asymptotes of :func:`mma_asymptote`):
 
@@ -42,7 +41,7 @@ from collections.abc import Callable
 import numpy as np
 import scipy.optimize as so
 
-from toporlogy.optimizers._mma_core import mma_asymptote
+from toporlogy.optimizers._mma_core import finished, mma_asymptote
 from toporlogy.optimizers.base import ObjectiveWeight, Optimizer
 from toporlogy.references import cite
 
@@ -84,11 +83,11 @@ def conservative_subproblem(x: np.ndarray, low: np.ndarray, upp: np.ndarray, df:
 
     res = so.minimize(neg_dual, np.zeros(m), jac=True, method="L-BFGS-B", bounds=[(0.0, None)] * m,
                       options={"maxiter": 500, "ftol": 1e-15, "gtol": 1e-12})
-    gl = -(np.asarray(res.jac, float).reshape(-1))
-    pg = np.where(res.x > 0.0, gl, np.maximum(gl, 0.0))
+    lam, left = finished(np.asarray(res.x, float), neg_dual, x_of, P, Q, (low, upp, alpha, beta), r[1:], c, d,
+                         1.0 + float(np.max(np.abs(f[1:]))))
     info = {"success": bool(res.success), "message": str(res.message), "nit": int(getattr(res, "nit", -1)),
-            "residual": float(np.max(np.abs(pg))) if pg.size else 0.0}
-    return x_of(res.x), np.asarray(res.x, float), approx, info
+            "residual": left}
+    return x_of(lam), lam, approx, info
 
 
 @cite("svanberg_2002", "svanberg_2007", note="conservative approximations and inner iterations; sources not read "

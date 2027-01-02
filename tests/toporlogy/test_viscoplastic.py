@@ -326,10 +326,6 @@ def ramp_table():
 
 
 @pytest.mark.parametrize("rate", [
-    pytest.param(1e-3, marks=pytest.mark.xfail(strict=True, reason=(
-        "preregistered hypothesis wrong at this rate: after the yield transient (exponential, linearised rate estimate ~13 1/s) the "
-        "response sits on the steady state where backward Euler is exact; the end-stress errors are 1.9e-8, 3.7e-8, "
-        "3.7e-8, 1.5e-8 Pa (1 ulp of 2.2e7 Pa) for n = 25, 50, 100, 200, i.e. the floor, not a first-order series"))),
     0.1, 1.0])
 def test_R3a_time_convergence_against_ode(ramp_table, rate):
     ode, tab = ramp_table[rate]

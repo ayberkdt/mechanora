@@ -49,6 +49,7 @@ from scipy import ndimage
 from toporlogy.post import mesh as M
 from toporlogy.post import sdf as S
 from toporlogy.post import smooth as SM
+from toporlogy.post.edges import with_edges
 from toporlogy.post.primitives import (Bound, BoxPrimitive, Cut, CylinderPrimitive, GridPrimitive, Keep, PlanePrimitive,
                                           Primitive, Role, SpherePrimitive, assemble)
 from toporlogy.post.regularize import adaptive_closing, adaptive_opening, fill_voids, remove_islands
@@ -100,12 +101,29 @@ class Implicit:
         self.grid, self.roles = grid, list(roles)
         self._c = ndimage.spline_filter(np.asarray(phi_free, float), order=3)
 
+    def without(self, role: Role) -> Callable[[np.ndarray], np.ndarray]:
+        """The same shape as if this role were not there."""
+        roles = [r for r in self.roles if r is not role]
+        return lambda X: assemble(self.free(X), roles, X)
+
     def free(self, X: np.ndarray) -> np.ndarray:
         return ndimage.map_coordinates(self._c, self.grid.index_coords(X), order=3, mode="nearest", prefilter=False)
 
     def __call__(self, X: np.ndarray) -> np.ndarray:
         X = np.atleast_2d(X)
         return assemble(self.free(X), self.roles, X)
+
+    def volume(self, phi: np.ndarray, k: int = 3, seed: int = 0) -> float:
+        """Volume of the shape, ``phi`` its field on the grid: cells beside the surface by k³ places, one by lot in each
+        of their parts. The rule of partial volumes, a cell by the distance of its middle, has up to half a per cent too
+        much where a part has many sharp edges."""
+        h, near = self.grid.h, np.argwhere(np.abs(phi) <= self.grid.h)
+        rng, inside = np.random.default_rng(seed), 0
+        part = np.stack(np.meshgrid(*[np.arange(k)] * 3, indexing="ij"), axis=-1).reshape(-1, 3)
+        for s in range(0, len(near), 40_000):
+            c = near[s:s + 40_000, None] + (part[None] + rng.random((len(near[s:s + 40_000]), k ** 3, 3))) / k - 0.5
+            inside += int((self(np.asarray(self.grid.origin, float) + h * c.reshape(-1, 3)) < 0.0).sum())
+        return float(((phi < -h).sum() + inside / k ** 3) * h ** 3)
 
 
 @dataclass
@@ -132,8 +150,25 @@ class PostResult:
         return export_result(self, folder, name, **kw)
 
 
-def _envelope_role(domain: Any, grid: S.Grid, mode: str = "voxel", part: Any = None) -> Role:
-    """Bound role of the design domain's outer boundary on ``grid`` (see the module notes).
+def _explained_by(domain: Any, cuts: Sequence[Role], samples: int = 6) -> bool:
+    """Whether the cells of the domain that are partly empty are those that ``cuts`` take material from: then the
+    domain is a box with exact holes in it."""
+    frac = np.asarray(domain.frac, float).ravel()
+    partly = np.flatnonzero(frac < 1.0)
+    at = np.stack(np.unravel_index(partly, tuple(domain.shape)), axis=1).astype(float)
+    off = (np.stack(np.meshgrid(*[np.arange(samples)] * 3, indexing="ij"), axis=-1).reshape(-1, 3) + 0.5) / samples
+    X = np.asarray(domain.origin, float) + float(domain.h) * (at[:, None] + off[None]).reshape(-1, 3)
+    left = np.ones(len(X), bool)
+    for r in cuts:
+        left &= r.shape.sdf(X) >= 0.0
+    return bool(np.abs(left.reshape(-1, samples ** 3).mean(axis=1) - frac[partly]).max(initial=0.0) <= 0.5 / samples)
+
+
+def _envelope_role(domain: Any, grid: S.Grid, mode: str = "voxel", part: Any = None, cuts: Sequence[Role] = ()
+                   ) -> Role:
+    """Bound role of the design domain's outer boundary on ``grid`` (see the module notes). ``cuts``: exact holes that
+    are put into the part afterwards; a box with nothing but these in it has the box for its envelope, not a field that
+    is rounded where a hole comes out of a face.
 
     ``mode="cad"`` needs ``part``: a :class:`toporlogy.geometry.Shape` (CSG) or a closed triangle surface ``(V, F)``
     in the length unit of the domain. Its signed distance is sampled on the fine grid (exact within 3 h_f of the
@@ -151,7 +186,7 @@ def _envelope_role(domain: Any, grid: S.Grid, mode: str = "voxel", part: Any = N
             V, F = part
             phi = G.mesh_sdf_grid(V, F, grid.origin, grid.h, grid.shape, band=3.0 * grid.h)
         return Bound(GridPrimitive(phi, grid.origin, grid.h, name="envelope"), functional=False, name="envelope")
-    if np.all(np.asarray(domain.frac) >= 1.0):
+    if np.all(np.asarray(domain.frac) >= 1.0) or (cuts and _explained_by(domain, cuts)):
         lo = np.asarray(domain.origin, float)
         return Bound(BoxPrimitive(lo, lo + domain.h * np.asarray(domain.shape)), functional=True, name="envelope")
     return Bound(GridPrimitive(S.envelope_field(domain, grid), grid.origin, grid.h, name="envelope"), functional=False,
@@ -193,7 +228,8 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
     grid = S.grid_for_domain(domain, p.upsample, pad=max(r_open, r_close) + h)
     hf = grid.h
     X = grid.points()
-    env = envelope if envelope is not None else _envelope_role(domain, grid, p.envelope, part)
+    holes = [r for r in preserve if isinstance(r, Cut) and r.stock == 0.0]
+    env = envelope if envelope is not None else _envelope_role(domain, grid, p.envelope, part, holes)
     roles: list[Role] = [env] + list(preserve)
     cache = _cache(roles, X, grid.shape)
 
@@ -291,8 +327,10 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
     tic = time.perf_counter()
     Vr, Fr = M.extract(phi, grid)
     implicit = Implicit(grid, phi_c, roles)
+    stages["shape"] = implicit.volume(phi)
     functional = [r for r in roles if r.functional]
-    feats = SM.Features(functional, p.feature_tol if p.feature_tol is not None else 0.75 * hf, p.feature_angle_deg)
+    feats = SM.Features(functional, p.feature_tol if p.feature_tol is not None else 0.75 * hf, p.feature_angle_deg,
+                        rest=implicit.without if p.project_to_implicit else None)
     feats.update(Vr, Fr)
     proj = implicit if p.project_to_implicit else None
     step = 1e-3 * hf
@@ -316,6 +354,10 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
         if dec.get("applied"):
             feats.update(V, F)
             V = SM.relax(V, F, max(p.relax_iter, 5), features=feats, phi=proj, phi_step=step, max_move=hf)
+    moved = 0.0
+    if p.project_to_implicit:
+        V = SM.onto_rims(V, F, feats, step, hf, phi=proj)
+        V, moved = _volume_of_the_field(V, F, feats, stages["shape"], hf)
     V, F = M.clean(V, F)
     if M.enclosed_volume(V, F) < 0:
         F = F[:, ::-1].copy()
@@ -327,12 +369,14 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
         "radii": {"r_open_start": r_open, "r_close_start": r_close, "sigma": sigma},
         "threshold_level": float(t_level), "final_level_shift": float(delta),
         "volumes": stages, "volume_mesh": M.enclosed_volume(V, F), "volume_raw_mesh": M.enclosed_volume(Vr, Fr),
+        "moved_for_chords": moved,
         "volume_vs_target": M.enclosed_volume(V, F) / target - 1.0,
         "islands": {"after_threshold": isl, "final": isl2}, "voids": voids,
         "opening": _strip(op), "closing": _strip(cl),
         "fillet_radius_ok": bool(cl["r_used"] >= p.r_fillet_min - 1e-12),
         "topology_grid": topo_grid, "topology_mesh": _topo_summary(M.mesh_topology(V, F)),
-        "edges": M.edge_report(F, len(V)), "decimation": dec, "quality": M.quality(V, F),
+        "edges": M.edge_report(F, len(V)), "crossings": int(len(M.crossings(V, F))),
+        "decimation": dec, "quality": M.quality(V, F),
         "quality_raw": M.quality(Vr, Fr), "vs_raw": M.compare(V, F, Vr, Fr),
         "vs_implicit": _implicit_error(V, implicit),
         "interfaces": measure_interfaces(V, F, roles, hf),
@@ -346,6 +390,27 @@ def finalize(domain: Any, xphys: np.ndarray, preserve: Sequence[Role] = (), para
     if keep_fields:
         kept["final"] = phi
     return PostResult(V, F, Vr, Fr, grid, phi, phi_c, roles, implicit, p, rep, kept)
+
+
+def _volume_of_the_field(V: np.ndarray, F: np.ndarray, feats: SM.Features, volume: float, hf: float,
+                         held: np.ndarray | None = None) -> tuple[np.ndarray, float]:
+    """The free surface moved by one small distance along its normals, so that the triangles enclose the volume of the
+    field. They are chords: on members of four cells of the fine grid they lose half a per cent. At most a twentieth of
+    a cell; points on functional surfaces stay, those of ``held``, and where two sides of a gap would pass each other.
+    Returns the distance too."""
+    free = ~feats.locked if feats.assign.size else np.ones(len(V), bool)
+    if held is not None:
+        free &= ~held
+    n, corner = M.vertex_normals(V, F), M.area(V, F, per_face=True) / 3.0
+    own = np.bincount(F.ravel(), np.repeat(corner, 3), len(V))
+    room = float(own[free].sum())
+    lost = volume - abs(M.enclosed_volume(V, F))
+    if room <= 0.0 or abs(lost) > 0.05 * hf * room:
+        return V, 0.0
+    turn = 1.0 if M.enclosed_volume(V, F) > 0 else -1.0
+    out = V.copy()
+    out[free] += turn * lost / room * n[free]
+    return SM.kept_apart(V, out, F), lost / room
 
 
 def _strip(d: dict[str, Any]) -> dict[str, Any]:
@@ -370,41 +435,76 @@ def _mean_curvature(phi: np.ndarray, h: float) -> np.ndarray:
     return 0.5 * div
 
 
+# places of the grid that :func:`remesh` tries, in sixths of a cell: every pair of axes in all its combinations
+_PLACES = ((0, 0, 0), (1, 1, 1), (2, 2, 2), (0, 1, 2), (1, 2, 0), (2, 0, 1), (0, 2, 1), (1, 0, 2), (2, 1, 0))
+
+
+def _start(lo: np.ndarray, e: float, roles: Sequence[Role]) -> np.ndarray:
+    """The first point of a grid of spacing ``e``, less than a cell below ``lo``, whose planes stay as far from the
+    faces of the boxes as they can. A face in a plane of the grid is zero at the points of the grid, and contouring
+    makes of it triangles without a size, which smoothing then turns over at the edge of a wedge."""
+    out = np.array(lo, float)
+    for k in range(3):
+        at = [float(v[k]) for r in roles if isinstance(r.shape, BoxPrimitive) for v in (r.shape.lo, r.shape.hi)]
+        if at:
+            s = np.arange(64) / 64.0
+            away = np.abs(((np.array(at) - lo[k]) / e + s[:, None]) % 1.0 - 0.5).max(axis=1)
+            out[k] -= e * s[int(away.argmin())]
+    return out
+
+
 def remesh(res: PostResult, edge: float | None = None, target_faces: int | None = None, relax_iter: int = 8,
            max_halvings: int = 3) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
     """Isotropic remesh of the finished shape at edge length ``edge`` (or for about ``target_faces`` triangles).
 
-    The implicit shape (cubic-spline free field + exact primitives) is sampled on a grid of spacing ``edge``,
+    The implicit shape (fine field ∧ exact primitives) is sampled on a grid of spacing ``edge`` over its bounding box,
     contoured (flying edges), and the vertices are relaxed tangentially with projection onto the implicit shape and
-    the functional primitives. If the topology (bodies, χ) differs from the finished mesh, the spacing is halved
-    (members thinner than the spacing). Unlike decimation this keeps triangles near-equilateral and of one size,
-    which is what a tetrahedral mesher wants.
+    the functional primitives. Those beside an edge of the shape are moved onto it: contouring cuts every edge off, and
+    the corners of a member carry most of its bending. The mesh has the volume of the finished one. If the topology
+    (bodies, χ) differs from the finished mesh, the grid is moved by a part of a cell: where a shape nearly touches
+    itself, it is chance what a grid sees there, at any spacing. If no place of the grid helps, or triangles cut each
+    other, the spacing is halved. Unlike decimation this keeps triangles near-equilateral and of one size, which is
+    what a tetrahedral mesher wants.
     """
     if edge is None:
         if not target_faces:
             raise ValueError("give edge or target_faces")
         edge = float(np.sqrt(4 * M.area(res.V, res.F) / (np.sqrt(3) * target_faces))) * 0.85   # MC: ~1.4 tri/cell
-    t_ref = M.mesh_topology(res.V, res.F)
-    lo = res.V.min(axis=0) - 2.0 * edge
+    ref, volume = M.mesh_topology(res.V, res.F), float(res.report.get("volumes", {}).get(
+        "shape", M.enclosed_volume(res.V, res.F)))
+    roles = [r for r in res.roles if r.functional]
     hi = res.V.max(axis=0) + 2.0 * edge
     info: dict[str, Any] = {"tries": []}
     e = float(edge)
     for _ in range(max_halvings + 1):
-        shape = tuple(int(np.ceil((hi[k] - lo[k]) / e)) + 1 for k in range(3))
-        g = S.Grid(lo, e, shape)                                    # type: ignore[arg-type]
-        phi = res.implicit(g.points()).reshape(shape)
-        V, F = M.extract(phi, g)
-        feats = SM.Features([r for r in res.roles if r.functional], 0.5 * e, res.params.feature_angle_deg)
-        feats.update(V, F)
-        V = SM.relax(V, F, relax_iter, features=feats, phi=res.implicit, phi_step=1e-3 * e, max_move=e)
-        V, F = M.clean(V, F)
-        t = M.mesh_topology(V, F)
-        ok = t["bodies"] == t_ref["bodies"] and t["euler"] == t_ref["euler"] and M.is_watertight(F, len(V))
-        info["tries"].append({"edge": e, "faces": int(len(F)), "bodies": t["bodies"], "euler": t["euler"], "ok": ok})
-        if ok:
-            info.update({"edge": e, "faces": int(len(F)), "quality": M.quality(V, F),
-                         "volume": M.enclosed_volume(V, F), "volume_finished": M.enclosed_volume(res.V, res.F)})
-            return V, F, info
+        first, whole = _start(res.V.min(axis=0) - 2.0 * edge, e, roles), 0
+        for part in _PLACES:
+            lo = first - e / 6.0 * np.array(part)
+            shape = tuple(int(np.ceil((hi[k] - lo[k]) / e)) + 1 for k in range(3))
+            g = S.Grid(lo, e, shape)                                    # type: ignore[arg-type]
+            V, F = M.extract(res.implicit(g.points()).reshape(shape), g)
+            t = M.mesh_topology(V, F)
+            row = {"edge": e, "place": part, "faces": int(len(F)), "bodies": t["bodies"], "euler": t["euler"],
+                   "crossings": 0, "ok": False}
+            info["tries"].append(row)
+            if (t["bodies"], t["euler"]) != (ref["bodies"], ref["euler"]) or whole == 3:
+                continue
+            whole += 1                                                  # the rest takes most of the time
+            feats = SM.Features(roles, 0.5 * e, res.params.feature_angle_deg, rest=res.implicit.without)
+            feats.update(V, F)
+            V = SM.relax(V, F, relax_iter, features=feats, phi=res.implicit, phi_step=1e-3 * e, max_move=e)
+            V = SM.onto_rims(V, F, feats, 1e-3 * e, e, phi=res.implicit)
+            V, F, held = with_edges(V, F, [r.shape for r in roles], res.implicit, e)
+            feats.update(V, F)
+            V, _ = _volume_of_the_field(V, F, feats, volume, e, held)
+            V, F = M.clean(V, F)
+            t = M.mesh_topology(V, F)
+            row.update({"faces": int(len(F)), "crossings": int(len(M.crossings(V, F))), "euler": t["euler"]})
+            row["ok"] = not row["crossings"] and t["euler"] == ref["euler"] and M.is_watertight(F, len(V))
+            if row["ok"]:
+                info.update({"edge": e, "faces": int(len(F)), "quality": M.quality(V, F),
+                             "volume": M.enclosed_volume(V, F), "volume_finished": M.enclosed_volume(res.V, res.F)})
+                return V, F, info
         e *= 0.5
     info["reason"] = "topology not reproduced at any spacing; finished mesh returned"
     return res.V, res.F, info
@@ -492,7 +592,7 @@ def print_variant(res: PostResult, log: Callable[[str], None] | None = None) -> 
     V = SM.taubin(V, F, res.params.smooth_iter, res.params.lam, res.params.mu, features=feats)
     V, F = M.clean(V, F)
     rep = {"volume": M.enclosed_volume(V, F), "volume_nominal": M.enclosed_volume(res.V, res.F),
-           "edges": M.edge_report(F, len(V)),
+           "edges": M.edge_report(F, len(V)), "crossings": int(len(M.crossings(V, F))),
            "interfaces": measure_interfaces(V, F, new_roles, grid.h),
            "stock": {r.name or r.shape.kind: r.stock for r in roles if r.stock > 0}}
     if log:

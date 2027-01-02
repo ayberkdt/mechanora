@@ -174,31 +174,63 @@ class FrontPoint:
     result: Any
 
 
-def study_front(study: Any, constraint: str, limits: Sequence[float], tol: float = 0.0, **run: Any
-                ) -> list[FrontPoint]:
+def study_front(study: Any, constraint: str, limits: Sequence[float], tol: float = 0.0,
+                starts: Sequence[np.ndarray] = (), neighbours: int = 0, **run: Any) -> list[FrontPoint]:
     """The front of a study between its objective and the response of its ``constraint`` (by name): one run per limit,
     every one from the start design of the study. ``tol``: absolute difference below which a point does not dominate
     another. A run that did not reach its limit or its residual is in the list with what it reached; it is never taken
-    for a point of the front that is known to be optimal. The limit of the study is as before afterwards."""
+    for a point of the front that is known to be optimal. The limit of the study is as before afterwards.
+
+    A penalised problem has many local optima, and a front of single runs may lie a tenth above what the same optimizer
+    finds from a better start. ``starts``: designs to begin with besides that of the study, for the limit that each of
+    them comes closest to; a design of the weighted sum of both responses is a good one. ``neighbours``: how often the
+    front is then gone through again, up and down, with every point started from the design of the point before it. A
+    run that ends better, or meets its limit where the one before did not, takes its place, and a round that changes
+    nothing is the last."""
     from toporlogy.optimization.diagnostics import convex_bounds
     c = next((q for q in study.constraints if q.key == constraint), None)
     if c is None:
         raise ValueError(f"{constraint!r} is none of the constraints {[q.key for q in study.constraints]}")
-    given, rows = c.upper, []
+    if neighbours < 0:
+        raise ValueError("neighbours: a number of rounds, or 0")
+    given: float = c.upper
+    rows: list[list[Any]] = []
+
+    def one(limit: float, x0: Any = None) -> tuple[Any, float, int]:
+        c.upper = limit
+        before = study.n_evaluations
+        r = study.run(**run) if x0 is None else study.run(x0, **run)
+        return r, convex_bounds(r.x, r.final.f0, r.final.df0, r.final.g, r.final.dg).lower, study.n_evaluations - before
+
+    def rank(r: Any) -> tuple[bool, float]:
+        return not r.feasible, float(r.final.f0) if r.feasible else float(r.max_violation)
+
+    def again(k: int, x0: np.ndarray) -> bool:
+        """Point ``k`` once more from ``x0``; whether that was better."""
+        new, low, n = one(rows[k][0], x0)
+        rows[k][3] += n
+        a, b = rank(new), rank(rows[k][1])
+        if a >= b or (a[0] == b[0] and b[1] - a[1] <= 1e-6 * abs(b[1])):
+            return False
+        rows[k][1:3] = [new, low]
+        return True
     try:
-        for e in limits:
-            c.upper = float(e)
-            before = study.n_evaluations
-            r = study.run(**run)
-            n, f = study.n_evaluations - before, r.final
-            rows.append((float(e), (float(f.f0), float(f.values[constraint])), r,
-                         convex_bounds(r.x, f.f0, f.df0, f.g, f.dg).lower, n))
+        rows = [[float(e), *one(float(e))] for e in limits]
+        at = np.array([q[0] for q in rows])
+        for x0 in starts:
+            value = float(study.evaluate(np.asarray(x0, float), gradients=False).values[constraint])
+            again(int(np.argmin(np.abs(at - value))), np.asarray(x0, float))
+        order = list(np.argsort(at, kind="stable"))
+        for _ in range(neighbours):
+            if not any([again(here, rows[before][1].x) for way in (order, order[::-1])
+                        for before, here in zip(way, way[1:], strict=False)]):
+                break
     finally:
         c.upper = given
-    F = np.array([q[1] for q in rows])
-    ok = np.array([bool(q[2].feasible) for q in rows])
+    F = np.array([(float(r.final.f0), float(r.final.values[constraint])) for _, r, _, _ in rows])
+    ok = np.array([bool(r.feasible) for _, r, _, _ in rows])
     best = np.zeros(len(rows), bool)
     if ok.any():
         best[ok] = nondominated(F[ok], tol)
-    return [FrontPoint(e, f, bool(r.feasible), r.stationarity, float(low), r.termination, n, not b, r)
-            for (e, f, r, low, n), b in zip(rows, best, strict=True)]
+    return [FrontPoint(e, (float(f[0]), float(f[1])), bool(r.feasible), r.stationarity, float(low), r.termination, n,
+                       not b, r) for (e, r, low, n), f, b in zip(rows, F, best, strict=True)]

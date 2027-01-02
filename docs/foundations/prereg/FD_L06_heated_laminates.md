@@ -60,3 +60,13 @@ Runs: `docs/olcumler/fd_l06_ilk_kosu.txt` (first), then the corrections below. I
 **Falsifiers.** None spoke: the difference of LP5 grows with the pressing because the lowest frequencies fall, and goes with the meshes.
 
 **State of L06.** The criteria of the plan are met: energy 2e-16, convergence of second order, derivatives to 6e-11 (1e-5). The modes take the state that the statics found. NOT VERIFIED: a measured frequency of a heated panel.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_heated_laminates.py::test_lp5_layered_solid` | check corrected | `test_heated_laminates.py::test_lp9_layered_solid_in_the_limit` |
+<!-- /vv_kapanan -->

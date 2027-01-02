@@ -105,3 +105,18 @@ First run, all eight in one evening (30 December): six passed, two did not.
 - **D1**: every number of the part was within its limit, but the search took 7 rounds and not 8, and 5 % allow no difference there. In a second run the mass that the derivatives still promise at the end was 1.1e-4 of the part's and not 3.4e-4. **Missed**, both. What a search says about itself, its rounds and what it leaves, is a check of its own now, with the same limit; for the bracket it stays a failed check.
 
 With the test in this form D2, D4, D5 and D8 ran once more and passed; for D1 the second run was judged by its report. The largest difference before a search was 1.5e-6 (D2). After one it was 0.95 % in D8 (the spread of four drawn parts), 0.90 % in D1 (the stress), and 1.2e-6 or less in the three others. D3, D6 and D7 had passed the older form, which was stricter for most of their numbers.
+
+## 31 December 2026: C11 of the bolted assembly
+
+The report keeps its FAIL. What the difference is, shows one bolt in two blocks (`test_a_seat_against_calculix`): it sits at the edge of the hole under the seat, where the pressure of two sharp bodies has no largest value. It is 2.3, 2.7, 2.4 and 2.6 % of the largest displacement for cells of 5, 4, 3.2 and 2.8 mm, so it does not go away with smaller cells, and not with ten or a hundred times the stiffness against sliding in CalculiX either. More than one cell away from the rims it is below 0.5 %. The largest difference over all nodes was the wrong thing to limit.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_geometry_demonstrators.py::test_gd3_target[d3_bolted_assembly-C11]` | finding | `test_geometry_demonstrators.py::test_gd3b_the_target_that_was_missed_stays_a_miss_in_the_report`<br>`test_touching_parts.py::test_a_seat_against_calculix` |
+| `test_geometry_demonstrators.py::test_gd5_the_search_went_the_same_way[d1_satellite_bracket]` | check corrected | `test_geometry_demonstrators.py::test_gd5b_a_search_may_end_a_round_earlier[d1_satellite_bracket]` |
+<!-- /vv_kapanan -->

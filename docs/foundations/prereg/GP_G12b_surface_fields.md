@@ -46,3 +46,13 @@ That a field has the statistics that it is told, and that its effect on a column
 ## Result
 
 Second run `docs/olcumler/GP_G12ab_ikinci_kosu.txt`: all checks but one. RF1: covariances on plate, tube and ball at 300 pairs, none beyond four standard errors. RF2: eigenvalues within 0.2 %. RF3: given heights to 2e-10. RF4: deflection of bowed columns against their first four sine shapes within 2.2 %. **RF5 missed**: two of twelve columns are 8.3 and 5.3 % weaker than Perry's formula with the first shape says (4 % asked); with four shapes the same formula is within 0.4 %.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_surface_fields.py::test_rf5_strength_by_perrys_formula` | check corrected | `test_surface_fields.py::test_rf5_strength_with_four_shapes` |
+<!-- /vv_kapanan -->

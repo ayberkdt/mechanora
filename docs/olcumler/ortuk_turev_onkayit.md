@@ -32,3 +32,13 @@ dJ/dx = −λᵀ ∂R/∂x (R'nin x'e göre VJP'si). Yakınsamama, tekil Jacobia
 
 Ders: bir Taylor kontrolünün yönü ve adımları, karesel terimin baskın olduğu bölgede seçilmeli; ön kayıtta bunun
 için bir eşik (vᵀHv'nin üçüncü türeve oranı) yoktu.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_implicit.py::test_i3_taylor_remainder_order` | denetim düzeltildi | `test_implicit.py::test_i3_posthoc_taylor_order_where_the_quadratic_term_dominates` |
+<!-- /vv_kapanan -->

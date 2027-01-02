@@ -233,6 +233,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -487,6 +488,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -623,6 +625,7 @@
    "beta0": 1.0,
    "beta_max": 8.0,
    "every": 15,
+   "factor": 2.0,
    "target": null,
    "tol": null,
    "type": "robust_continuation",
@@ -916,6 +919,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -1093,6 +1097,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -1143,6 +1148,7 @@
    "beta0": 1.0,
    "beta_max": 32.0,
    "every": 30,
+   "factor": 2.0,
    "target": null,
    "tol": null,
    "type": "robust_continuation",
@@ -1283,6 +1289,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -1431,6 +1438,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -1584,6 +1592,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -1849,6 +1858,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -2003,6 +2013,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -2189,6 +2200,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -2352,6 +2364,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -2534,6 +2547,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -2684,6 +2698,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -2817,6 +2832,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -3031,6 +3047,7 @@
    "move": 0.15,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -3223,6 +3240,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -3963,6 +3981,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -4099,6 +4118,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -4249,6 +4269,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -4455,6 +4476,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -4600,6 +4622,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -4823,6 +4846,7 @@
    "move": 0.1,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -4953,6 +4977,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -5300,7 +5325,7 @@
    "gate": true,
    "interfaces": null,
    "options": null,
-   "repair": "none",
+   "repair": "cut",
    "repair_section": 2,
    "sink": null,
    "symmetry": null,
@@ -5480,6 +5505,7 @@
    "move": 0.05,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -5498,7 +5524,7 @@
    {
     "connectivity": "face",
     "erosion": true,
-    "repair": "none",
+    "repair": "cut",
     "robust_thresholds": [
      0.3,
      0.7
@@ -6222,6 +6248,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -6443,6 +6470,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {
@@ -6732,6 +6760,7 @@
    "move": 0.2,
    "normalise": "first",
    "raa0": 1e-05,
+   "settle": 4,
    "type": "mma"
   },
   "output": {

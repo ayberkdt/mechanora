@@ -50,20 +50,20 @@ def test_subproblem_reproduces_values_and_gradients_at_x() -> None:
 
 
 def test_no_two_cycle_at_an_interior_optimum() -> None:
-    """min Σ(x − t)², optimum of the free variables interior: plain MMA ends in a 2-cycle of amplitude 4e-3
-    (mma.py notes); GCMMA converges."""
+    """min Σ(x − t)², optimum of the free variables interior: the plain rule of MMA ends in a 2-cycle of amplitude 4e-3
+    (mma.py notes, ``settle``); GCMMA converges."""
     def fun(x):
         return float(np.sum((x - 0.2) ** 2)), 2 * (x - 0.2), np.array([x.mean() - 0.9]), np.full((1, x.size), 1 / x.size)
 
     x_g, _ = _drive(GCMMA(), np.full(5, 0.7), fun, 300)
     np.testing.assert_allclose(x_g, 0.2, atol=1e-5)          # measured 3.4e-7 after 300 steps
     x_m = np.full(5, 0.7)
-    opt, tail = MMA(), []
+    opt, tail = MMA(settle=0), []
     for _ in range(300):
         f0, df0, g, dg = fun(x_m)
         x_m = opt.step(x_m, f0, df0, g, dg)
         tail.append(x_m[0])
-    assert np.ptp(tail[-10:]) > 1e-3                      # the documented limitation is still there in plain MMA
+    assert np.ptp(tail[-10:]) > 1e-3
 
 
 def test_quadratic_two_active_constraints_and_monotone_descent() -> None:

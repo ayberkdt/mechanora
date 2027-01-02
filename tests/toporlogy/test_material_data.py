@@ -50,22 +50,6 @@ def _exact(law, T: float) -> Decimal:
     return 1 / (w0 + wi + p[7] * r1 ** p[8] * wi * w0 / (wi + w0))
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered MD1 (1e-12 relative) FAILED on the first run: 7.8e-11. The "
-                   "NIST log-polynomials have alternating constants up to 6e3 that cancel to order one, so rounding "
-                   "in the sum is amplified by about 3e5; the threshold did not provide for it. Post hoc MD1b checks "
-                   "the a priori rounding bound")
-def test_md1_laws_against_high_precision_equations() -> None:
-    worst = 0.0
-    for mat, key in LAWS:
-        law = _law(mat, key)
-        Ts = np.exp(np.linspace(*np.log(law.domain), 42))[1:-1]
-        ref = np.array([float(_exact(law, float(T))) for T in Ts])
-        scale = np.abs(ref).max() if key == "contraction" else np.abs(ref)            # contraction passes through 0
-        worst = max(worst, float((np.abs(law.value(Ts) - ref) / scale).max()))
-    print(f"MD1 {len(LAWS)} laws: max relative error {worst:.2e}")
-    assert worst <= 1e-12
-
-
 def test_md1b_post_hoc_rounding_bound() -> None:
     """Post hoc (after MD1 failed): |y/y_exact - 1| <= 2 (n + 2) u ln(10) sum |c_i| |log10 T|^i for the log-polynomials
     (u = 2^-53, n constants), and the other laws meet 1e-12. The bound stays below 1e-8 (first guess 1e-9, wrong); the

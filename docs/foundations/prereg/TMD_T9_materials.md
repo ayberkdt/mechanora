@@ -67,3 +67,13 @@ Run: `python -m pytest tests/toporlogy/test_johnson_cook.py tests/toporlogy/test
 | CR5 | ≤ 5.6e-16 |
 | CR6 | cube: q(45°) = 2e-10; random r 1.03, 0.99, 0.98 with 8000 crystals |
 | CR7 | ≤ 1e-12 |
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_crystal.py::test_cr4_torsion` | check corrected | `test_crystal.py::test_cr4c_by_the_corners_of_the_yield_surface`<br>`test_crystal.py::test_cr4b_post_hoc_torsion` |
+<!-- /vv_kapanan -->

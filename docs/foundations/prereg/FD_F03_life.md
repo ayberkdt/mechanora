@@ -77,3 +77,13 @@ First run (`docs/olcumler/fd_f03_ilk_kosu.txt`): 52 of 60 passed.
 **Time.** A lug of 10 180 nodes (T10) with two cases and five states: the life adds less than the scatter of two runs of the solution (23 to 27 s). 20 000 random places under 14 states: 1.1 s.
 
 **State.** The acceptance of the plan is met: exact counts for reference histories, life and damage of the closed forms, no answer from beyond the data without saying so. The library still has no measured curve and no measured life; whoever uses this brings the curve.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_part_life.py::test_lp9_a_hole` | check corrected | `test_part_life.py::test_lp9_finer_cells_and_the_interval[1.0-45-2.0-1.0]`, `[0.4-20-1.0-0.3]`, `[0.2-10-1.0-0.12]`, `[0.1-5-1.0-0.05]`, `[0.05-2.5-1.0-0.02]` |
+<!-- /vv_kapanan -->

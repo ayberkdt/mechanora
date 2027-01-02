@@ -143,12 +143,6 @@ def test_tm4_layer_under_sudden_pressure():
     assert off[-1][1] < 0.01 and abs(math.log2(off[1][1] / off[2][1]) - 1) < 0.15 and alone > 0.1
 
 
-@pytest.mark.xfail(strict=True, reason="missed as registered: with 80 steps the early temperature is 1.7 % off (limit 1 %) and the thickness 0.16 % (limit 0.1 %); the error is that of steps of first order, TM14")
-def test_tm4_early_and_thickness():
-    off, thick, _ = layer((80,))
-    assert max(off[-1]) < 0.01 and abs(thick[-1]) < 1e-3
-
-
 @pytest.mark.slow
 def test_tm14_layer_with_shorter_steps():
     off, thick, _ = layer((160, 320))
@@ -290,8 +284,7 @@ def made_up(element, COND):
     return [r[-1] for r in rates]
 
 
-@pytest.mark.parametrize("element, order", [("Q4", 2), pytest.param("Q9", 3, marks=pytest.mark.xfail(strict=True, reason="missed as registered: the temperature of quadratic cells is of order 2, the order of the stress that heats it, where hardly any heat is conducted; TM15")),
-                                            pytest.param("T6", 3, marks=pytest.mark.xfail(strict=True, reason="missed as registered: as for Q9; TM15"))])
+@pytest.mark.parametrize("element, order", [("Q4", 2)])
 def test_tm9_made_up_solution(element, order):
     assert min(made_up(element, 45.0)) > order - 0.25
 

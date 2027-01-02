@@ -24,11 +24,11 @@ tolerance = the largest signed distance to the envelope of a solid sample (> 0: 
 On the surface the CAD tolerance is the largest envelope distance of a vertex.
 
 Statuses: ``PASS`` / ``FAIL`` for a check with a threshold; ``MEASURED`` without one; ``UNVERIFIED`` for a
-constraint that this module cannot evaluate (self-intersection of the surface, symmetry, preservation of a hole
-that is not a Cut role) — it is listed only when the caller names it in ``required``; ``NOT VERIFIED`` for an
-analysis that did not run (no gmsh). The geometry verdict is PASS only if no gated check failed and nothing required
-is UNVERIFIED; the structural verdict comes from the T10 re-analysis alone (a staircase re-analysis is not
-body-fitted and never makes it PASS). The two verdicts are never merged.
+constraint that this module cannot evaluate (symmetry, preservation of a hole that is not a Cut role) — it is listed
+only when the caller names it in ``required``; ``NOT VERIFIED`` for an analysis that did not run (no gmsh). Triangles
+of the surface that cut each other are always counted. The geometry verdict is PASS only if no gated check failed and
+nothing required is UNVERIFIED; the structural verdict comes from the T10 re-analysis alone (a staircase re-analysis
+is not body-fitted and never makes it PASS). The two verdicts are never merged.
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ __all__ = ["PASS", "FAIL", "MEASURED", "UNVERIFIED", "NOT_VERIFIED", "ChainRequi
            "UNEVALUABLE"]
 
 PASS, FAIL, MEASURED, UNVERIFIED, NOT_VERIFIED = "PASS", "FAIL", "MEASURED", "UNVERIFIED", "NOT VERIFIED"
-UNEVALUABLE = ("self_intersection", "symmetry", "hole_preservation")
+UNEVALUABLE = ("symmetry", "hole_preservation")
 FIELD_STAGES = ("threshold", "islands_removed", "opened", "closed", "final")
 
 
@@ -108,7 +108,7 @@ def record_chain(domain: Any, xphys: np.ndarray, res: Any, requirements: ChainRe
                  voxel_reanalysis: dict[str, Any] | None = None) -> dict[str, Any]:
     """Stage-by-stage record (module notes). ``res`` must carry the stage fields (``finalize(keep_fields=True)``)."""
     req = requirements or ChainRequirements()
-    bad = [r for r in req.required if r not in UNEVALUABLE]
+    bad = [r for r in req.required if r not in (*UNEVALUABLE, "self_intersection")]
     if bad:
         raise ValueError(f"required: names from {UNEVALUABLE}, got {bad}")
     missing = [s for s in FIELD_STAGES if s not in res.fields]
@@ -141,7 +141,8 @@ def record_chain(domain: Any, xphys: np.ndarray, res: Any, requirements: ChainRe
     vol = M.enclosed_volume(V, F)
     rt = ray_thickness(V, F, S.redistance(res.phi, res.grid.h), res.grid)
     wt = er["open"] == 0 and er["non_manifold"] == 0 and er["misoriented"] == 0 and er["non_manifold_vertices"] == 0
-    sc = [_check("watertight_manifold", er, "all 0", wt),
+    cut = int(len(M.crossings(V, F)))
+    sc = [_check("watertight_manifold", er, "all 0", wt), _check("self_intersection", cut, 0, cut == 0),
           _check("bodies", tp["bodies"], req.max_bodies, None if req.max_bodies is None
                  else tp["bodies"] <= req.max_bodies),
           _check("enclosed_voids", tp["cavities"], req.max_voids, None if req.max_voids is None
@@ -159,7 +160,7 @@ def record_chain(domain: Any, xphys: np.ndarray, res: Any, requirements: ChainRe
         surf_metrics["cad_excursion"] = exc
         sc.append(_check("cad_tolerance", exc, req.cad_tol, None if req.cad_tol is None else exc <= req.cad_tol,
                          "largest envelope distance of a vertex (> 0: outside)"))
-    for name in req.required:
+    for name in (r for r in req.required if r in UNEVALUABLE):
         sc.append({"name": name, "value": None, "threshold": "required", "status": UNVERIFIED,
                    "note": "not evaluated by toporlogy.post"})
     stages.append({"name": "surface", "kind": "surface", "metrics": surf_metrics, "checks": sc})

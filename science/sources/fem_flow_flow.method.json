@@ -34,14 +34,21 @@
    "locator": null,
    "review": "pending",
    "relation": "implements",
-   "note": "SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; reading: read"
+   "note": "SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; the diffusive limit of the parameter; reading: read"
   },
   {
    "reference_id": "REF-BORRVALL-PETERSSON-2003",
    "locator": null,
    "review": "pending",
    "relation": "background",
-   "note": "SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; reading: not read"
+   "note": "SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; the diffusive limit of the parameter; reading: not read"
+  },
+  {
+   "reference_id": "REF-FRANCA-FREY-1992",
+   "locator": null,
+   "review": "pending",
+   "relation": "background",
+   "note": "SUPG/PSPG weak form and stabilisation parameter; Brinkman resistance and the dissipation functional; the diffusive limit of the parameter; reading: not read"
   }
  ]
 }

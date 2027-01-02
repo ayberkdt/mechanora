@@ -55,3 +55,13 @@ First run (`docs/olcumler/fd_m05_ilk_kosu.txt`): 21 passed, 6 failed. Four of th
 **Falsifiers.** None spoke.
 
 **State.** The task asked for a finite J2 law and one regularised damage model with a transfer of the state in a part. The first two existed; their comparison with another program at a plastic strain above one, their objectivity in a part and the behaviour of softening on several meshes are now measured. Softening is objective only through the crack band of the cells, and only for cracks along the cells; that stays a limit of the law. Not done: a non-local damage law, a transfer for laws whose crack band changes with the cells.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_state_transfer.py::test_ts5_settling_of_two_cells_across` | finding | `test_state_transfer.py::test_ts5_settling_falls_with_the_cells` |
+<!-- /vv_kapanan -->

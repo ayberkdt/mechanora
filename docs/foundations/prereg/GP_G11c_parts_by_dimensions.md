@@ -114,3 +114,17 @@ Two attempts at this run were stopped and count for nothing. Memory ran out besi
 | E | 40.8 g | 36.2 g (-11.2 %) | compliance 0.843, stress 0.998 | compliance 0.845, stress 0.996 | 1.10 % | 10 | – |
 
 The hanger, the bracket, the journal and the strip are 3 to 11 % lighter than what ten rounds of GCMMA had left, the column was at its optimum already; the five studies and their lotteries take 15 minutes instead of 64. B ends with all walls at their lower bounds, and C, too, by itself; both were calculated twice with the same parts, because the first time the program counted a round in which nothing had been drawn. The lottery is 5 % above the hanger now. **PS9, E: missed.** Its ten rounds end with 1.1 % that the derivatives still promise, 1 % was the limit. D cannot go on because its rounding no longer fits beside the shoulder, a limit that no bound of a dimension says: five of its ten rounds gave no part, with the kernel's reason in the history. The largest use of a limit that Netgen and NGSolve find in the five final parts is 1.0056 (the stress of A), and the column weighs 1.017 times the least that equilibrium allows.
+
+## 31 December 2026: PS9 for problem E
+
+The search stopped at ten rounds with 1.1 % still promised. It runs until it ends by itself now, 30 rounds at most (12 before): 14 for E, nothing left, 3.44e-5 t instead of 3.62e-5 t. The numbers on this page and in `docs/olcumler/GP_G11c_parcalar.json` for E are those of the new run.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_part_study.py::test_ps9_the_derivatives_promise_little_more[E]` | method fixed | itself |
+<!-- /vv_kapanan -->

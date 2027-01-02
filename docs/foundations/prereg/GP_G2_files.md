@@ -79,3 +79,14 @@ RT1 and RT2 use the same kernel as the writer (gmsh the same version, FreeCAD an
 Before the present form two mistakes of ours were found by these files: the text measure of a housing was 8.8 % off, because its cavities are written with the opposite sense, and one file filled the memory.
 
 **What it does not do.** Six files need more than four minutes, nearly all of it in the search for faces that cross each other. Tolerances, notes and drawings of AP242 are counted and named, not read.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cad_files.py::test_fr2_places_to_the_last_digit` | check corrected | `test_cad_files.py::test_fr2b_places_to_the_digits_that_the_file_has` |
+| `test_cad_files.py::test_rt1_gmsh_measures_the_ball_of_splines` | finding | `test_cad_files.py::test_rt1b_gmsh_does_not_measure_a_ball_of_splines_well` |
+<!-- /vv_kapanan -->

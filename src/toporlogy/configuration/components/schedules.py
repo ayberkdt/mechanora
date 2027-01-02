@@ -13,9 +13,10 @@ def register_schedules() -> None:
     # ---------------------------------------------------------------- schedule
     def robust_continuation(ctx: BuildContext, beta0: float = 1.0, beta_max: float = 32.0, every: int = 50,
                             tol: float | None = None, volume_every: int = 20, target: float | None = None,
-                            update_volume: bool = True) -> Any:
-        """beta doubles every `every` iterations or when change <= tol (null = run.tol); every volume_every
-        iterations the dilated volume bound becomes target V_d / V_i (target null = its initial upper)."""
+                            update_volume: bool = True, factor: float = 2.0) -> Any:
+        """beta grows by factor every `every` iterations or when change <= tol (null = run.tol); every volume_every
+        iterations the dilated volume bound becomes target V_d / V_i (target null = its initial upper). A factor of 1.25
+        every 10 iterations keeps thin members of the eroded design together where doubling cuts them."""
         from toporlogy.optimization.robust import RealisationVolume, Robust, RobustContinuation
         vol = next((c for c in ctx.constraints if isinstance(c.response, RealisationVolume)), None) \
             if update_volume else None
@@ -23,7 +24,7 @@ def register_schedules() -> None:
         return RobustContinuation(ctx.chain, ctx.robust, beta0, beta_max, every,
                                   float(ctx.run.get("tol", 0.01)) if tol is None else tol, volume=vol,
                                   target=(None if vol is None else (vol.upper if target is None else target)),
-                                  volume_every=volume_every, rescale=rescale)
+                                  volume_every=volume_every, rescale=rescale, factor=factor)
 
     def multiplier_update(ctx: BuildContext, every: int = 5, tol: float = 1.0e-3, min_updates: int = 1,
                           beta0: float | None = None, beta_max: float = 16.0, beta_every: int = 25,

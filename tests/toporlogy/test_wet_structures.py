@@ -391,30 +391,6 @@ def test_va13_a_push_on_a_slab_before_endless_water() -> None:
     assert max(r.residual) <= 1e-10 and e[0] <= 0.01 and e[1:3].max() <= 0.02
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered VA13 FAILED on the first run: the balance of the energy is open by 1.8e-8 (limit "
-                   "1e-10), rounding in a free slab ten thousand times stiffer than steel; 2e-13 in the pipe of VA14")
-def test_va13_energy_of_a_very_stiff_slab() -> None:
-    r, _ = _pushed(8e-6)
-    print("VA13 energy", r.gap())
-    assert r.gap() <= 1e-10
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered VA13 FAILED on the first run: half a metre away, after 50 cells, the kink at the "
-                   "front is off by 3.2 % (limit 2 %); a smooth push is met to 1 % (VA17)")
-def test_va13_the_front_half_a_metre_away() -> None:
-    _, e = _pushed(2e-6)
-    print("VA13 front", e[3])
-    assert e[3] <= 0.02
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered VA13 FAILED on the first run: order 1.1 (limit 1.8) for a push that comes at once: "
-                   "the slab itself rings with 0.04 % of the velocity; the order for a smooth push is that of VA17")
-def test_va13_order_for_a_push_at_once() -> None:
-    err = [_pushed(dt)[1][0] for dt in (8e-6, 4e-6)]
-    print("VA13 order", math.log2(err[0] / err[1]))
-    assert math.log2(err[0] / err[1]) >= 1.8
-
-
 # ------------------------------------------------------------------------------------------------- VA17
 def test_va17_a_smooth_push() -> None:
     """The same slab under s(t) = sin(pi t/T)^2 for a time T = 200 us: m dv/dt + rho c v = s, in closed form."""

@@ -6,12 +6,15 @@
 * the ledger lists exactly the collected strict xfails (slow ones included), each with reason, model/backend, risk,
   resolution condition and an existing record;
 * the ledger lists exactly the skip sites in the test sources (``pytest.skip``, ``importorskip``, ``skipif``);
-* ``docs/vv_kutugu.md`` is the rendering of the JSON.
+* a record leaves the ledger only for ``docs/vv_kapanan.json``, with what had been registered and measured, why it was closed
+  and the tests that hold now: ``fixed`` keeps its test and its limit, ``corrected`` and ``finding`` name others instead;
+* ``docs/vv_kutugu.md`` and ``docs/vv_kapanan.md`` are the renderings of the two JSON files, and the record of every closed miss
+  ends with a table that says what became of it.
 
 The xfail list comes from the conftest hook (``_verification.COLLECTED``, filled before ``-m`` deselection); when this
 session did not collect every test file (e.g. only this file was selected), a ``--collect-only`` subprocess fills it.
 
-    python tests/toporlogy/test_catalog_ledger.py --write       # re-render docs/vv_kutugu.md after editing the JSON
+    python tests/toporlogy/test_catalog_ledger.py --write       # re-render the two pages after editing the JSON files
 """
 from __future__ import annotations
 
@@ -32,13 +35,20 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 LEDGER = REPO / "docs" / "vv_kutugu.json"
 RENDERED = REPO / "docs" / "vv_kutugu.md"
+CLOSED = REPO / "docs" / "vv_kapanan.json"
+CLOSED_PAGE = REPO / "docs" / "vv_kapanan.md"
 FIELDS = ("nodeid", "kind", "model_backend", "reason", "risk", "resolution", "record", "slow")
+CLOSED_FIELDS = ("nodeid", "as", "registered", "why", "now", "record", "risk", "date")
 SKIP_SITE = re.compile(r"pytest\.skip\(|importorskip\(|mark\.skipif\(|mark\.skip\(|pytest\.xfail\(")
 SELF = {"conftest.py", "_verification.py", Path(__file__).name}
 
 
 def ledger() -> dict[str, Any]:
     return json.loads(LEDGER.read_text(encoding="utf-8"))
+
+
+def register() -> dict[str, Any]:
+    return json.loads(CLOSED.read_text(encoding="utf-8"))
 
 
 def _test_files() -> set[str]:
@@ -120,6 +130,26 @@ def test_ledger_entries_are_complete(items: list[dict[str, Any]]) -> None:
                                                    f"{slow[e['nodeid']]}"
 
 
+def test_closed_records_name_the_tests_that_hold_now(items: list[dict[str, Any]]) -> None:
+    data = register()
+    suite = {r["nodeid"]: bool(r["xfail"]) for r in items}
+    still = {e["nodeid"] for e in ledger()["xfail"]}
+    ids = [e["nodeid"] for e in data["closed"]]
+    assert len(ids) == len(set(ids)), "duplicate closed records"
+    for e in data["closed"]:
+        missing = [f for f in CLOSED_FIELDS if not e.get(f)]
+        assert not missing, f"{e.get('nodeid')}: missing {missing}"
+        assert e["as"] in data["kinds"], f"{e['nodeid']}: closed as {e['as']!r}"
+        assert (REPO / e["record"]).is_file(), f"{e['nodeid']}: record {e['record']} does not exist"
+        assert e["nodeid"] not in still, f"{e['nodeid']} is open and closed"
+        gone = [n for n in e["now"] if suite.get(n, True)]
+        assert not gone, f"{e['nodeid']}: these tests do not exist or are xfails: {gone}"
+        if e["as"] == "fixed":
+            assert e["nodeid"] in e["now"], f"{e['nodeid']} was repaired: its own test has to stay, with its limit"
+        else:
+            assert e["nodeid"] not in suite, f"{e['nodeid']}: another criterion needs another name"
+
+
 def skip_sites() -> set[tuple[str, str]]:
     out = set()
     for p in sorted(HERE.glob("*.py")):
@@ -163,16 +193,95 @@ def render(data: dict[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
-def test_rendered_ledger_is_current() -> None:
-    assert RENDERED.read_text(encoding="utf-8") == render(ledger()), \
-        "docs/vv_kutugu.md is stale: python tests/toporlogy/test_catalog_ledger.py --write"
+def _short(nodeids: list[str]) -> str:
+    """Names of tests for a table, the cases of one test in one entry."""
+    cases: dict[str, list[str]] = {}
+    for n in nodeids:
+        name, _, case = n.removeprefix("tests/toporlogy/").partition("[")
+        cases.setdefault(name, []).append(case.removesuffix("]"))
+    return "<br>".join(f"`{name}`" if c == [""] else f"`{name}[{']`, `['.join(c)}]`" for name, c in cases.items())
+
+
+def render_closed(data: dict[str, Any], still: int) -> str:
+    closed = data["closed"]
+    count = {k: sum(e["as"] == k for e in closed) for k in data["kinds"]}
+    L = ["# Kapanan kayıtlar (üretilmiş dosya; kaynak `docs/vv_kapanan.json`)", "",
+         "Eskiden [`docs/vv_kutugu.md`](vv_kutugu.md)'de duran, yani kayıtlı sınırını tutmayan denetimler. Bir kayıt "
+         "sınırı gevşetilerek kapanmaz; ne istendiği, ne ölçüldüğü ve bugün yerini hangi testin tuttuğu burada kalır. "
+         "`tests/toporlogy/test_catalog_ledger.py` adı geçen testlerin var olduğunu ve xfail olmadığını denetler. Bu kapanışlarla değişen varsayılanlar: [`degisen_varsayilanlar.md`](degisen_varsayilanlar.md). "
+         f"Kaldırılan testlerin son hâli `{data['last_seen']}` işlemesindedir.", "",
+         f"{len(closed)} kayıt kapandı, {still} kayıt açık.", "", "| Nasıl kapandı | Kayıt | Anlamı |", "|:---|---:|:---|",
+         *(f"| {name} | {count[k]} | {what} |" for k, (name, what) in data["kinds"].items())]
+    for k, (name, _) in data["kinds"].items():
+        L += ["", f"## {name}", "", "| Eski denetim | Ne istendi, ne ölçüldü | Neden kapandı | Bugünkü testler | Kayıt |",
+              "|:---|:---|:---|:---|:---|"]
+        for e in closed:
+            if e["as"] == k:
+                now = "kendisi" if e["now"] == [e["nodeid"]] else _short(e["now"])
+                L.append(f"| `{e['nodeid'].removeprefix('tests/toporlogy/')}` | {e['registered']} | {e['why']} | {now} | "
+                         f"{e['record']} |")
+    return "\n".join(L) + "\n"
+
+
+BLOCK = re.compile(r"\n*<!-- vv_kapanan: generated -->.*?<!-- /vv_kapanan -->\n*", re.S)
+AFTER = {False: ("What became of the misses", "Registered checks of this page that did not hold, and how they were closed. The reasons",
+                               "Check", "Closed as", "What holds now", "itself", {"fixed": "method fixed", "corrected": "check corrected", "finding": "finding"}),
+         True: ("Tutmayan denetimlerin sonrası", "Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri",
+                            "Denetim", "Nasıl kapandı", "Bugün tutan", "kendisi", {"fixed": "yöntem düzeldi", "corrected": "denetim düzeltildi", "finding": "bulgu"})}
+
+
+def with_aftermath(record: str) -> str:
+    """The page of a record with the table of its closed misses at the end."""
+    path, mine = REPO / record, [e for e in register()["closed"] if e["record"] == record]
+    text = BLOCK.sub("\n", path.read_text(encoding="utf-8")).rstrip("\n")
+    title, said, *head, itself, how = AFTER[sum(text.count(c) for c in "ışğ") > 0.005 * len(text)]                     # in the language of the page
+    up = "../" * (record.count("/") - 1)
+    L = ["<!-- vv_kapanan: generated -->", f"## {title} ({max(e['date'] for e in mine)})", "",
+         f"{said}: [`docs/vv_kapanan.md`]({up}vv_kapanan.md).", "", f"| {' | '.join(head)} |", "|:---|:---|:---|"]
+    for e in mine:
+        now = itself if e["now"] == [e["nodeid"]] else _short(e["now"])
+        L.append(f"| `{e['nodeid'].removeprefix('tests/toporlogy/')}` | {how[e['as']]} | {now} |")
+    return text + "\n\n" + "\n".join([*L, "<!-- /vv_kapanan -->"]) + "\n"
+
+
+def pages() -> dict[Path, str]:
+    return {RENDERED: render(ledger()), CLOSED_PAGE: render_closed(register(), len(ledger()["xfail"])),
+            **{REPO / r: with_aftermath(r) for r in sorted({e["record"] for e in register()["closed"]})}}
+
+
+def test_records_say_what_became_of_their_misses() -> None:
+    stale = [p.name for p, text in pages().items() if p.read_text(encoding="utf-8") != text]
+    assert not stale, f"python tests/toporlogy/test_catalog_ledger.py --write: {stale}"
+
+
+@pytest.mark.parametrize("page", [RENDERED.name, CLOSED_PAGE.name])
+def test_rendered_page_is_current(page: str) -> None:
+    text = next(t for p, t in pages().items() if p.name == page)
+    assert (REPO / "docs" / page).read_text(encoding="utf-8") == text, \
+        f"docs/{page} is stale: python tests/toporlogy/test_catalog_ledger.py --write"
 
 
 if __name__ == "__main__":
     if "--write" not in sys.argv:
         sys.exit(f"usage: python {Path(__file__).name} --write")
-    RENDERED.write_text(render(ledger()), encoding="utf-8", newline="\n")
-    print(f"wrote {RENDERED}")
+    for path, text in pages().items():
+        path.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {len(pages())} pages")
+
+
+# ---------------------------------------------------------------------------------------------------------- links
+def test_links_of_the_pages_lead_to_files_of_the_repository() -> None:
+    """A page that is there on one machine only is no page: what .gitignore leaves out has to be let in by name."""
+    said = subprocess.run(["git", "ls-files", "-z"], cwd=REPO, capture_output=True, check=False).stdout if (REPO / ".git").exists() else b""
+    kept, lost = set(said.decode("utf-8").split("\0")), []
+    for page in [REPO / "README.md", *(p for d in ("docs", "examples", "research") for p in (REPO / d).rglob("*.md"))]:
+        for to in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", page.read_text(encoding="utf-8")):
+            if re.match(r"[a-z]+:", to):
+                continue
+            at = (page.parent / to).resolve()
+            if not at.exists() or (len(kept) > 100 and at.is_file() and at.relative_to(REPO).as_posix() not in kept):
+                lost.append(f"{page.relative_to(REPO)}: {to}")
+    assert not lost, lost
 
 
 # ---------------------------------------------------------------------------------------------- risk coverage matrix

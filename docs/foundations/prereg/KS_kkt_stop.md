@@ -52,3 +52,14 @@ are not supported by these runs.
 So the formulations are consistent: the robust objective does improve on the nominal design when it starts in its
 basin, and the cold-start gaps of KS2/KS3 are path dependence of MMA from the uniform start. The size of the
 robust gain here (0.015 %) is negligible for this material and problem; no robust-design benefit is claimed.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_kkt_stop.py::test_ks2_ks4_robust_with_kkt_stop` | finding | `test_kkt_stop.py::test_ks2b_ks4_robust_from_the_nominal_design` |
+| `test_kkt_stop.py::test_ks3_ks4_minmax_with_kkt_stop` | finding | `test_kkt_stop.py::test_ks3b_ks4_minmax_from_the_best_single_design` |
+<!-- /vv_kapanan -->

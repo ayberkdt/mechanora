@@ -12,12 +12,13 @@ from typing import Any
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse import csgraph
+from scipy.spatial import cKDTree
 
 from toporlogy.references import cite
 
 __all__ = ["extract", "to_polydata", "from_polydata", "edge_report", "components", "mesh_topology", "enclosed_volume",
            "area", "face_normals", "vertex_normals", "quality", "clean", "decimate", "flip_edges", "compare",
-           "mirror_distance", "is_watertight", "subdivide"]
+           "mirror_distance", "is_watertight", "subdivide", "crossings"]
 
 
 def to_polydata(V: np.ndarray, F: np.ndarray) -> Any:
@@ -176,6 +177,58 @@ def mesh_topology(V: np.ndarray, F: np.ndarray) -> dict[str, Any]:
 def is_watertight(F: np.ndarray, n_vertices: int | None = None) -> bool:
     r = edge_report(F, n_vertices)
     return r["open"] == 0 and r["non_manifold"] == 0 and r["misoriented"] == 0 and r["non_manifold_vertices"] == 0
+
+
+def _cut(T: np.ndarray, n: np.ndarray, r: np.ndarray, i: np.ndarray, j: np.ndarray) -> np.ndarray:
+    """Which of the pairs ``i``, ``j`` of triangles ``T`` (normals ``n``, radii ``r``) cut through each other: a side of
+    one goes through the inside of the other."""
+    cut = np.zeros(len(i), bool)
+    for a, b in ((i, j), (j, i)):
+        height, small = np.einsum("nki,ni->nk", T[a] - T[b, :1], n[b]), 1e-7 * r[a]
+        for k in range(3):
+            h0, h1 = height[:, k], height[:, (k + 1) % 3]
+            through = np.flatnonzero((h0 * h1 < 0.0) & (np.abs(h0) > small) & (np.abs(h1) > small))
+            s = (h0[through] / (h0[through] - h1[through]))[:, None]
+            x = (1.0 - s) * T[a[through], k] + s * T[a[through], (k + 1) % 3]
+            B, inside = T[b[through]], np.ones(len(through), bool)
+            for m in range(3):
+                side = B[:, (m + 1) % 3] - B[:, m]
+                w = np.einsum("ni,ni->n", np.cross(side, x - B[:, m]), n[b[through]])
+                inside &= w > 1e-7 * r[b[through]] * np.linalg.norm(side, axis=1)
+            cut[through[inside]] = True
+    return cut
+
+
+def crossings(V: np.ndarray, F: np.ndarray) -> np.ndarray:
+    """(k, 2) pairs of triangles that cut through each other, and of neighbours that lie on each other back to back. No
+    mesher takes such a surface. Triangles in one plane that overlap without being neighbours are not looked for."""
+    if len(F) < 2:
+        return np.zeros((0, 2), int)
+    T, n = V[F], face_normals(V, F)
+    c = T.mean(axis=1)
+    r = np.linalg.norm(T - c[:, None], axis=2).max(axis=1)
+    # only triangles whose balls about c meet; by classes of size, so that a few large ones do not bring every pair,
+    # and some at a time, so that the pairs of a large surface need not be held together
+    k = np.floor(np.log2(np.maximum(r / r.max(), 1e-3)))
+    sets, out = [np.flatnonzero(k == m) for m in np.unique(k)], []
+    trees = [cKDTree(c[s]) for s in sets]
+    for a, s in enumerate(sets):
+        for some in np.array_split(s, len(s) // 50_000 + 1):
+            tree = cKDTree(c[some])
+            for b, q in enumerate(sets[:a + 1]):
+                d = tree.sparse_distance_matrix(trees[b], float(r[s].max() + r[q].max()), output_type="ndarray")
+                i, j = some[d["i"]], q[d["j"]]
+                near = (d["v"] < r[i] + r[j]) & ((j < i) | (a != b))
+                i, j = i[near], j[near]
+                cut = _cut(T, n, r, i, j)
+                out.append(np.stack([i[cut], j[cut]], axis=1))
+    # neighbours whose third points lie to one side of the side they share, in one plane
+    e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    o = np.lexsort(e.T[::-1])
+    same = np.flatnonzero((e[o[1:]] == e[o[:-1]]).all(axis=1))
+    f, g = o[same] % len(F), o[same + 1] % len(F)
+    fold = np.einsum("ni,ni->n", n[f], n[g]) < -1.0 + 1e-6                                         # below 0.08 degrees
+    return np.concatenate([*out, np.stack([f[fold], g[fold]], axis=1)])
 
 
 def quality(V: np.ndarray, F: np.ndarray) -> dict[str, float]:

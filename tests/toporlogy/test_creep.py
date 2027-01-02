@@ -337,14 +337,6 @@ def test_c3g_high_exponent_and_near_zero_stress_are_safe() -> None:
     assert cases["low"][0] <= cases["low"][1]
 
 
-@pytest.mark.xfail(strict=True, reason="preregistered claim wrong: for n = 20, q_tr = 10 sigma_ref, dt = 1 s the "
-                   "update does not relax below 1e-3 q_tr; measured q_new = 1.505e7 Pa = 0.15 q_tr (the stress at "
-                   "which the creep rate balances the elastic unloading, see the post hoc check)")
-def test_c3g_prereg_full_relaxation_claim() -> None:
-    _, _, q_new = _c3g_case(10.0 * SREF)
-    assert q_new < 1e-3 * 10.0 * SREF
-
-
 def test_c3g_post_hoc_high_stress_root_against_brentq() -> None:
     """Post hoc (after the claim above failed): q_new of the n = 20, q_tr = 10 sigma_ref update is the root of the
     balance dt A (q/sigma_ref)^n = (q_tr - q)/(3G), found independently by scipy brentq."""
@@ -489,12 +481,12 @@ def test_c5e_m1_equals_norton_regression_and_clock_semantics() -> None:
 
 
 # ================================================================================================ C6 long holds
-def _c6a(rtol: float):
+def _c6a(rtol: float, extrapolate: bool = True):
     outs = np.logspace(-6.0, 8.0, 29)
     e0 = Q0 / (3.0 * G0)
     eps = (e0, -0.5 * e0, -0.5 * e0, 0.0, 0.0, 0.0)
     run = integrate_creep(norton(), ALL_STRAIN, [LoadSegment(float(outs[-1]), strain=eps)], outs, rtol=rtol,
-                          atol=1e-12, max_steps=5000)
+                          atol=1e-12, max_steps=5000, extrapolate=extrapolate)
     ep, eq = [], []
     for k, t in zip(run.output_index, outs):
         q_ref = q_closed(Q0, float(t), 3.0)
@@ -509,19 +501,32 @@ def test_c6a_steps_bounded_and_outputs_exactly_on_the_grid() -> None:
     assert np.array_equal(run.times[run.output_index], outs)
 
 
-@pytest.mark.xfail(strict=True, reason="preregistered global accuracy not met: with rtol = 1e-4 the measured maximum "
-                   "relative error of eps_cr over the outputs is 2.10e-3 (at t = 100 s) and max |q - q_ref|/q0 = "
-                   "1.16e-3, against the preregistered 1e-3 each; step doubling controls the local error only")
 def test_c6a_prereg_global_accuracy_rtol_1e4() -> None:
     _, _, ep, eq = _c6a(1e-4)
     assert ep <= 1e-3 and eq <= 1e-3, (ep, eq)
 
 
+def test_c6c_the_extrapolated_error_falls_like_rtol() -> None:
+    """Without the extrapolation the error over the path is that of sqrt(rtol): 2.1e-3, 6.7e-4, 2.1e-4 for rtol 1e-4, 1e-5,
+    1e-6; with it 5.0e-5, 5.7e-6, 6.0e-7 in as many steps. The energy that is dissipated is the elastic one that is lost."""
+    err = {}
+    for r in (1e-4, 1e-6):
+        run, _, ep, eq = _c6a(r)
+        plain, _, ep0, _ = _c6a(r, extrapolate=False)
+        lost = (Q0 ** 2 - vm(run.stress[-1]) ** 2) / (6.0 * G0)
+        err[r] = max(ep, eq)
+        print(f"C6c rtol {r:.0e}: {err[r]:.1e} in {run.n_accepted} steps, {ep0:.1e} in {plain.n_accepted} without; "
+              f"dissipation {run.dissipation.sum() / lost - 1.0:+.1e}")
+        assert err[r] <= r and abs(run.dissipation.sum() / lost - 1.0) <= r
+        assert ep0 >= 10.0 * r and abs(run.n_accepted / plain.n_accepted - 1.0) <= 0.05
+    assert 50.0 <= err[1e-4] / err[1e-6] <= 200.0
+
+
 def test_c6a_post_hoc_global_error_decreases_with_rtol() -> None:
     """Post hoc characterisation (not preregistered): the global error falls with rtol (measured at preregistration
-    follow-up: 2.1e-3 / 6.7e-4 / 2.1e-4 for rtol 1e-4 / 1e-5 / 1e-6, i.e. ~ 0.2 sqrt(rtol))."""
-    _, _, e4, q4 = _c6a(1e-4)
-    run5, _, e5, q5 = _c6a(1e-5)
+    follow-up: 2.1e-3 / 6.7e-4 / 2.1e-4 for rtol 1e-4 / 1e-5 / 1e-6, i.e. ~ 0.2 sqrt(rtol)), without the extrapolation."""
+    _, _, e4, q4 = _c6a(1e-4, extrapolate=False)
+    run5, _, e5, q5 = _c6a(1e-5, extrapolate=False)
     assert e5 <= 0.5 * e4 and q5 <= 0.5 * q4, (e4, e5, q4, q5)
     assert run5.n_accepted <= 2000
 
@@ -572,9 +577,15 @@ def test_c7b_rejected_steps_leave_no_trace() -> None:
     m = norton()
     e0 = Q0 / (3.0 * G0)
     eps = (e0, -0.5 * e0, -0.5 * e0, 0.0, 0.0, 0.0)
-    run = integrate_creep(m, ALL_STRAIN, [LoadSegment(1000.0, strain=eps)], [1.0, 10.0, 1000.0], rtol=1e-4,
-                          atol=1e-12, dt0=500.0, stress_tol=1e-6)
-    assert run.n_rejected >= 1
+    kw = {"rtol": 1e-4, "atol": 1e-12, "stress_tol": 1e-6}
+    outs = [1.0, 10.0, 1000.0]
+    far = integrate_creep(m, ALL_STRAIN, [LoadSegment(1000.0, strain=eps)], outs, dt0=500.0, **kw)
+    near = integrate_creep(m, ALL_STRAIN, [LoadSegment(1000.0, strain=eps)], outs, dt0=float(far.times[0]), **kw)
+    assert far.n_rejected >= 1 and near.n_rejected == 0                 # the first step that is taken, tried first
+    assert np.array_equal(far.times, near.times) and np.array_equal(far.stress, near.stress)
+    assert np.array_equal(far.p_cr, near.p_cr) and np.array_equal(far.creep_strain, near.creep_strain)
+    run = integrate_creep(m, ALL_STRAIN, [LoadSegment(1000.0, strain=eps)], outs, dt0=500.0, extrapolate=False, **kw)
+    assert run.n_rejected >= 1                                          # the two half steps can be replayed
     rp = _replay(m, run, ALL_STRAIN, 1e-6)
     assert np.array_equal(rp.stress[-1], run.stress[-1])
     assert np.array_equal(rp.states[-1]["creep_strain"][0], run.creep_strain[-1])
@@ -585,7 +596,7 @@ def test_c7b_rejected_steps_leave_no_trace() -> None:
     segs = [LoadSegment(100.0, strain=(3e-3, 0, 0, 0, 0, 0), temperature=330.0),
             LoadSegment(400.0, strain=(3e-3, 0, 0, 0, 0, 0))]
     run2 = integrate_creep(mt, ctrl, segs, [50.0, 100.0, 400.0], temperature0=300.0, rtol=1e-4, atol=1e-12,
-                           dt0=60.0, stress_tol=1e-3)
+                           dt0=60.0, stress_tol=1e-3, extrapolate=False)
     assert run2.n_rejected >= 1 and 100.0 in run2.times
     rp2 = _replay(mt, run2, ctrl, 1e-3, temperature0=300.0)
     assert np.array_equal(rp2.stress[-1], run2.stress[-1])

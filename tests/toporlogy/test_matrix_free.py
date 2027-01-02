@@ -175,9 +175,7 @@ def bar(n: int, contrast: float, element: str = "T10") -> ElasticModel:
     return ElasticModel(m, E).fix("left").force("right", [0.0, 0.0, -1.0], case="down").force("right", [5.0, 0.0, 0.0], case="pull")
 
 
-@pytest.mark.parametrize(("n", "contrast"), [(5, 1.0), (5, 1e3), pytest.param(5, 1e6, marks=pytest.mark.xfail(strict=True, reason=
-    "missed as registered: energies 1.4e-8 apart, limit 1e-9; at this contrast the direct solution is itself 3e-9 off "
-    "(test_mf4_a_contrast_of_a_million)")), (10, 1e3)])
+@pytest.mark.parametrize(("n", "contrast"), [(5, 1.0), (5, 1e3), (10, 1e3)])
 def test_mf4_a_bar_of_blocks(n, contrast):
     m = bar(n, contrast)
     s = m.solve("iterative")

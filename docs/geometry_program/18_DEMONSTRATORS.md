@@ -14,12 +14,12 @@ They need FreeCAD for the drawings (`TOPORLOGY_FREECADCMD` or `FreeCADCmd` in th
 | | Targets kept | Missed | Not verified | Time, threads |
 |:---|---:|:---|:---|---:|
 | [D1. Satellite equipment bracket](demos/d1_satellite_bracket.md) | 13 of 13 | none | none | 28 min, 2 |
-| [D2. A composite half wing](demos/d2_composite_wing.md) | 13 of 13 | none | none | 28 min, 1 |
+| [D2. A composite half wing](demos/d2_composite_wing.md) | 13 of 13 | none | none | 27 min, 1 |
 | [D3. An angle on a base with two bolts](demos/d3_bolted_assembly.md) | 16 of 17 | C11 | none | 35 min, 2 |
-| [D4. Stiffened panel between solid ends](demos/d4_stiffened_panel.md) | 13 of 13 | none | none | 33 min, 1 |
+| [D4. Stiffened panel between solid ends](demos/d4_stiffened_panel.md) | 13 of 13 | none | none | 35 min, 1 |
 | [D5. A sandwich panel that lets less sound through](demos/d5_quiet_sandwich.md) | 11 of 11 | none | none | 8 min, 1 |
 | [D6. Rotor of a small turbopump](demos/d6_shaft.md) | 16 of 16 | none | none | 8 min, 2 |
-| [D7. Camera arm](demos/d7_topology.md) | 14 of 14 | none | none | 45 min, 2 |
+| [D7. Camera arm](demos/d7_topology.md) | 14 of 14 | none | none | 47 min, 1 |
 | [D8. A spring clip that has to hold but not too hard](demos/d8_robust_clip.md) | 11 of 11 | none | none | 27 min, 1 |
 
 Times on a cloud machine with 2 cores and 8 GB, mostly with other work beside them. Python 3.13.18, NumPy 2.5.3, SciPy 1.17.1, OpenCASCADE 8.0.1 (cadquery-ocp-novtk 8.0.1.2), gmsh 5.0.0, FreeCAD 1.1.4 with OpenCASCADE 7.6.3, Netgen and NGSolve 6.2.2608, CalculiX 2.21, PanelAero 2025.8.
@@ -36,9 +36,9 @@ Stages: the document, drawn by FreeCAD 2 s, STEP and features 1 s, the first par
 
 document → middle surfaces of skin and spars → shells and a beam → plies → vibration, divergence, flutter → thinnest plies → walls of the document → PanelAero for the air.
 
-Six ply thicknesses instead of one factor for all: even plies keep 55 m/s with 570 g, the study ends at 501 g. Its first turn was 4 % lighter still and broke a limit as soon as the wing was drawn again and calculated on a finer mesh; the second turn kept them: the lowest critical speed is 55.3 m/s, the tip moves 0.243 m of the 0.25 m that are allowed. Every turn ends with a scan of sixty motions. It stands there because an earlier state of this demonstrator, which looked at the lowest motions only, made the skin behind the rear spar so thin that it fluttered at 31 m/s in a motion of 169 Hz. The final wing flutters in none of them below 57.4 m/s. In metal the shells and hexahedra in NGSolve differ by 1.0 % in the first three frequencies, and the flutter speed is 56.1 m/s with the doublets here and 56.2 m/s with those of PanelAero.
+Six ply thicknesses instead of one factor for all: even plies keep 55 m/s with 570 g, the study ends at 501 g. Its first turn was 4 % lighter still and broke a limit as soon as the wing was drawn again and calculated on a finer mesh; the second turn kept them: the lowest critical speed is 55.3 m/s, the tip moves 0.243 m of the 0.25 m that are allowed. Every turn ends with a scan of sixty motions. It stands there because an earlier state of this demonstrator, which looked at the lowest motions only, made the skin behind the rear spar so thin that it fluttered at 31 m/s in a motion of 169 Hz. The final wing flutters in none of them below 57.4 m/s. In metal the shells and hexahedra in NGSolve differ by 1.1 % in the first three frequencies, and the flutter speed is 56.1 m/s with the doublets here and 56.2 m/s with those of PanelAero.
 
-Stages: the document, drawn by FreeCAD 2 s, skin and spars 1 s, shells and a beam in metal 42 s, plies, vibration, air 119 s, thicker by one factor, as by hand 133 s, the thinnest plies that keep the speed 1138 s, back in FreeCAD, and analysed again from there 199 s, every motion of the final wing 13 s, another program for the air 4 s.
+Stages: the document, drawn by FreeCAD 2 s, skin and spars 1 s, shells and a beam in metal 48 s, plies, vibration, air 122 s, thicker by one factor, as by hand 133 s, the thinnest plies that keep the speed 1078 s, back in FreeCAD, and analysed again from there 216 s, every motion of the final wing 16 s, another program for the air 4 s.
 
 ## D3. An angle on a base with two bolts
 
@@ -54,9 +54,9 @@ Stages: assembly, drawn by FreeCAD 1 s, faces that touch, and bolts 1 s, tighten
 
 document → middle surfaces → solid ends and shells in one model → buckling → deviations from the drawing → two thicknesses → document → NGSolve, solid all through.
 
-The panel as drawn buckles at 52.1 kN, and 62 kN are asked for. One factor for both thicknesses needs 553 g between the ends; the study ends at 525 g with a thicker skin (1.93 mm) and thinner blades (0.86 mm). With solid ends and shells on a finer mesh this panel buckles at 61.4 kN, 0.9 % below what was asked for, and in NGSolve, solid all through, at 61.8 kN. Deviations from the drawing of 0.05 to 1.6 mm in the shape of the first mode change the load of the first yield by 9 % only: a panel like this carries on after it has buckled. With the tolerated 0.5 mm the final one yields at 1.8 times the service load. The first run of the full size missed P8 (0.991 of the mass by hand, 0.97 asked): its search zigzagged where two modes change places and ended at its limit of steps. Now the edge on which a panel just carries its load is followed.
+The panel as drawn buckles at 51.6 kN, and 62 kN are asked for. One factor for both thicknesses needs 555 g between the ends; the study ends at 526 g with a thicker skin (1.94 mm) and thinner blades (0.86 mm). With solid ends and shells on a finer mesh this panel buckles at 61.3 kN, 1.2 % below what was asked for, and in NGSolve, solid all through, at 62.0 kN. Deviations from the drawing of 0.05 to 1.6 mm in the shape of the first mode change the load of the first yield by 9 % only: a panel like this carries on after it has buckled. With the tolerated 0.5 mm the final one yields at 1.9 times the service load. Until 31 December 2026 the shells had the strips of the blades inside of the skin twice and were 0.9 % too stiff; the mass of the joined model is that of the part now. The first run of the full size missed P8 (0.991 of the mass by hand, 0.97 asked): its search zigzagged where two modes change places and ended at its limit of steps. Now the edge on which a panel just carries its load is followed.
 
-Stages: the document, drawn by FreeCAD 2 s, walls, middles, one model 2 s, the first panel 26 s, small deviations from the drawing 1260 s, thicker by one factor, as by hand 12 s, two thicknesses with the least mass 245 s, the final panel, back in FreeCAD 248 s, Netgen and NGSolve on the final STEP file 163 s.
+Stages: the document, drawn by FreeCAD 3 s, walls, middles, one model 3 s, the first panel 28 s, small deviations from the drawing 1434 s, thicker by one factor, as by hand 15 s, two thicknesses with the least mass 274 s, the final panel, back in FreeCAD 227 s, Netgen and NGSolve on the final STEP file 140 s.
 
 ## D5. A sandwich panel that lets less sound through
 
@@ -78,9 +78,9 @@ Stages: drawing 1 s, axis and sections 3 s, rotor of beams 30 s, rotor of tetrah
 
 density → surface → patches → solid with exact bores → correction → FreeCAD reads it, Netgen meshes it, NGSolve calculates it.
 
-The first drawing of this arm was wrong, and every target was kept with it: the holes of its bolts went through the whole block, and their walls held the arm up to the lug. All programs had been given the same supports and agreed on a part 14 times stiffer than any body of its volume can be. The holes end in their bosses now, with space for heads and tools before them, and target T14 compares with that least, by a formula. The solid of 1708 faces is as stiff as the density that it comes from (0.1 % less), and moving its free surface by its own energy takes 11 % off the compliance at equal mass: 38.5 N mm for both loads, 8.2 times the least. Netgen and NGSolve, from the STEP file, have the compliances within 0.3 % and the first frequency, 4600 Hz, within 0.1 %. An arm of the same 53 g as somebody would draw it by hand, a plate with a web and a flange, gives 2.6 times as much. The STEP file of the arm has 11 MB and is made by the script; the kept document of FreeCAD holds the same solid.
+The first drawing of this arm was wrong, and every target was kept with it: the holes of its bolts went through the whole block, and their walls held the arm up to the lug. All programs had been given the same supports and agreed on a part 14 times stiffer than any body of its volume can be. The holes end in their bosses now, with space for heads and tools before them, and target T14 compares with that least, by a formula. The solid of 1712 faces is as stiff as the density that it comes from (0.3 % less), and moving its free surface by its own energy takes 11 % off the compliance at equal mass: 38.6 N mm for both loads, 8.2 times the least. Netgen and NGSolve, from the STEP file, have the compliances within 0.3 % and the first frequency, 4600 Hz, within 0.1 %. An arm of the same 53 g as somebody would draw it by hand, a plate with a web and a flange, gives 2.6 times as much. The STEP file of the arm has 11 MB and is made by the script; the kept document of FreeCAD holds the same solid.
 
-Stages: densities 42 s, smooth field 143 s, CAD solid, corrected by its mechanics 1916 s, mechanics of the final part 396 s, in FreeCAD 12 s, in Netgen and NGSolve 163 s, a plain arm of the same mass 6 s.
+Stages: densities 74 s, smooth field 202 s, CAD solid, corrected by its mechanics 2031 s, mechanics of the final part 332 s, in FreeCAD 9 s, in Netgen and NGSolve 145 s, a plain arm of the same mass 7 s.
 
 ## D8. A spring clip that has to hold but not too hard
 

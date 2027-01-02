@@ -51,3 +51,13 @@ First run (`docs/olcumler/fd_l04_ilk_kosu.txt`): 2 passed, 9 failed. No limit wa
 **Falsifiers.** None spoke: all differences fall for longer beams.
 
 **State.** The plan asks for a stiffness within 5 % of solid elements, for no invented strength and no universal crushing curve, and for a card and a map. That is so, with the exception named. NOT VERIFIED with any measured beam.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_sandwich_beam.py::test_sb3_a_core_with_holes[200.0-4]` | finding | `test_sandwich_beam.py::test_sb3b_few_cells_in_a_short_beam_are_stiffer_than_the_repeated_one`<br>`test_sandwich_beam.py::test_sb3_a_core_with_holes[4]`, `[8]` |
+<!-- /vv_kapanan -->

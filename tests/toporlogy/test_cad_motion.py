@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import warnings
+from pathlib import Path
 from dataclasses import replace
 from typing import Any
 
@@ -132,12 +133,9 @@ def test_cm3_taylor_remainders(name: str, size: float) -> None:
     assert sum(not math.isnan(c.order) for c in found) >= len(found) - 1
 
 
-@cad_test
-@pytest.mark.slow
-@pytest.mark.parametrize("name, dimension", [
-    ("hanger", "thickness"), ("journal", "small"), ("column", "flange"),
-    pytest.param("bracket", "rib", marks=pytest.mark.xfail(strict=True, reason="GP_G11b CM4: five meshes scatter more than a rib changes"))])
-def test_cm4_against_new_meshes(name: str, dimension: str) -> None:
+def by_new_meshes(name: str, dimension: str, reach: float, meshes: int, degree: int) -> tuple[list[float], list[float], list[float]]:
+    """Slopes of the compliance and of the first frequency over a dimension, each over its value: by the motion of one mesh, by a curve
+    through ``meshes`` new ones, and how far the largest of these is from the curve, over the change that it describes."""
     d = DESIGNS[name]
     x0 = next(p.value for p in d.parameters if p.name == dimension)
     size = {"hanger": 5.0, "bracket": 6.0, "journal": 7.0, "column": 9.0}[name]
@@ -149,13 +147,15 @@ def test_cm4_against_new_meshes(name: str, dimension: str) -> None:
         E = ElasticModel(pm.mesh, STEEL)
         E.fix(on(pm, held)).force(on(pm, load), force)
         return pm, E, E.solve()
-    steps = x0 * np.array([-0.04, -0.02, 0.0, 0.02, 0.04])
+    steps = x0 * np.linspace(-reach, reach, meshes)
     C, f = [], []
     for h in steps:
         pm, E, s = solved(x0 + h)
         C.append(float(s.F[:, 0] @ s.U[:, 0]))
         f.append(float(E.modes(1)[0][0]))
-    want = [np.polyfit(steps, np.array(q) / q[2], 2)[1] for q in (C, f)]
+    curves = [np.polyfit(steps, np.array(q) / q[meshes // 2], degree) for q in (C, f)]
+    want = [float(c[-2]) for c in curves]
+    scatter = [float(np.abs(np.polyval(c, steps) - np.array(q) / q[meshes // 2]).max() / abs(c[-2] * reach * x0)) for c, q in zip(curves, (C, f), strict=True)]
     made = d.make({dimension: x0})
     pm, E, _ = solved(x0)
     m = motions(d, made, pm, [dimension])
@@ -164,8 +164,41 @@ def test_cm4_against_new_meshes(name: str, dimension: str) -> None:
     freq = ShapeFrequency(1.0, STEEL.rho, 1)
     e = shape_study(s, E.loads()[1], Compliance(), [Constraint(freq, 1.0)], GCMMA()).evaluate(np.array([0.5]))
     got = [float(e.df0[0]) / e.f0, -0.5 * float(e.dg[0, 0]) / (float(e.g[0]) + 1.0)]             # (1/f)² was the response
-    print("CM4", name, dimension, "compliance", got[0], want[0], "frequency", got[1], want[1])
+    print("CM4", name, dimension, "compliance", got[0], want[0], "frequency", got[1], want[1], "scatter", scatter)
+    return got, want, scatter
+
+
+@cad_test
+@pytest.mark.slow
+@pytest.mark.parametrize("name, dimension", [("hanger", "thickness"), ("journal", "small"), ("column", "flange")])
+def test_cm4_against_new_meshes(name: str, dimension: str) -> None:
+    got, want, _ = by_new_meshes(name, dimension, 0.04, 5, 2)
     assert all(abs(a / b - 1.0) < 0.05 for a, b in zip(got, want, strict=True))
+
+
+@cad_test
+@pytest.mark.slow
+@pytest.mark.ngsolve
+def test_cm4b_a_rib_against_cells_of_the_third_degree(tmp_path: Path) -> None:
+    """31 December 2026, in place of CM4 for the rib of the bracket (11 and 45 % off, limit 5 %). A millimetre of rib changes the compliance by 1.7 %, and
+    five meshes of the second degree scatter by a tenth and by nearly half of what they should measure: they are no reference. Cells
+    of the third degree in another program are one, and the limit of CM4 holds against them."""
+    pytest.importorskip("ngsolve", reason="NGSolve not installed")
+    from _ngsolve_judge import by_others
+    from toporlogy.cad.files import write_cad
+    got, _, scatter = by_new_meshes("bracket", "rib", 0.04, 5, 2)
+    d, x0 = DESIGNS["bracket"], next(p.value for p in DESIGNS["bracket"].parameters if p.name == "rib")
+    C, f = [], []
+    for x in (0.95 * x0, x0, 1.05 * x0):
+        part = d.make({"rib": x}).part()
+        where = {k: [(part.faces[i].centre, part.faces[i].area) for i in part.faces_called(k)] for k in ("bolts", "bore")}
+        q = by_others(write_cad(part, tmp_path / "part.step"), where, ("bolts",), {"load": (("bore", (0.0, 300.0, -600.0)),)}, STEEL.E, STEEL.nu,
+                      STEEL.rho, 8.0, 3, 1)
+        C.append(q["compliance"]["load"])
+        f.append(q["frequency"][0])
+    want = [(a[2] - a[0]) / (0.1 * x0 * a[1]) for a in (C, f)]
+    print("CM4b compliance", got[0], want[0], "frequency", got[1], want[1], "scatter of five meshes", scatter)
+    assert all(abs(a / b - 1.0) < 0.05 for a, b in zip(got, want, strict=True)) and max(scatter) > 0.2
 
 
 @cad_test

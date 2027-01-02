@@ -109,3 +109,13 @@ Runs: `docs/olcumler/fd_o01_ilk_kosu.txt` (first and second), then the correctio
 **Added after the slice.** `describe` and `confirm` have the names `describe_responses` and `confirm_result`, because other modules had the short ones. The mass of a laminate whose thicknesses are fixed has a derivative of zero and says so; it was refused at first (found by `test_lo7`).
 
 **State of O01.** The criteria of the plan are met: 1e-6 for the simple cases, 1e-5 for the coupled ones, a missing derivative is refused, and neither a detached objective nor another model gives a false success.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_response_contract.py::test_rc1_energy_as_registered` | check corrected | `test_response_contract.py::test_rc1b_energy_of_a_cantilever[4.0]`, `[20.0]`, `[50.0]` |
+<!-- /vv_kapanan -->

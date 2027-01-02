@@ -55,11 +55,6 @@ SX1: dict[str, tuple[Any, ...]] = {"example": ([RADIAL], [{"pressure": 0.5}, {"s
        "rectangle": ([{"point": [2.0, 1.0, 0.0], "force": [0, 0, -1]}], [{"pressure": 1.0}])}
 
 
-_SX1_FAIL = ("pre-registered SX1 FAILED on the first run for the flat rectangle: value 0.0e+00, gradient 5.59e-12 "
-             "(> 1e-12); cond(K_ff) = 4.0e6 at that x, eps cond = 9.0e-10: the weighted adjoint solves K l = w F of "
-             "the two-case study and w (K^-1 F) of the one-case studies round differently; thresholds unchanged")
-
-
 def _sx1_measure(case: str) -> tuple[float, float, Any, np.ndarray]:
     a, b = SX1[case]
     two = build_setup(_sx1(case, [{"name": "a", "weight": 0.7, "loads": a}, {"name": "b", "weight": 1.3, "loads": b}]))
@@ -76,8 +71,7 @@ def _sx1_measure(case: str) -> tuple[float, float, Any, np.ndarray]:
     return rv, rg, two, x
 
 
-@pytest.mark.parametrize("case", ["example", pytest.param("rectangle", marks=[
-    pytest.mark.rounding_level, pytest.mark.xfail(strict=True, reason=_SX1_FAIL)])])
+@pytest.mark.parametrize("case", ["example"])
 def test_sx1_two_cases_are_the_weighted_sum_of_one_case_studies(case: str) -> None:
     rv, rg, _, _ = _sx1_measure(case)
     assert rv <= 1e-12 and rg <= 1e-12

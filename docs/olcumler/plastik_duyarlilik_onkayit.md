@@ -129,3 +129,13 @@ ve yeni dosya birlikte: 162 passed, 15 xfailed, 0 failed, 21 dk 52 s (`slow2.log
 `test_catalog_ledger`, `test_compatibility`, `test_api_surface`, `test_units`) birlikte: 108 passed, 1 xfailed,
 1 failed — kütük testi, PS6 kütükte olmadığı için (beklenen; girdi eklendi); sonra `test_catalog_ledger` tek
 başına 7 passed. `ruff check src tests` temiz; mypy dokunulan 4 kaynak dosyada temiz. Tam paket (~2 saat) koşulmadı.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_plastic_sensitivity.py::test_ps6_last_tangent_gradient_differs_from_finite_differences` | denetim düzeltildi | `test_plastic_sensitivity.py::test_ps6_posthoc_last_tangent_error_versus_load[1.6]`, `[2.5]`, `[3.5]` |
+<!-- /vv_kapanan -->

@@ -399,7 +399,8 @@ def _extend_add(blk: _Block, updates: dict[int, Any], F11: Any, F21: Any, F22: A
 
 class SupernodalLDL(_Supernodal):
     """Factor and solve a symmetric matrix that need not be definite, given by its upper triangle (module notes).
-    ``negative``: number of negative eigenvalues of the last matrix (Sylvester's law of inertia)."""
+    ``negative``: number of negative eigenvalues of the last matrix (Sylvester's law of inertia); ``lowest``: its lowest
+    pivot, with its sign."""
 
     def __init__(self, order: np.ndarray, blocks: np.ndarray, amalgamate: int = AMALGAMATE) -> None:
         super().__init__(order, blocks, amalgamate)
@@ -407,6 +408,7 @@ class SupernodalLDL(_Supernodal):
         self._Xt: list[Any] = []                             # Xᵀ, stored like F21
         self._pivots: list[np.ndarray] = []
         self.negative = 0
+        self.lowest = 0.0
 
     def pivots(self) -> np.ndarray:
         return np.concatenate(self._pivots)
@@ -419,7 +421,7 @@ class SupernodalLDL(_Supernodal):
         Ds: list[tuple[Any, Any]] = []
         Xs: list[Any] = []
         sizes: list[np.ndarray] = []
-        negative = 0
+        negative, lowest = 0, np.inf
         room = np.empty(self._updates)
         for b, (blk, (F11, X21)) in enumerate(zip(self._blocks, self._storage(), strict=True)):
             ns, nr = blk.stop - blk.start, len(blk.struct)
@@ -437,18 +439,20 @@ class SupernodalLDL(_Supernodal):
             one = pv > 0
             negative += int((d[one] < 0).sum()) + int((~one).sum()) // 2     # a 2 x 2 pivot has one of each sign
             sizes.append(np.abs(d[one]))
+            lowest = min(lowest, float(d[one].min(initial=np.inf)))
             k = np.flatnonzero(~one)[::2]                                   # first rows of the 2 x 2 pivots
             if len(k):
                 off = torch.diagonal(LD, -1).numpy()[k]
                 mid, rad = 0.5 * (d[k] + d[k + 1]), np.hypot(0.5 * (d[k] - d[k + 1]), off)
                 sizes.append(np.abs(np.concatenate([mid + rad, mid - rad])))
+                lowest = min(lowest, float((mid - rad).min()))
             Xt = torch.from_numpy(X21)
             if nr:
                 Xt.copy_(torch.linalg.ldl_solve(LD, piv, T21.mT).mT)
                 updates[b] = _minus_lower(T22, T21, Xt.mT)
             Ds.append((LD, piv))
             Xs.append(Xt)
-        self._D, self._Xt, self._pivots, self.negative = Ds, Xs, sizes, negative
+        self._D, self._Xt, self._pivots, self.negative, self.lowest = Ds, Xs, sizes, negative, lowest
 
     def solve(self, B: np.ndarray) -> np.ndarray:
         """Solve with the current factor; ``B`` (n,) or (n, k) in the original numbering."""

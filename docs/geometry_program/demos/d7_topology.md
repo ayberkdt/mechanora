@@ -9,47 +9,47 @@ A research demonstration on a synthetic part. No number below was measured on th
 | T1 | CAD solid: number of closed bodies | 1  | 1 | closed form | +0.0e+00 | PASS |
 | T2 | errors that the examination of the CAD part finds | 0  | at most 0 |  |  | PASS |
 | T3 | exact faces (bolts, bore, bosses): largest distance or difference of radius from the drawn ones | 0 mm | at most 1e-06 |  |  | PASS |
-| T4 | volume of the CAD part over that of the finished density | 0.99963  | 1 | closed form | -0.04% | PASS |
-| T5 | volume that FreeCAD measures on the STEP file over ours | 1  | 1 | closed form | +5.1e-08 | PASS |
-| T6 | compliance of the CAD part without correction over that of the density: what smoothing costs | 1.0008  | at most 1.05 |  |  | PASS |
-| T7 | compliance with the corrected surface over that without | 0.88953  | at most 0.97 |  |  | PASS |
-| T8 | compliance of the final part in Netgen and NGSolve over ours, larger difference of the two cases | 0.0027197  | at most 0.01 |  |  | PASS |
-| T9 | first natural frequency in Netgen and NGSolve over ours | 4599.6 Hz | 4595.3 | this library | +0.09% | PASS |
-| T10 | compliance in NGSolve on a finer mesh and on this one | 38.432 N mm | 38.407 | another program | +0.06% | PASS |
-| T11 | stress of the working loads that a thousandth of the volume exceeds, times the factor, over the yield stress | 0.28542  | at most 1 |  |  | PASS |
-| T12 | lowest frequency over the required one | 5.1058  | at least 1 |  |  | PASS |
-| T13 | compliance of a plain ribbed arm of the same mass over that of the final part | 2.5664  | at least 1.3 |  |  | PASS |
-| T14 | compliance of the final part over the least that any body of its volume can have which is held no further out than the bosses reach | 8.2458  | at least 1 |  |  | PASS |
+| T4 | volume of the CAD part over that of the finished density | 0.99936  | 1 | closed form | -0.06% | PASS |
+| T5 | volume that FreeCAD measures on the STEP file over ours | 1  | 1 | closed form | +1.0e-10 | PASS |
+| T6 | compliance of the CAD part without correction over that of the density: what smoothing costs | 1.0026  | at most 1.05 |  |  | PASS |
+| T7 | compliance with the corrected surface over that without | 0.88897  | at most 0.97 |  |  | PASS |
+| T8 | compliance of the final part in Netgen and NGSolve over ours, larger difference of the two cases | 0.0030764  | at most 0.01 |  |  | PASS |
+| T9 | first natural frequency in Netgen and NGSolve over ours | 4598.1 Hz | 4592.9 | this library | +0.11% | PASS |
+| T10 | compliance in NGSolve on a finer mesh and on this one | 38.508 N mm | 38.478 | another program | +0.08% | PASS |
+| T11 | stress of the working loads that a thousandth of the volume exceeds, times the factor, over the yield stress | 0.2862  | at most 1 |  |  | PASS |
+| T12 | lowest frequency over the required one | 5.1033  | at least 1 |  |  | PASS |
+| T13 | compliance of a plain ribbed arm of the same mass over that of the final part | 2.5709  | at least 1.3 |  |  | PASS |
+| T14 | compliance of the final part over the least that any body of its volume can have which is held no further out than the bosses reach | 8.2493  | at least 1 |  |  | PASS |
 
 ## Numbers
 
 | Stage | Number | Value | Error | By |
 |---|---|---|---|---|
 | densities | share of the block | 0.25695  |  | this library |
-| smooth field | compliance of the density | 43.249 N mm |  | this library |
-| CAD solid, corrected by its mechanics | cost of the CAD part | 1.0008  |  | this library |
-| CAD solid, corrected by its mechanics | gain | 0.88953  |  | this library |
-| CAD solid, corrected by its mechanics | volume kept | 0.99963  |  | this library |
+| smooth field | compliance of the density | 43.292 N mm |  | this library |
+| CAD solid, corrected by its mechanics | cost of the CAD part | 1.0026  |  | this library |
+| CAD solid, corrected by its mechanics | gain | 0.88897  |  | this library |
+| CAD solid, corrected by its mechanics | volume kept | 0.99936  |  | this library |
 | CAD solid, corrected by its mechanics | bodies | 1  |  | this library |
 | CAD solid, corrected by its mechanics | errors | 0  |  | this library |
-| CAD solid, corrected by its mechanics | faces | 1708  |  | this library |
+| CAD solid, corrected by its mechanics | faces | 1712  |  | this library |
 | CAD solid, corrected by its mechanics | exact faces | 27  |  | this library |
 | CAD solid, corrected by its mechanics | exact faces off | 0 mm |  | this library |
-| mechanics of the final part | mass | 53.267 g |  | this library |
-| mechanics of the final part | compliance | 38.501 N mm |  | this library |
-| mechanics of the final part | over the least possible | 8.2458  |  | this library |
-| mechanics of the final part | frequency | 4595.3 Hz |  | this library |
-| mechanics of the final part | strength used | 0.28542  |  | this library |
-| mechanics of the final part | frequency margin | 5.1058  |  | this library |
-| mechanics of the final part | surface that hangs over by more than 45 degrees | 0.14744  |  | this library |
+| mechanics of the final part | mass | 53.171 g |  | this library |
+| mechanics of the final part | compliance | 38.587 N mm |  | this library |
+| mechanics of the final part | over the least possible | 8.2493  |  | this library |
+| mechanics of the final part | frequency | 4592.9 Hz |  | this library |
+| mechanics of the final part | strength used | 0.2862  |  | this library |
+| mechanics of the final part | frequency margin | 5.1033  |  | this library |
+| mechanics of the final part | surface that hangs over by more than 45 degrees | 0.14689  |  | this library |
 | in FreeCAD | volume in FreeCAD | 1  |  | another program |
-| in Netgen and NGSolve | unknowns of NGSolve | 3.5394e+05  |  | another program |
-| in Netgen and NGSolve | other compliance | 38.407 N mm |  | another program |
-| in Netgen and NGSolve | other compliance off | 0.0027197  |  | another program |
-| in Netgen and NGSolve | other frequency | 4599.6 Hz |  | another program |
-| in Netgen and NGSolve | other compliance fine | 38.432 N mm |  | another program |
-| a plain arm of the same mass | mass of the plain arm | 53.267 g |  | this library |
-| a plain arm of the same mass | plain over final | 2.5664  |  | another program |
+| in Netgen and NGSolve | unknowns of NGSolve | 3.5835e+05  |  | another program |
+| in Netgen and NGSolve | other compliance | 38.478 N mm |  | another program |
+| in Netgen and NGSolve | other compliance off | 0.0030764  |  | another program |
+| in Netgen and NGSolve | other frequency | 4598.1 Hz |  | another program |
+| in Netgen and NGSolve | other compliance fine | 38.508 N mm |  | another program |
+| a plain arm of the same mass | mass of the plain arm | 53.171 g |  | this library |
+| a plain arm of the same mass | plain over final | 2.5709  |  | another program |
 
 ## Why these targets
 

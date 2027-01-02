@@ -97,9 +97,13 @@ resolution through its error control. K and G are constants here (temperature-de
 (`LoadSegment`, T linear in each segment) uses `drive_material_point` for every sub-step:
 
 * one attempt = one full step on a scratch copy of the committed state and two half steps on the real
-  `StateStore`; error e = ‖ε_cr,full − ε_cr,halves‖_F / (rtol ‖ε_cr‖_F + atol); the two-half-steps result is
-  kept when e ≤ 1; next step Δt · clip(0.9 e^(−1/2), 0.2, 5) (×5 if e = 0), never shrunk by an event-clipped step
-  unless the error says so;
+  `StateStore`; error e = ‖ε_cr,full − ε_cr,halves‖_F / (rtol ‖ε_cr‖_F + atol); the step is taken when e ≤ 1;
+  next step Δt · clip(0.9 e^(−1/2), 0.2, 5) (×5 if e = 0), never shrunk by an event-clipped step unless the error
+  says so;
+* the step ends in 2 y_halves − y_full (strain, stress, every state variable; `extrapolate=True`, since 31 December
+  2026): the first-order errors cancel, and the error over the whole path falls like rtol (5.0e-5, 5.7e-6, 6.0e-7 for
+  rtol 1e-4, 1e-5, 1e-6 in test C6c). With `extrapolate=False` the two half steps are kept: 2.1e-3, 6.7e-4, 2.1e-4 in as
+  many steps, since a tolerance per step does not bound the sum of the steps;
 * segment ends and output times are events: no step crosses one, a step that reaches one ends on it exactly (t is
   assigned the event time), so output times and a release time are in the accepted grid bitwise;
 * a rejected step (e > 1 or a failed local/mixed-control solve) is rolled back with `store.restore(checkpoint)` +
@@ -108,8 +112,8 @@ resolution through its error control. K and G are constants here (temperature-de
   1e-6 … 1e8 s need ~300 accepted steps for the synthetic relaxation, not 1e14;
 * restart: pass `store`, `strain0`, `t0`, `dt_next` (all in `CreepRun`) and the later segments; the result equals the
   uninterrupted run bitwise (test C7c);
-* the accepted grid contains both half-step ends with their targets and temperatures, so it can be replayed by one
-  `drive_material_point` call (test C7b).
+* with `extrapolate=False` the grid contains both half-step ends with their targets and temperatures, so it can be
+  replayed by one `drive_material_point` call (test C7b).
 
 **rtol is a local tolerance.** In the synthetic relaxation the global error of ε_cr at the outputs was
 2.1e-3 / 6.7e-4 / 2.1e-4 for rtol 1e-4 / 1e-5 / 1e-6 (≈ 0.2 √rtol), and the error of the long-time stress tail
@@ -125,7 +129,7 @@ validity.
 | C3 held-strain relaxation n = 1 and n = 3 vs closed form; BE first order (orders 0.99–1.00 for n = 1, 0.98–1.00 for n = 3); tangent vs central FD (2.6e-11) with a negative control (0.15); local residual; high exponent / near-zero stress; dissipation | PASS; one preregistered claim failed (C3g full relaxation, see ledger) |
 | C4 step-average vs `quad` (≤ 4.9e-15), ramp T at fixed stress with 1–8 steps (≤ 3.9e-14); end-point rule is detected as wrong (error 4.0) | PASS |
 | C5 exact increment from t = 0 (1.1e-14), time vs strain hardening vs closed forms and `solve_ivp` (≤ 4.2e-14), NB relaxation first order in Φ, NB tangents vs FD (≤ 8.8e-12) | PASS |
-| C6 long relaxation 1e-6…1e8 s, 325 accepted steps, outputs on the grid; hold–release with exact event (35 steps, p error 6.1e-12) | steps/events PASS; **preregistered global accuracy 1e-3 FAIL** (2.1e-3), strict xfail |
+| C6 long relaxation 1e-6…1e8 s, 325 accepted steps, outputs on the grid; hold–release with exact event (35 steps, p error 6.1e-12) | steps/events PASS; preregistered global accuracy 1e-3 missed at first (2.1e-3); holds since 31 December 2026 (5.0e-5 with the same steps: `extrapolate` joins the whole step with the two halves) |
 | C7 rollback bitwise, rejected steps leave no trace (replay bitwise), restart bitwise (Norton relaxation and NB stress step) | PASS |
 
 ## Not implemented

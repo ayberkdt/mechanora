@@ -82,3 +82,15 @@ Added after the runs; everything above is as committed before the first one. Log
 **CM5.** The registered formula took λ₀/λ_f as the same number for every mode ratio. It changes by up to 6 % between the pure modes here, so a path through several ratios dissipates 1.7 % more or less than that formula. The energy itself is what the quadrature of the law gives. The text of the module says so now.
 
 **Default unchanged.** `history="frozen"` stays the default of `CohesiveLaw`, because recorded results depend on it. For a mode ratio that changes along the path `history="current"` is the right choice; `mode_mix_drift` says when that is.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cohesive_mode_history.py::test_cm5_energy_of_a_full_separation` | check corrected | `test_cohesive_mode_history.py::test_cm5b_energy_of_a_full_separation_by_quadrature` |
+| `test_cohesive_mode_history.py::test_cm7_finer_meshes` | check corrected | `test_cohesive_mode_history.py::test_cm7b_finer_meshes_with_a_path_that_follows_the_crack` |
+| `test_cohesive_mode_history.py::test_cm8_other_mode_ratios[0.35]` | check corrected | `test_cohesive_mode_history.py::test_cm8b_the_first_ratio_with_steps_half_as_long` |
+<!-- /vv_kapanan -->

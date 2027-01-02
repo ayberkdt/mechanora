@@ -71,3 +71,26 @@ NumPy 2.5 has two names not any more that pyNastran 1.4.1 asks for (`in1d`, `cha
 Four of 83 files are refused with their line (materials for heat alone, a template, a line with too many entries).
 
 **Not shown**: that Nastran reads the files that are written here. Contact, heat, scalar points, shear panels, damping, dynamics and all else in the list of known cards is reported and not taken in.
+
+## Later: the two misses in vibration, and the prism (31 December 2026)
+
+`solve_step(like="nastran")` puts the mass of the elements on their nodes, as Nastran does without `PARAM, COUPMASS`, and keeps of the inertia of rotation that of a CBEAM about its axis alone. The limit of NB5 is the registered one, 2 %.
+
+| model | largest difference in a frequency, consistent mass | mass on the nodes |
+|---|---|---|
+| a bar in vibration (five frequencies) | 26 % (the first twist) | 0.40 %; the stretching mode agrees in eight digits |
+| one cell of each kind (three) | 14 % | 1.0 % |
+
+So the share of the mass was all of it. Both checks hold now without a mark. The single prism stays as it was: `test_nb5b_a_single_prism_of_the_first_degree` states the differences (4.9, 64.7 and 75.2 %) from both sides.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_exchange_bdf.py::test_nb5_missed[beam_modes/broken/beam_modes.dat]` | method fixed | itself |
+| `test_exchange_bdf.py::test_nb5_missed[sol_101_elements/mode_solid_shell_bar.bdf]` | method fixed | itself |
+| `test_exchange_bdf.py::test_nb5_missed[unit/pload4/cpenta.bdf]` | finding | `test_exchange_bdf.py::test_nb5b_a_single_prism_of_the_first_degree` |
+<!-- /vv_kapanan -->

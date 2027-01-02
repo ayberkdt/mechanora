@@ -4,16 +4,16 @@ Kaynak: `tests/toporlogy/_vv_layers.py` (dosya → katman sınıflaması elle, d
 
 | Katman | core | geometry | boundary | design | fem | solvers | optimization | optimizers | configuration | execution | post | references |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| U unit / property | 137/1677 | 8/81 | 2/21 | 16/198 | 123/1366 | 28/317 | 65/749 | 18/199 | 53/620 | 32/338 | 10/130 | — |
-| MP material point | 78/978 | — | — | 11/163 | 47/529 | 5/93 | 26/303 | 10/155 | 13/184 | 7/100 | 4/55 | — |
-| EL element patch / quadrature | 48/626 | 3/44 | — | 3/32 | 59/763 | 5/98 | 8/101 | 4/48 | 17/287 | 14/236 | 3/40 | — |
-| AS assembly / BC / reactions | 77/1032 | 1/23 | 8/87 | 4/93 | 87/1161 | 16/225 | 13/208 | 4/87 | 25/430 | 18/325 | 1/20 | — |
-| AN analytical / MMS | 202/2525 | 5/71 | 1/11 | 18/284 | 219/2633 | 35/446 | 92/1082 | 29/365 | 90/1247 | 59/837 | 8/105 | 1/18 |
-| IS independent solver / implementation | 149/1865 | 3/35 | 2/24 | 9/159 | 158/2019 | 33/457 | 49/576 | 12/165 | 59/896 | 41/624 | 5/76 | 1/18 |
-| OG optimization / KKT / gradient | 74/849 | 1/8 | 4/40 | 32/385 | 102/1091 | 12/144 | 106/1101 | 47/537 | 59/696 | 21/267 | 4/69 | 1/18 |
-| E2E end-to-end geometry | 73/918 | 10/97 | — | 12/140 | 88/1149 | 7/102 | 47/495 | 16/182 | 74/938 | 60/794 | 16/138 | 1/18 |
-| IC integration / compatibility | 80/981 | 5/83 | 5/40 | 18/197 | 93/1132 | 10/143 | 54/541 | 19/191 | 98/1169 | 62/774 | 6/64 | 2/29 |
-| PF performance | 10/98 | — | 2/25 | 1/14 | 14/148 | 9/104 | 4/29 | 1/14 | 2/22 | 3/25 | — | — |
+| U unit / property | 138/1681 | 8/82 | 2/19 | 16/193 | 124/1378 | 28/319 | 65/742 | 18/198 | 53/614 | 33/343 | 10/129 | — |
+| MP material point | 78/956 | — | — | 11/157 | 47/512 | 5/89 | 26/297 | 10/151 | 13/183 | 7/100 | 4/55 | — |
+| EL element patch / quadrature | 48/630 | 3/50 | — | 3/32 | 59/766 | 5/98 | 8/101 | 4/48 | 17/303 | 14/252 | 3/40 | — |
+| AS assembly / BC / reactions | 77/1006 | 1/23 | 8/86 | 4/89 | 87/1135 | 16/221 | 13/204 | 4/82 | 25/429 | 18/326 | 1/18 | — |
+| AN analytical / MMS | 203/2519 | 5/78 | 1/10 | 18/285 | 220/2633 | 35/443 | 92/1074 | 29/365 | 90/1255 | 60/855 | 8/105 | 1/18 |
+| IS independent solver / implementation | 150/1877 | 3/41 | 2/23 | 9/153 | 158/2021 | 33/457 | 49/566 | 12/159 | 59/904 | 42/640 | 5/75 | 1/18 |
+| OG optimization / KKT / gradient | 74/836 | 1/8 | 4/39 | 32/384 | 101/1081 | 12/140 | 106/1094 | 47/538 | 59/688 | 21/267 | 4/67 | 1/18 |
+| E2E end-to-end geometry | 73/924 | 10/108 | — | 12/141 | 90/1172 | 7/101 | 47/501 | 16/186 | 74/947 | 60/799 | 17/151 | 1/18 |
+| IC integration / compatibility | 80/979 | 5/91 | 5/38 | 18/192 | 93/1134 | 10/141 | 54/537 | 19/187 | 98/1161 | 62/775 | 6/63 | 2/29 |
+| PF performance | 10/98 | — | 2/25 | 1/14 | 14/149 | 9/105 | 4/29 | 1/14 | 2/22 | 3/24 | — | — |
 
 Boş hücreler (açık risk adayı; her biri bir risk değildir, örn. `references` için çoğu katman anlamsız):
 
@@ -353,6 +353,7 @@ Katman sınıflaması (dosya → katmanlar):
 - `test_portability.py`: OG, IC
 - `test_post_cantilever.py`: E2E
 - `test_post_checks.py`: E2E
+- `test_post_edges.py`: E2E
 - `test_post_pipeline.py`: E2E
 - `test_post_sdf.py`: U, E2E
 - `test_post_verify.py`: EL, E2E

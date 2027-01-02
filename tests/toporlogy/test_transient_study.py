@@ -178,7 +178,7 @@ def test_hs5_yaml_runs() -> None:
 
 HEAT_REFUSALS = {
     "load_cases": "takes no load_cases",
-    "roller": "every component",
+    "roller_posthoc": "every component",
     "oblique": "oblique rollers",
     "q4im": r"Q4 \(2-D\) and H8 \(3-D\) only",
     "theta": r"theta must lie in \[0, 1\]",
@@ -191,23 +191,12 @@ HEAT_REFUSALS = {
 }
 
 
-HEAT_REFUSALS["roller_posthoc"] = "every component"      # POST HOC (added after the first run, see "roller")
-_ROLLER_XFAIL = pytest.mark.xfail(strict=True, reason=(
-    "pre-registered HS6 'roller' FAILED on the first run: the setup is refused, but by the build's support check "
-    "before the physics ('supports: rigid-body: 1 unrestrained rigid-body mode(s) of a component with 91 nodes: "
-    "translation along (0, 1)'), not with the expected 'every component'; the probe (the only support fixes x) is "
-    "mechanically under-constrained. Post hoc probe roller_posthoc reaches the physics check"))
-
-
-@pytest.mark.parametrize("change", [pytest.param(c, marks=_ROLLER_XFAIL) if c == "roller" else c
-                                    for c in HEAT_REFUSALS])
+@pytest.mark.parametrize("change", list(HEAT_REFUSALS))
 def test_hs6_rejects(change: str) -> None:
     cfg = heat_cfg()
     ph = cfg["physics"]
     if change == "load_cases":
         cfg["load_cases"] = dyn_cfg()["load_cases"]
-    elif change == "roller":
-        cfg["supports"][0]["dofs"] = "x"
     elif change == "roller_posthoc":           # a clamped edge restrains the body; a y-roller adds a partial node
         cfg["supports"].append({"type": "fixed", "where": {"type": "point", "at": ["max", "max"]}, "dofs": "y"})
     elif change == "oblique":

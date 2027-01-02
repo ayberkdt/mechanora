@@ -504,6 +504,28 @@
  },
  {
   "schema_version": "1.0",
+  "reference_id": "REF-BENASCIUTTI-TOVO-2006",
+  "aliases": [
+   "benasciutti_tovo_2006"
+  ],
+  "kind": "other",
+  "title": "Comparison of spectral methods for fatigue analysis of broad-band Gaussian random processes",
+  "authors": [
+   "D. Benasciutti",
+   "R. Tovo"
+  ],
+  "year": 2006,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
   "reference_id": "REF-BENDAT-PIERSOL-2010",
   "aliases": [
    "bendat_piersol_2010"
@@ -2112,6 +2134,28 @@
    "R. M. Engle"
   ],
   "year": 1967,
+  "edition": null,
+  "identifiers": {},
+  "license": null,
+  "bibliographic_check": {
+   "status": "unchecked",
+   "checked_at": null,
+   "source": null
+  }
+ },
+ {
+  "schema_version": "1.0",
+  "reference_id": "REF-FRANCA-FREY-1992",
+  "aliases": [
+   "franca_frey_1992"
+  ],
+  "kind": "other",
+  "title": "Stabilized finite element methods: II. The incompressible Navier-Stokes equations",
+  "authors": [
+   "L. P. Franca",
+   "S. L. Frey"
+  ],
+  "year": 1992,
   "edition": null,
   "identifiers": {},
   "license": null,

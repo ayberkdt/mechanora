@@ -1,14 +1,21 @@
 """Linear-solve diagnostics (docs/foundations/prereg/L_solver.md, L1-L5)."""
 from __future__ import annotations
 
+import contextlib
+
 import mpmath
 import numpy as np
 import pytest
 import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 
+from toporlogy.core.linear_elastic import isotropic_plane_strain
+from toporlogy.fem.mesh import ElasticProblem, rectangle
 from toporlogy.fem.mesh.linear import Factorization
 from toporlogy.solvers.diagnostics import (check_compatible, inertia, krylov_solve, iterative_refinement, solve_report,
                                            solve_with_gauge)
+from toporlogy.solvers.direct import DirectSolver
+from toporlogy.solvers.ordering import MeshOrder
 
 
 def _graded(n: int, k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -79,14 +86,50 @@ def test_l2b_indefinite_solvers() -> None:
     assert np.linalg.norm(b - A @ x) / np.linalg.norm(b) <= 1e-14
 
 
-@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception,
-                   reason="pre-registered L2c FAILED on the first run: Factorization(A, 'spd') "
-                   "(direct-splu) solved the indefinite 6x6 block matrix without an error (relative residual "
-                   "9.3e-17, the solution correct to 2.2e-16); the SPD path does not detect indefiniteness")
 def test_l2c_spd_path_does_not_return_silently_on_indefinite() -> None:
     A = sp.csr_matrix(_indefinite())
     with pytest.raises(Exception):  # noqa: B017 - any refusal counts (pre-registered: an exception is raised)
         Factorization(A, "spd").solve(np.arange(1.0, 7.0))
+
+
+@pytest.mark.parametrize("min_size", [1, 10**9], ids=["blocks of the mesh", "own"])
+def test_l2c_every_path_names_an_indefinite_matrix(min_size: int) -> None:
+    """A square plate whose stiffness is shifted by its own spectrum: above the first eigenvalue it is refused with the
+    count of the negative ones, below it is solved, and a plate without supports is singular but not called indefinite."""
+    m = rectangle(12, 12, element="Q4")
+    K = sp.csr_matrix(ElasticProblem(m, isotropic_plane_strain(1.0, 0.3)).K)
+    free = np.flatnonzero(np.repeat(m.points[:, 0] > 1e-9, 2))
+    A, order = K[free][:, free], MeshOrder(m.points, 2)
+    low = np.linalg.eigvalsh(A.toarray())[:4]
+    eye = sp.identity(len(free), format="csr")
+
+    def factor(shift: float) -> Factorization:
+        return Factorization(sp.csr_matrix(A - shift * eye), "spd", order=order, unknowns=free, min_size=min_size)
+    b = np.ones(len(free))
+    x = factor(0.9 * low[0]).solve(b)
+    assert np.abs((A - 0.9 * low[0] * eye) @ x - b).max() <= 1e-9
+    with pytest.raises(ValueError, match="not positive definite"):
+        factor(0.5 * (low[2] + low[3]))
+    with contextlib.suppress(RuntimeError):                       # singular, which is another complaint
+        Factorization(K, "spd", order=order, unknowns=np.arange(K.shape[0]), min_size=min_size)
+
+
+def test_l2c_the_pivots_are_read_without_a_second_factor_in_memory() -> None:
+    """SuperLU copies both factors when it is asked for one of them, and keeps the copies. The check of the pivots lets them go."""
+    m = rectangle(20, 20, element="Q4")
+    free = np.flatnonzero(np.repeat(m.points[:, 0] > 1e-9, 2))
+    A = sp.csr_matrix(ElasticProblem(m, isotropic_plane_strain(1.0, 0.3)).K)[free][:, free]
+    half = sp.triu(A, format="csr")
+    f, lu = DirectSolver("splu"), spla.splu((half + sp.triu(half, k=1).T).tocsc(), permc_spec="MMD_AT_PLUS_A")
+    f.factor(half)
+    assert 0.0 < f.lowest_pivot() <= 1.0 and f.lowest_pivot() == f.lowest_pivot()
+    assert f.fill_nnz == lu.L.nnz + lu.U.nnz and f._solver.L.nnz == f._solver.U.nnz == 0
+    b = np.ones(len(free))
+    assert np.abs(A @ f.solve(b) - b).max() <= 1e-10
+    f.factor(2.0 * half)                                                      # nothing is left of the first
+    assert f.fill_nnz == lu.L.nnz + lu.U.nnz and 0.0 < f.lowest_pivot() <= 1.0                         # whichever is asked for first
+    f.release()
+    assert f.fill_nnz is None
 
 
 def test_l2d_nonsymmetric() -> None:

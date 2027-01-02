@@ -92,3 +92,28 @@ Runs: `docs/olcumler/fd_o07_ilk_kosu.txt`, then the corrections and additions ab
 **Falsifiers.** None spoke.
 
 **State of O07.** The criteria of the plan are met: a scaled residual of 1e-4 on smooth convex problems (four optimizers), problems without a solution are named, and with `kkt_tol` no run stops because its steps are small. Without `kkt_tol` the old criterion is still there; the summary gives the residual in any case.
+
+## Addition of 31 December 2026: OP4b, and what a small step means without `kkt_tol`
+
+The full run after the oscillations of MMA had been stopped found a design of BD4 (`test_band_design.py`, a band that has to be free of
+natural frequencies) with a frequency in the middle of the band. The loop had ended after 21 of 60 steps, because that step was small
+(6e-5): it led out of a design that broke the constraint by 0.018, and by its tangent to one that just kept it; the design that was handed
+over broke it by 0.66. With 40 steps more it is feasible and at the optimum, with the old and the new rule of MMA alike. So the
+default criterion now also asks that the design *before* the small step met its constraints (`feasibility_tol`); a run in which nothing moves at
+all ends as before. And `max_violation` and `feasible` counted the violation of a constraint with the limit 0 in units of 1e-12; it is
+counted as it stands now, as the optimizer sees it. Both are held by `test_op4b_a_small_step_out_of_a_design_that_breaks_a_constraint`.
+Two older tests had made a run end with its first step at an infeasible design by a tolerance of 1 and of 10 (KU2a and its twin in `test_result_contract.py`): their runs go on
+now, and an infeasible end still does not count as converged.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_optimality.py::test_op1_an_exact_optimum[oc]` | check corrected | `test_optimality.py::test_op1c_what_oc_leaves_of_the_weight` |
+| `test_optimality.py::test_op1_an_exact_optimum[simpl]` | finding | `test_optimality.py::test_op1d_simpl_does_not_finish_here` |
+| `test_optimality.py::test_op8_a_front_with_mma` | method fixed | itself |
+| `test_optimality.py::test_op9_no_unit` | check corrected | `test_optimality.py::test_op9b_no_unit` |
+<!-- /vv_kapanan -->

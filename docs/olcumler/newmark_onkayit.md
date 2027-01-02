@@ -29,3 +29,13 @@ Yeni modül `fem/dynamics_newmark.py`.
 | ND4 | PASS: darbe yükü altında Σ u_tip² yönlü türevi ≤ 1e-6 |
 | ND5 | PASS: 50 adımda K_eff ve kütle birer kez faktörize |
 | ND6 | PASS |
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_newmark.py::test_nd1_second_order_against_the_modal_solution` | denetim düzeltildi | `test_newmark.py::test_nd1_posthoc_second_order_where_the_phase_error_shows` |
+<!-- /vv_kapanan -->

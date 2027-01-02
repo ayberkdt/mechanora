@@ -78,7 +78,8 @@ def test_vd3_the_reduced_size_again(name: str, tmp_path: Path) -> None:
         if k in missed_by:                                           # an error is no number to compare; its verdict is, below
             continue
         if k not in r["values"]:
-            assert any(s["left out"] for s in r["stages"]), k                                       # a program that is not here
+            if not any(s["left out"] for s in r["stages"]):                                         # a program that is not here
+                missed.append(f"{k}: {v['value']:.6g}, here none")
             continue
         a, b = v["value"], r["values"][k]["value"]
         off = abs(a - b) / max(abs(a), abs(b), 1e-6)

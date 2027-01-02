@@ -25,6 +25,9 @@
    "symbol": "toporlogy.cad.measures.solid_moments"
   },
   {
+   "symbol": "toporlogy.cad.measures.splines_on"
+  },
+  {
    "symbol": "toporlogy.cad.measures.spline_surface"
   },
   {
@@ -92,7 +95,7 @@
   }
  ],
  "limitations": [
-  "Shown for: sound solids of planes, cylinders, cones, balls, rings and splines. Not shown: One check stays missed: the area of a face with a cut border of splines against the kernel (GP_G1). Whether the file is the part that is built."
+  "Shown for: sound solids of planes, cylinders, cones, balls, rings and splines. Not shown: Whether the file is the part that is built."
  ],
  "required_claims": [
   {

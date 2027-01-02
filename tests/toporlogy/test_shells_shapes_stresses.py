@@ -86,6 +86,41 @@ def test_sh1_a_rigid_turn(law):
     assert np.abs(out[1] - out[0]).max() < 1e-6 * way
 
 
+def test_sh1b_after_a_lost_secant_the_steps_begin_with_the_tangent(monkeypatch):
+    """31 December 2026. The secant of a wall that turns stretches it: the iteration from there took 25 rounds and failed, in each of the 50 steps of SH1 with metal,
+    before the tangent found the state in three. What failed once is tried last from then on, also after a restart; where the secant is good, nothing changes."""
+    from toporlogy.fem.mesh import history
+    found, plain = [], history.newton
+
+    def newton(*args, **more):
+        out = plain(*args, **more)
+        found.append((out.converged, out.record.iterations))
+        return out
+    monkeypatch.setattr(history, "newton", newton)
+    axis, angle, times = [1.0, 2.0, -0.5], math.radians(100.0), np.linspace(0.0, 1.0, 51)
+    V = across(axis)
+    turned = {"sine": Course(times, np.sin(angle * times)), "cosine": Course(times, 1.0 - np.cos(angle * times))}
+
+    def part(law):
+        a = ElasticModel(gutter(), Elastic(E, NU), thin=True).fix("left", value=lambda x: x @ V.T, case="sine").fix("left", value=lambda x: x @ (V @ V).T, case="cosine")
+        return PartHistory(a, law, large=True)
+    metal = FiniteJ2Hencky(K, G, 250.0, 1000.0)
+    p = part(metal)
+    s = p.run(turned, 0.02, {"half": 0.06})
+    kept = p.checkpoint()
+    s = p.run(turned, 0.02, {"end": 0.1})
+    print("SH1b metal", [(q["start"], q["iterations"]) for q in s.log], found)
+    assert [q["start"] for q in s.log] == ["tangent"] * 5 and [ok for ok, _ in found] == [True, False, True, True, True, True]
+    assert max(n for ok, n in found if ok) <= 4
+    found.clear()
+    again = part(metal).restore(kept).run(turned, 0.02, {"end": 0.1})
+    assert [ok for ok, _ in found] == [True, True] and np.array_equal(again.displacement("end"), s.displacement("end"))
+    found.clear()
+    s = part(None).run(turned, 0.02, {"end": 0.1})
+    print("     elastic", [(q["start"], q["iterations"]) for q in s.log], found)
+    assert [q["start"] for q in s.log] == ["tangent"] + ["secant"] * 4 and all(ok for ok, _ in found)
+
+
 @pytest.mark.parametrize("name", ["elastic, large", "metal, large", "metal, small"])
 def test_sh2_the_tangent(name):
     m = gutter((3, 2, 2))

@@ -2,7 +2,7 @@
 
 Task C07 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Base commit `c196eaa`. Limits below were written before the first run of the tests.
 
-**Need.** `ElasticModel.tie` glues two meshes of one part. What the plan asks for besides is an object of its own that carries motions one way and forces the other between two models that do not share a system of equations: components that are reduced one by one (D02), contact (T03), a fluid, a beam at the end of a solid. Its weights are there ([GA](GA2_model.md), `fem/mesh/mortar.py`); the object, the check of its work, points with rotations, and what happens across a gap are not.
+**Need.** `ElasticModel.tie` glues two meshes of one part. What the plan asks for besides is an object of its own that carries motions one way and forces the other between two models that do not share a system of equations: components that are reduced one by one (D02), contact (T03), a fluid, a beam at the end of a solid. Its weights are there ([GA4](GA4_boundary_conditions.md), `fem/mesh/mortar.py`); the object, the check of its work, points with rotations, and what happens across a gap are not.
 
 **Method.** `fem/interface_map.py`: u_to = T u_from, f_from = Tᵀ f_to, four ways to make T (`mortar`, `nearest`, `rigid`, `mean`) in a table by name. Across a gap d = x − y the point is carried by the turn of the face, u(x) = u(y) + (d·tᵅ) ∂u/∂sᵅ − (d·n)(∂u/∂sᵅ·n) tᵅ (derived here). `tie` uses the same arms.
 

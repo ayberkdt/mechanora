@@ -62,3 +62,14 @@ Third run `docs/olcumler/GP_G10b_ucuncu_kosu.txt`: 12 passed, 2 failed.
 | SP8 | errors that say so | met |
 
 The order between 1.5 and 1.6 is that of the largest distance. It lies beside corners with three or five quadrilaterals, whose patches are fitted and do not reproduce a quadratic surface.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cad_patches.py::test_sp3_patches_converge[ring]` | finding | `test_cad_patches.py::test_sp3b_the_order_is_that_of_the_irregular_corners[ring]` |
+| `test_cad_patches.py::test_sp3_patches_converge[ellipsoid]` | finding | `test_cad_patches.py::test_sp3b_the_order_is_that_of_the_irregular_corners[ellipsoid]` |
+<!-- /vv_kapanan -->

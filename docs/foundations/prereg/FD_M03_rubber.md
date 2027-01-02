@@ -107,3 +107,15 @@ It was replaced by a sharper one: the same corners of cells in NGSolve, with the
 **Before and after.** Of the fourteen older examples only `rubber_bush.yaml` changes: T7 instead of T6, largest principal stress 4.430 → 4.450 MPa, energy −0.43 %, estimated error 8.5 → 5.0 %. The numbers of the other thirteen are the same.
 
 **State.** The acceptance of the plan is met: laws with a declared split and domain, derivatives by a second hand, and nearly incompressible cells beside independent code. No measured piece of rubber was compared.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[H8]` | check corrected | `test_rubber.py::test_ru8_the_same_cells_in_ngsolve[H8]` |
+| `test_rubber.py::test_ru8_a_pad_pressed_and_sheared_in_ngsolve[T11]` | check corrected | `test_rubber.py::test_ru8_the_same_cells_in_ngsolve[T11]` |
+| `test_rubber.py::test_ru11_a_tube_that_flows[Q4-full]` | finding | `test_rubber.py::test_ru11b_cells_that_hold_their_volume_at_every_point` |
+<!-- /vv_kapanan -->

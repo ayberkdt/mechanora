@@ -73,17 +73,6 @@ def test_i3_nonlinear_residual_central_difference() -> None:
     assert abs(gv - fd) <= 1e-7 * abs(fd)
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered I3 Taylor order in [1.8, 2.2] FAILED on the first run: orders "
-                   "2.91, 3.02, 3.14 for steps 0.04 ... 0.005. Diagnosis (not a criterion): along that direction "
-                   "v'Hv = 0.006 while the third directional derivative is -16.4, so the cubic term dominates the "
-                   "remainder at these steps; the gradient itself passes the central-difference check")
-def test_i3_taylor_remainder_order() -> None:
-    J, x0, v, gv = _i3_first_run()
-    orders = _orders(J, x0, v, gv, (4e-2, 2e-2, 1e-2, 5e-3))
-    print(f"\n  I3 orders {orders}")
-    assert all(1.8 <= o <= 2.2 for o in orders)
-
-
 def _i3_first_run():
     """The direction of the first run (the module RNG after the matrices), kept for the xfail above."""
     s = ImplicitState(_nonlinear)

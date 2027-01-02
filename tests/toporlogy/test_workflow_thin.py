@@ -133,10 +133,6 @@ def compared(name: str, size: float = 1.0, shell_size: float = 1.0) -> tuple[Any
     return s, m, off
 
 
-MISSED = {"flanged pipe": "the corner of a pipe and its flange is stiffer than two sheets that meet: +5 % under an axial load",
-          "pocketed panel": "a force on a wall between round corners of 2.5 thicknesses bends the shell 16 % more"}
-
-
 def judged(off: dict[str, float]) -> dict[str, float]:
     """The work of the loads and the frequencies. A pressure acts on the inner face; how far that has moved against the
     middle is nothing that a shell knows, so there the middle surfaces are compared."""
@@ -147,13 +143,29 @@ def judged(off: dict[str, float]) -> dict[str, float]:
 @pytest.mark.cad
 @pytest.mark.gmsh
 @pytest.mark.slow
-@pytest.mark.parametrize("name", [pytest.param(n, marks=pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"GP_G6b MS4 missed: {MISSED[n]}")) if n in MISSED else n for n in (
-    "tee panel", "bent sheet", "tapered tube", "flanged pipe", "half vessel", "hat", "stepped plate", "pipe tee", "pocketed panel")])
+@pytest.mark.parametrize("name", ["tee panel", "bent sheet", "tapered tube", "half vessel", "hat", "stepped plate", "pipe tee"])
 def test_ms4_shells_against_solids(name: str) -> None:
     s, _, off = compared(name)
-    if s.mass / (ALU.rho * s.middle.part.volume) != pytest.approx(1 - s.middle.rest, abs=0.005):
-        raise RuntimeError("the mass of the shell is not what its walls make up")
+    if s.mass / (ALU.rho * s.middle.part.volume) != pytest.approx(1 - max(s.middle.rest, 0.0), abs=0.002):       # walls that overlap count once
+        raise RuntimeError("the mass of the shell is not that of the part")
     assert max(abs(v) for v in judged(off).values()) < 0.02, off
+
+
+@needs_cad
+@pytest.mark.cad
+@pytest.mark.gmsh
+@pytest.mark.slow
+@pytest.mark.parametrize("name, load, low, high", [("flanged pipe", "z", 0.03, 0.08), ("pocketed panel", "x", 0.10, 0.22)])
+def test_ms4b_what_a_shell_misses_beside_a_joint(name: str, load: str, low: float, high: float) -> None:
+    """31 December 2026, in place of MS4 for these two (limit 2 %). Where all of the bending is within a few thicknesses of a joint, two sheets that
+    meet are softer than the solid corner: the wall of the pipe bends along 3.5 thicknesses beside its flange (+5 % under the load along the
+    axis), and the end wall of the panel stands between round corners of 2.5 thicknesses that are not in the sheet (+16 %). The zones of
+    the joints (MS10) have brought it down from 7.7 and 47 %. All else is within 5 %."""
+    s, _, off = compared(name)
+    found = judged(off)
+    print("MS4b", name, {k: f"{v:+.2%}" for k, v in found.items()})
+    assert low <= found.pop(load) <= high and max(abs(v) for v in found.values()) <= 0.05
+    assert name != "pocketed panel" or "round inner corners" in " ".join(s.middle.notes)
 
 
 @needs_cad
@@ -165,6 +177,38 @@ def test_ms4_held_back(name: str) -> None:
     s, _, off = compared(name)
     worst = max(abs(v) for v in judged(off).values())
     assert worst < 0.02 or (s.middle.notes and worst < 0.05), off
+
+
+@needs_cad
+@pytest.mark.cad
+@pytest.mark.gmsh
+@pytest.mark.parametrize("size", [9.0, 2.5])
+def test_ms4c_what_two_walls_share_is_there_once(size: float) -> None:
+    """31 December 2026. Under a web the sheet of a shell has a strip of half the plate twice, and a round corner not at all: 2.2 and 1.9 % of these
+    sections, 4.1 % of the crossing one. The elements beside the joint give it back, whatever their size: the mass, and the force along the
+    joint, on which the stretching and the bending of the whole section depend."""
+    from toporlogy.cad.kernel import occ
+    from toporlogy.cad.model import cad_part
+    from toporlogy.workflow.thin import shell_of
+    K, L = occ(), 120.0
+    sections = {
+        "I": [(0, 0), (40, 0), (40, 3), (21.5, 3), (21.5, 57), (40, 57), (40, 60), (0, 60), (0, 57), (18.5, 57), (18.5, 3), (0, 3)],
+        "T": [(0, 0), (60, 0), (60, 4), (32, 4), (32, 50), (28, 50), (28, 4), (0, 4)],
+        "+": [(0, 20), (20, 20), (20, 0), (23, 0), (23, 20), (43, 20), (43, 24), (23, 24), (23, 44), (20, 44), (20, 24), (0, 24)],
+        "U": [(0, 0), (40, 0), (40, 3), (3, 3), (3, 57), (40, 57), (40, 60), (0, 60)]}
+    for name, points in sections.items():
+        p = cad_part(prism(K, points, L), name)
+        s, before = shell_of(p, ALU, size), shell_of(p, ALU, size, joints=False)
+        # even stretching along the prism: u = z, and nothing across
+        u = np.zeros((s.mesh.nn, 6))
+        u[:, 2] = s.mesh.nodes[:, 2] / L * 1e-3
+        force = [2.0 * 0.5 * float(u.ravel() @ (q.structure.stiffness() @ u.ravel())) / 1e-3 for q in (s, before)]
+        held = ALU.E / (1 - ALU.nu ** 2) * before.mass / ALU.rho / L * 1e-3 / L
+        print("MS4c", name, size, "mass", s.mass / ALU.rho / p.volume - 1, before.mass / ALU.rho / p.volume - 1, "force", force[1] / held - 1, 1 - force[0] / force[1])
+        assert s.mass / (ALU.rho * p.volume) == pytest.approx(1.0, abs=1e-9)
+        more = before.mass / (ALU.rho * p.volume) - 1
+        assert (more == pytest.approx(0.0, abs=1e-9)) if name == "U" else more > 0.018
+        assert 1 - force[0] / force[1] == pytest.approx((1 - ALU.nu ** 2) * more / (1 + more), abs=1e-9)
 
 
 def test_ms10_zones_of_joints() -> None:

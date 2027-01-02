@@ -92,3 +92,13 @@ Runs: `docs/olcumler/fd_o06_ilk_kosu.txt`, then the corrections and additions ab
 **Added after the slice.** The loads of a compliance come from one place (`EvalContext.loads`), so parts whose weight or pressure goes with the design are right, too; a part that moves without a load (heat) or by large displacements is refused, because a factor on its load is no factor on its displacement.
 
 **State of O06.** The criteria of the plan are met: the returned design is tested with draws it has not seen, with an interval; no failure in 1000 draws is `undecided` and not zero. The optional comparison with Uncertis: NOT VERIFIED.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_reliability.py::test_rb9_each_is_best_in_its_own_measure` | finding | `test_reliability.py::test_rb9c_with_penalty_a_local_optimum_may_be_beaten`<br>`test_reliability.py::test_rb9b_where_there_is_one_optimum` |
+<!-- /vv_kapanan -->

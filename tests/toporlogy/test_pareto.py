@@ -109,15 +109,24 @@ def test_p4b_front_is_monotone_in_the_weight(sweep: dict) -> None:
     assert np.all(v[1:, 1] >= v[:-1, 1] * 0.99), v
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered P4c failed: from the default start the epsilon-constraint run "
-                                       "ends in another local minimum (see docstring)")
-def test_p4c_epsilon_constraint_reaches_the_weighted_point(sweep: dict) -> None:
-    """Pre-registered P4c, first run (26 Nov 2026), not met: c2 = 17.3896 holds the bound, but c1 = 123.77 against
-    111.50 of the weighted point (+11 %, bound +5 %). Post hoc: 300 iterations (c1 = 123.70, design change below tol)
-    and move 0.05 (123.79) give the same minimum; started from the weighted design it stays there (next test)."""
-    e = sweep["constrained"]
-    assert e["c"][1] <= sweep["epsilon"] * (1 + 1e-3), (e["c"], sweep["epsilon"])
-    assert e["c"][0] <= 1.05 * sweep["weighted"][0.5]["c"][0], (e["c"], sweep["weighted"][0.5]["c"])
+def test_p4d_a_front_from_one_good_design(sweep: dict) -> None:
+    """Pre-registered P4c asked a single run with the bound on c2, from the default start, for c1 within 5 % of the weighted design: 123.77 against 111.50, +11 %,
+    another local optimum, also with more steps and with smaller ones. One weighted design as a start and one round of runs from the
+    neighbours (``study_front``) bring all five points of the front to the weighted ones, or below them."""
+    d, fixed, F = structural_problem()
+    st = T.Study(d, T.Elasticity(d, fixed), F, T.standard_chain(d, 1.5), T.SIMP(d), P.CaseCompliance(0),
+                 [T.Constraint(T.Volume(), 0.4), T.Constraint(P.CaseCompliance(1), 1.0)], T.MMA(move=0.2))
+    want = np.array([sweep["weighted"][w]["c"] for w in WEIGHTS])
+    kw = {"max_iter": 100, "tol": 1e-3}
+    alone = P.study_front(st, "compliance_case1", want[:, 1], **kw)
+    front = P.study_front(st, "compliance_case1", want[:, 1], starts=[sweep["weighted"][0.5]["x"]], neighbours=1, **kw)
+    off = {k: np.array([q.objectives[0] for q in f]) / want[:, 0] - 1 for k, f in (("single runs", alone), ("front", front))}
+    print("P4d", off, "evaluations", [q.evaluations for q in front])
+    assert all(q.feasible and q.objectives[1] <= q.limit * (1 + 1e-3) for q in [*alone, *front])
+    assert off["front"].max() <= 0.005 and (off["front"] <= off["single runs"] + 1e-9).all() and 0.05 < off["single runs"].max() < 0.2
+    assert sweep["constrained"]["c"][0] > 1.05 * sweep["weighted"][0.5]["c"][0] and st.constraints[1].upper == 1.0
+    with pytest.raises(ValueError, match="neighbours"):
+        P.study_front(st, "compliance_case1", [1.0], neighbours=-1)
 
 
 def test_post_hoc_p4c_from_the_weighted_design(sweep: dict) -> None:

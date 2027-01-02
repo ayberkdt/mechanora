@@ -340,10 +340,10 @@ def _minres_its(n: int, precond: bool) -> int:
         fa = spla.splu(sp.csc_matrix(mx.A[free][:, free]))
         fm = spla.splu(sp.csc_matrix((1 / G + 1 / K) * mx.M))
         Mop = spla.LinearOperator(S.shape, matvec=lambda v: np.concatenate([fa.solve(v[:nf]), fm.solve(v[nf:])]))
-    r = krylov_solve(S, rhs, "minres", "symmetric_indefinite", M=Mop, rtol=1e-6, maxiter=40 * S.shape[0])
+    r = krylov_solve(S, rhs, "minres", "symmetric_indefinite", M=Mop, rtol=1e-6, maxiter=40 * S.shape[0], explicit=not precond)
     print(f"\n  X2e n={n} precond={precond}: {r.status}, {r.iterations} iterations, residual {r.residual:.1e}")
-    if precond:     # (set-up correction after the first run: the plain control is only counted, see the prereg record)
-        assert r.converged
+    assert r.converged
+    if precond:
         x = Factorization(S, "symmetric_indefinite").solve(rhs).reshape(-1)
         assert np.abs(r.x[:nf] - x[:nf]).max() / np.abs(x[:nf]).max() <= 1e-3
     return r.iterations
@@ -355,10 +355,9 @@ def test_x2e_block_preconditioned_minres_is_mesh_independent():
     assert p16 <= 1.5 * p8
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered X2e negative control: plain MINRES iterations(16)/iterations(8) "
-                                       ">= 1.5; measured 148 / 120 = 1.23, and neither run reached rtol 1e-6 "
-                                       "(true residuals 3.9e-4 and 1.8e-3: MINRES stops on its recursive estimate)")
 def test_x2e_plain_minres_iterations_grow_with_refinement():
+    """Missed until 31 December 2026 (148 / 120 = 1.23): MINRES stopped by its recursive estimate at true residuals of 3.9e-4 and
+    1.8e-3, not at 1e-6. ``krylov_solve(explicit=True)`` stops by the residual itself: 382 and 902 iterations."""
     u8, u16 = _minres_its(8, False), _minres_its(16, False)
     print(f"\n  X2e plain: {u8} -> {u16}")
     assert u16 / u8 >= 1.5

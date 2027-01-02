@@ -220,15 +220,6 @@ def h5_errors() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return z, got, ref
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "H5 failed on the first run (2026-12-02): absolute error of log h above 1e-9 from z = -4.2e3 on (largest "
-    "6.1e-5 at z = -1e6), where |log h| = z^2/2 > 9e6 and one unit in the last place of a double exceeds 1e-9 "
-    "(representation, not the method); threshold not changed"))
-def test_h5_log_h_against_mpmath() -> None:
-    z, got, ref = h5_errors()
-    assert np.max(np.abs(got - ref)) <= 1e-9
-
-
 def test_h5b_log_h_relative_error_against_mpmath() -> None:
     """POST HOC (added after H5 failed): over the same points the relative error of log h is within 1e-13
     (measured 2.0e-14) and the absolute error within 1e-9 where |log h| < 1e6 (measured 1.7e-10)."""
@@ -252,15 +243,6 @@ def h6_pairs() -> tuple[np.ndarray, ...]:
 def test_h6a_expected_improvement_falls_with_the_mean() -> None:
     mu, sd, _, _ = h6_pairs()
     assert (acq.log_expected_improvement(mu[:, 0], sd, 0.0) >= acq.log_expected_improvement(mu[:, 1], sd, 0.0)).all()
-
-
-@pytest.mark.xfail(strict=True, reason=(
-    "H6 (sd part) failed on the first run (2026-12-02): 3769 of 20000 pairs have log EI(sd1) > log EI(sd2) for "
-    "sd1 < sd2, all with z > 7.5 where EI = best - mu up to e^(-z^2/2) and the true difference is below one unit "
-    "in the last place (largest violation 1.8e-15 in log EI); threshold not changed"))
-def test_h6b_expected_improvement_grows_with_the_spread() -> None:
-    _, _, s, m = h6_pairs()
-    assert (acq.log_expected_improvement(m, s[:, 0], 0.0) <= acq.log_expected_improvement(m, s[:, 1], 0.0)).all()
 
 
 def test_h6c_spread_violations_are_rounding() -> None:

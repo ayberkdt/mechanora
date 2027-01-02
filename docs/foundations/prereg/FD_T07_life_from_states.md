@@ -4,7 +4,7 @@ Task T07 of the [foundation plan](../../foundation_plan/AUDIT.md) (gate G3). Lim
 
 **Need.** `fatigue` added the elastic stresses of load cases. A part that yields once and then swings around the stresses left behind, or a bolted joint, could not be judged: the file refused `fatigue` beside a `history` and beside contact.
 
-**Method.** A block of a programme names finished `states`: times of the report of a history, or cases and combinations as they are. The rest is what [F1A](F1A_part_life.md) built: cycles counted on every plane, the curve of the material, `least` and `most`. New are the reasons for which a verdict stays open (`execution/part_fatigue.py`, module notes) and the digests of the states used.
+**Method.** A block of a programme names finished `states`: times of the report of a history, or cases and combinations as they are. The rest is what [F03](FD_F03_life.md) built: cycles counted on every plane, the curve of the material, `least` and `most`. New are the reasons for which a verdict stays open (`execution/part_fatigue.py`, module notes) and the digests of the states used.
 
 **Sources.** Nothing new.
 

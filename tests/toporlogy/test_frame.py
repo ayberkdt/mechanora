@@ -13,6 +13,7 @@ The twelve checks of an element run in ``test_element_checks.py`` (cases ``beam 
 * FR9: a short beam as a solid.
 * FR10: the frame as a structure like any other.
 * FR11: what is refused.
+* FR12: torsion with warping (31 December 2026).
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from _element_cases import timoshenko_frequency
+from scipy.linalg import eigh
 
 from toporlogy.configuration.benchmarks import read_manifest
 from toporlogy.core.conformance import failed_checks
@@ -474,9 +476,7 @@ def above(f: Frame, s: Section, k: int, L: float = 500.0) -> tuple[float, int]:
     return got[i] / want - 1, i
 
 
-@pytest.mark.parametrize("k", [1, pytest.param(2, marks=pytest.mark.xfail(strict=True, reason=(
-    "missed as registered: 2.6e-4 instead of 2e-4 above, because the order is two and not four with shear (FD_C03_frames.md)"))),
-    pytest.param(3, marks=pytest.mark.xfail(strict=True, reason="missed as registered, as for the second"))])
+@pytest.mark.parametrize("k", [1])                                                          # higher ones: the next test
 @pytest.mark.parametrize("dim", [2, 3])
 def test_fr8_frequencies_as_registered(dim, k):
     """First three bending frequencies with shear and rotary inertia, 24 members, from above."""
@@ -585,7 +585,229 @@ def test_fr10_a_structure_like_any_other(kind):
     assert f.fingerprint() != before
 
 
+def open_section(Cw, J=4000.0, **more):
+    return Section(1200.0, Iz=4e6, Iy=5e5, J=J, Cw=Cw, Iyz=3e5, shear_centre=(12.0, -7.0), centroid=(3.0, 2.0), **more)
+
+
+def row(n, section, length=900.0):
+    """``n`` members in a row along x, held at the first point."""
+    X = np.zeros((n + 1, 3))
+    X[:, 0] = np.linspace(0.0, length, n + 1)
+    return Frame(X, [[i, i + 1] for i in range(n)], section, Elastic(E=E, nu=NU, rho=RHO), up=(0.0, 1.0, 0.0)).fix(0)
+
+
+@pytest.mark.parametrize("kl", [0.01, 0.8, 5.0, 60.0])
+@pytest.mark.parametrize("n", [1, 5])
+def test_fr12_a_torque_and_an_end_that_cannot_warp(kl, n):
+    """θ'(x) = T/(GJ) (1 − cosh k(L − x)/cosh kL) for a cantilever with a torque at its end; with both ends held the twist is
+    T/(GJ) (L − 2/k tanh(kL/2)); where nothing holds the warping it is T L/(GJ)."""
+    L, T, G = 900.0, 1e5, E / (2 * (1 + NU))
+    s = open_section(G * 4000.0 / (E * (kl / L) ** 2))
+    k, GJ = kl / L, G * s.J
+    q = row(n, s).force(n, moment=(T, 0.0, 0.0)).solve()
+    assert q.rotation()[n, 0] == pytest.approx(T / GJ * (L - math.tanh(kl) / k), rel=1e-7)
+    e, x = n // 2, np.linspace(0.0, L / n, 7)
+    at = e * L / n + x
+    assert np.allclose(q.along(e, x)[:, 3], T / GJ * (at - (np.sinh(kl) - np.sinh(k * (L - at))) / (k * np.cosh(kl))), rtol=1e-6, atol=1e-9 * T * L / GJ)
+    w = q.warping(e, x)
+    assert np.allclose(w[:, 0], T / GJ * (1 - np.cosh(k * (L - at)) / np.cosh(kl)), rtol=1e-6, atol=1e-9 * T / GJ)
+    assert np.allclose(w[:, 1], T / k * np.sinh(k * (L - at)) / np.cosh(kl), rtol=1e-6, atol=1e-7 * T / k)
+    held = row(n, s).fix(n, "x", warping=True).force(n, moment=(T, 0.0, 0.0)).solve()
+    assert held.rotation()[n, 0] == pytest.approx(T / GJ * (L - 2 / k * math.tanh(kl / 2)), rel=1e-6)
+    f = Frame([[0.0, 0.0, 0.0], [L, 0.0, 0.0]], [[0, 1]], s, Elastic(E=E, nu=NU), up=(0.0, 1.0, 0.0)).fix(0, warping=False)
+    assert f.force(1, moment=(T, 0.0, 0.0)).solve().rotation()[1, 0] == pytest.approx(T * L / GJ, rel=1e-7)
+
+
+@pytest.mark.parametrize("Js", [1.0, 0.1, 30.0])
+@pytest.mark.parametrize("kl", [0.01, 0.8, 5.0, 60.0])
+def test_fr12_the_shear_of_the_warping(kl, Js):
+    """With J_s: θ(L) = T/(G J) (L − μ tanh(κL)/κ), μ = J_s/(J + J_s), κ² = μ G J/(E C_w), for a cantilever with a torque at its end, and
+    (L − 2 μ/κ tanh(κL/2)) with both ends held; one member and five; θ′ = T/(G (J + J_s)) at the held end. The work of the torque is the energy."""
+    L, T, G, J = 900.0, 1e5, E / (2 * (1 + NU)), 4000.0
+    mu = Js / (1 + Js)
+    s = open_section(mu * G * J / (E * (kl / L) ** 2), J=J, Js=Js * J)
+    k, GJ = kl / L, G * J
+    for n in (1, 5):
+        q = row(n, s).force(n, moment=(T, 0.0, 0.0)).solve()
+        assert q.rotation()[n, 0] == pytest.approx(T / GJ * (L - mu * math.tanh(kl) / k), rel=2e-7)
+        e, x = n // 2, np.linspace(0.0, L / n, 7)
+        at = e * L / n + x
+        size = T / GJ * (1 - np.cosh(k * (L - at)) / np.cosh(kl))
+        assert np.allclose(q.warping(e, x)[:, 0], size, rtol=1e-6, atol=1e-9 * T / GJ)
+        turn = T / GJ * (at - mu * (np.sinh(kl) - np.sinh(k * (L - at))) / (k * np.cosh(kl)))
+        assert np.allclose(q.along(e, x)[:, 3], turn, rtol=1e-6, atol=1e-9 * T * L / GJ)
+        held = row(n, s).fix(n, "x", warping=True).force(n, moment=(T, 0.0, 0.0)).solve()
+        assert held.rotation()[n, 0] == pytest.approx(T / GJ * (L - 2 * mu / k * math.tanh(kl / 2)), rel=1e-6)
+        p, w = np.polynomial.legendre.leggauss(40)
+        inside = sum(0.5 * L / n * float(w @ q.energies(i, 0.5 * L / n * (1 + p))[:, [2, 4]].sum(axis=1)) for i in range(n))
+        assert inside == pytest.approx(0.5 * T * q.rotation()[n, 0], rel=1e-6)
+    turned = np.diff(row(1, s).force(1, moment=(T, 0.0, 0.0)).solve().along(0, [0.0, 1e-3])[:, 3])[0] / 1e-3
+    assert turned == pytest.approx(T / (GJ * (1 + Js)), rel=1e-3 + 2 * mu * k * 1e-3)
+
+
+@pytest.mark.parametrize("kl", [0.02, 0.8, 25.0])
+def test_fr12_loads_along_a_member(kl):
+    """One member and twelve give the same under a load across that grows and leaves the shear centre aside: its answer between the ends
+    is exact, too. And an even torque m along a cantilever against the closed form."""
+    L, G = 900.0, E / (2 * (1 + NU))
+    s = open_section(G * 4000.0 / (E * (kl / L) ** 2))
+
+    def load(x):
+        return (0.0, 1.0 + 2.0 * x / L, -3.0 + x / L)
+    one, many = row(1, s).line_load([0], load(0.0), load(L)), row(12, s)
+    for i in range(12):
+        many.line_load([i], load(i * L / 12), load((i + 1) * L / 12))
+    q, r, x = one.solve(), many.solve(), np.arange(13) * L / 12
+    for f, tol in (("along", 1e-9), ("warping", 1e-8), ("forces", 1e-9)):
+        a = getattr(q, f)(0, x)
+        b = np.array([getattr(r, f)(min(i, 11), [0.0 if i < 12 else L / 12])[0] for i in range(13)])
+        assert (np.abs(a - b).max(axis=0) <= tol * np.abs(b).max(axis=0) + 1e-12 * np.abs(b).max()).all(), f
+    t = Section(1200.0, Iz=4e6, Iy=5e5, J=4000.0, Cw=s.Cw, shear_centre=(-1.0, 0.0), centroid=(-1.0, 0.0))
+    got = row(1, t).line_load([0], (0.0, 0.0, 50.0)).solve().rotation()[1, 0]
+    k, GJ = kl / L, G * t.J
+    want = 50.0 / (GJ * k * k) * (0.5 * kl ** 2 + (kl * math.sinh(kl) + 1) / math.cosh(kl) * (math.cosh(kl) - 1) - kl * math.sinh(kl))
+    assert got == pytest.approx(want, rel=1e-6)
+
+
+def test_fr12_frequencies_of_torsion():
+    """ρ I_p θ̈ − ρ C_w θ̈″ = G J θ″ − E C_w θ⁗ on a cantilever whose root cannot warp, against the root of its determinant."""
+    s = Section(1200.0, Iz=4e6, Iy=5e5, J=4000.0, Cw=2e9)
+    L, G, C = 900.0, E / (2 * (1 + NU)), E * s.Cw
+
+    def determinant(w2):
+        b, c = G * s.J - RHO * s.Cw * w2, RHO * (s.Iy + s.Iz) * w2
+        d = math.sqrt(b * b + 4 * C * c)
+        p, q = math.sqrt((b + d) / (2 * C)), math.sqrt((d - b) / (2 * C))
+        ch, sh, co, si = math.cosh(p * L), math.sinh(p * L), math.cos(q * L), math.sin(q * L)                  # cosh px − cos qx, sinh px − p/q sin qx
+        bend = (p * p * ch + q * q * co, p * p * sh + p * q * si)
+        torque = (C * (p ** 3 * sh - q ** 3 * si) - b * (p * sh + q * si), C * (p ** 3 * ch + p * q * q * co) - b * (p * ch - p * co))
+        return bend[0] * torque[1] - bend[1] * torque[0]
+    from scipy.optimize import brentq
+    f = np.linspace(1.0, 400.0, 2000)
+    v = [determinant((2 * math.pi * a) ** 2) for a in f]
+    i = next(i for i in range(len(f) - 1) if v[i] * v[i + 1] < 0)
+    want = brentq(lambda a: determinant((2 * math.pi * a) ** 2), f[i], f[i + 1])
+    off = []
+    for n in (1, 2, 4, 8):
+        w, U = row(n, s).modes(7)
+        turning = np.abs(U[:, 3]).max(axis=0) * 30.0 > np.abs(U[:, :3]).max(axis=(0, 1))
+        off.append(float(w[turning][0]) / want - 1)
+    print("FR12 torsion at", want, "off", off)
+    assert 0 < off[3] < 1e-5 and all(3.2 < math.log2(a / b) < 4.2 for a, b in zip(off[:-1], off[1:], strict=True))
+
+
+def test_fr12_a_structure_like_any_other():
+    f = row(3, open_section(2e9)).force(3, (10.0, -20.0, 30.0), (4e4, 5e4, 6e4)).line_load([1], (0.0, 2.0, 1.0), case="line")
+    assert not failed_checks(check_structure(f))
+    q = f.solve()
+    P = np.array([[150.0, 40.0, 10.0], [400.0, -30.0, 20.0], [890.0, 10.0, -50.0]])
+    T, _ = f.carries(P)
+    d = np.array([q.along(int(x // 300), [x % 300])[0] for x in P[:, 0]])
+    assert np.allclose((T @ q.base.U[:, 0]).reshape(-1, 3), d[:, :3] + np.cross(d[:, 3:], P * [0.0, 1.0, 1.0]), rtol=1e-9)
+    # the work of the loads goes into the four parts of the strain energy, and one more: bimoment² / (2 E C_w)
+    x, g = np.polynomial.legendre.leggauss(12)
+    s, inside = f.sections[0], 0.0
+    for e in range(3):
+        at = 150.0 * (1 + x)
+        w = q.warping(e, at)
+        inside += 150.0 * float(g @ (s.energies(q.forces(e, at), f.materials[0]).sum(axis=1) + w[:, 1] ** 2 / (2 * E * s.Cw)))
+        T_ = q.forces(e, at) @ s._arms()[3]
+        GJ = E / (2 * (1 + NU)) * s.J
+        inside += 150.0 * float(g @ (0.5 * GJ * w[:, 0] ** 2 - 0.5 * T_ ** 2 / GJ))                         # only G J θ' of the torque is Saint-Venant's
+    assert q.energy() == pytest.approx(inside, rel=1e-9)
+
+
+def test_fr12_under_the_forces_of_inertia_it_takes_the_shape_of_the_mode():
+    s = open_section(2e9)
+    w, phi = row(3, s).modes(4, whole=True)
+    for i in range(4):
+        f = row(3, s)
+        q = f.force_on_all((2 * math.pi * w[i]) ** 2 * (f.mass() @ phi[:, i])).solve()
+        assert np.allclose(q.base.U[:, 0], phi[:, i], atol=1e-7 * np.abs(phi[:, i]).max())
+    with pytest.raises(ModelError, match="unknowns are needed"):
+        f.force_on_all(np.zeros(3))
+
+
+def test_fr12_where_the_warping_goes_on():
+    s, m = open_section(2e9), Elastic(E=E, nu=NU)
+    bent = [[0.0, 0.0, 0.0], [300.0, 0.0, 0.0], [600.0, 0.0, 50.0], [600.0, 0.0, 400.0]]
+    f = Frame(bent, [[0, 1], [1, 2], [2, 3]], s, m, up=(0.0, 1.0, 0.0))
+    assert f.n == 24 + 5 and f.warp[0, 1] == f.warp[1, 0] and f.warp[1, 1] != f.warp[2, 0]                   # 9.5 and 80 degrees
+    assert f.warping_unknown(1)[0] == f.warp[0, 1]
+    with pytest.raises(ModelError, match="each for itself"):
+        f.warping_unknown(2)
+    two = Frame(bent[:3], [[0, 1], [1, 2]], [s, open_section(5e9)], m, section_of=[0, 1], up=(0.0, 1.0, 0.0))
+    assert two.warp[0, 1] != two.warp[1, 0]
+    # a section whose warping dies away within a thousandth of its size has no unknown for it, and one without a constant neither
+    assert row(2, open_section(1e-3)).n == 18 and row(2, open_section(0.0)).warping_unknown(0) is None
+    with pytest.raises(ModelError, match="no derivatives"):
+        row(1, s).change_of_members(np.zeros((1, 6, 6)), np.zeros((1, 6, 6)), np.zeros(1))
+    with pytest.raises(ModelError, match="cannot take the place"):
+        row(1, s).resize(open_section(0.0))
+    with pytest.raises(ModelError, match="Cw"):
+        open_section(-1.0)
+
+
 # ------------------------------------------------------------------------------------------------------ FR11: refusals
+def lowest_loads(n, section, length, ends, how_many=3):
+    """Smallest compressive forces at which a column of ``n`` members turns aside or about itself."""
+    f = row(n, section, length)
+    if ends == "pinned":
+        f = Frame(f.X, f.members, section, f.materials[0], up=(0.0, 1.0, 0.0)).fix([0, n], "y z rx").fix(0, "x")
+    red = f.reduce(["load"])
+    K, G = (red.reduce_matrix(A).toarray() for A in (f.stiffness(), f.stiffness_of_tension(np.full(n, -1.0))))
+    return 1.0 / eigh(-G, K, eigvals_only=True)[-how_many:][::-1]
+
+
+@pytest.mark.parametrize(("ends", "beta"), [("pinned", 1.0), ("clamped", 0.5)])
+@pytest.mark.parametrize(("J", "Cw", "Js"), [(4000.0, 2e9, 0.0), (4000.0, 2e7, 0.0), (100.0, 2e9, 0.0), (4000.0, 2e9, 6000.0)])
+def test_fr12_a_column_that_turns_about_itself(ends, beta, J, Cw, Js):
+    """Two axes of symmetry, soft in torsion: N = (G J + 1/(1/(E C_w (β π/L)²) + 1/(G J_s))) A/I_p, both ends held against turning, or one held
+    altogether."""
+    s = Section(1200.0, Iz=4e6, Iy=5e6, J=J, Cw=Cw, ky=1e6, kz=1e6, Js=Js)
+    L, G = 1500.0, E / (2 * (1 + NU))
+    want = (G * J + 1 / (1 / (E * Cw * (beta * math.pi / L) ** 2) + (1 / (G * Js) if Js else 0.0))) * s.A / (s.Iy + s.Iz)
+    off = [lowest_loads(n, s, L, ends)[0] / want - 1 for n in (2, 4, 8, 16)]
+    print("FR12 torsional buckling", ends, J, Cw, Js, want, "off", off)
+    low, high = (1.8, 2.2) if Js else (3.0, 4.5)                                     # two with shear, as for any beam (FR8), four without
+    assert 0 < off[-1] < (4e-4 if Js else 1e-4) and all(low < math.log2(a / b) < high for a, b in zip(off[1:-1], off[2:], strict=True))
+
+
+@pytest.mark.parametrize("z", [30.0, -55.0])
+def test_fr12_a_column_that_bends_and_turns(z):
+    """The shear centre beside the centroid on one axis of symmetry: (N_y − N)(N_t − N) = N² z²/i², pinned ends."""
+    s = Section(1200.0, Iz=4e5, Iy=5e6, J=4000.0, Cw=2e9, ky=1e6, kz=1e6, shear_centre=(0.0, z))
+    L, G, r2 = 1500.0, E / (2 * (1 + NU)), (s.Iy + s.Iz) / s.A + z * z
+    b2 = (math.pi / L) ** 2
+    sideways, about = E * s.Iz * b2, (G * s.J + E * s.Cw * b2) / r2
+    want = float(np.roots([1 - z * z / r2, -(sideways + about), sideways * about]).min())
+    off = [lowest_loads(n, s, L, "pinned")[0] / want - 1 for n in (2, 4, 8)]
+    print("FR12 bending and turning", z, want, "alone", sideways, about, "off", off)
+    assert 0 < off[2] < 1e-4 and off[1] / off[2] > 10 and want < 0.95 * min(sideways, about)
+
+
+def test_fr12_a_hinge_stops_the_warping():
+    """Two members in a row with a hinge between them that lets them bend: each warps for itself there, so the torque is that of two bars that
+    are free to warp at the hinge; and what was held at a point stays held for the other one only."""
+    s, m = Section(1200.0, Iz=4e6, Iy=5e5, J=4000.0, Cw=2e9), Elastic(E=E, nu=NU)
+    L, T, G = 600.0, 1e5, E / (2 * (1 + NU))
+    X = np.array([[0.0, 0, 0], [L, 0, 0], [2 * L, 0, 0]])
+
+    def bar():
+        return Frame(X, [[0, 1], [1, 2]], s, m, up=(0.0, 1.0, 0.0)).fix(0).fix(2, "y z").force(2, moment=(T, 0.0, 0.0))
+    k, whole, cut = math.sqrt(G * s.J / (E * s.Cw)), bar(), bar().hinge(1, 0, axis=(0.0, 1.0, 0.0))
+    assert cut.warp[0, 1] != cut.warp[1, 0] and whole.warp[0, 1] == whole.warp[1, 0]
+    a, b = whole.solve().rotation()[2, 0], cut.solve().rotation()[2, 0]
+    assert a == pytest.approx(T / (G * s.J) * (2 * L - math.tanh(2 * k * L) / k), rel=1e-7)
+    assert b == pytest.approx(T / (G * s.J) * (2 * L - math.tanh(k * L) / k), rel=1e-7) and b > 2 * a
+    held = bar().fix(1, "x y z rx ry rz")
+    n = len(held.rows)
+    assert len(held.hinge(1, 0, axis=(0.0, 1.0, 0.0)).rows) == n + 2 and held.warping_unknown(1)[0] == held.warp[0, 1]
+    end = Frame(X[:2], [[0, 1]], s, m, up=(0.0, 1.0, 0.0)).fix(0)
+    n = len(end.rows)
+    assert len(end.hinge(0, 0, axis=(0.0, 1.0, 0.0)).rows) == n + 1 and end.warping_unknown(0) is None
+
+
 def test_fr11_refusals():
     s, X = Section.rectangle(20, 30), np.array([[0, 0, 0], [100.0, 0, 0], [100, 100, 0]])
     m = [(0, 1), (1, 2)]

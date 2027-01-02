@@ -129,3 +129,13 @@ Yapılmayan: adjoint'te kontrol noktası (bellek adım sayısıyla doğrusal bü
 kaynağının zaman profili, birden çok yük durumu ile dinamik, iki aralıklı kütle, başlangıç koşulunun YAML'dan
 verilmesi (dinamikte u₀ = v₀ = 0), örnek YAML dosyası (çözülmüş yapılandırma anlık görüntüsünü değiştirmemek için
 eklenmedi).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_transient_study.py::test_hs6_rejects[roller]` | denetim düzeltildi | `test_transient_study.py::test_hs6_rejects[roller_posthoc]` |
+<!-- /vv_kapanan -->

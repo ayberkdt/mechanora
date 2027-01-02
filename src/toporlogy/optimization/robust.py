@@ -443,9 +443,14 @@ class DilatedVolume(RealisationVolume):
 class RobustContinuation(Schedule):
     """β continuation of all realisations plus the periodic update of the dilated volume bound.
 
-    β ← min(2β, β_max) every ``every`` iterations or when the change falls to ``tol`` (the rule of
+    β ← min(factor · β, β_max) every ``every`` iterations or when the change falls to ``tol`` (with 2 the rule of
     :class:`~toporlogy.optimizers.BetaContinuation`), applied to the chain's :class:`HeavisideProjection` and to
     ``robust.beta`` when that is set. On a β step the automatic KS scales of ``rescale`` responses are reset.
+
+    Doubling can cut the eroded design where a member is only a little thicker than what the filter keeps: its
+    compliance jumps by powers of ten, and what is grey no longer shows the way back. Seen with walls of three cells in
+    a box of six (FD_O03, BW6). Small steps, 1.25 every 10 iterations, let the member grow in time. Below a ``factor``
+    of 1.5 a step is no new problem for the optimiser, which goes on with what it has learned.
 
     Volume: when ``volume`` (the :class:`Constraint` holding a :class:`RealisationVolume`) and ``target`` (V* of the
     blueprint) are given, every ``volume_every`` iterations ``volume.upper = target · V_d / V_i`` from the last
@@ -455,7 +460,10 @@ class RobustContinuation(Schedule):
 
     def __init__(self, chain: Chain, robust: RobustSet | None = None, beta0: float = 1.0, beta_max: float = 32.0,
                  every: int = 50, tol: float = 0.01, volume: Constraint | None = None, target: float | None = None,
-                 volume_every: int = 20, rescale: Sequence[Robust] = ()) -> None:
+                 volume_every: int = 20, rescale: Sequence[Robust] = (), factor: float = 2.0) -> None:
+        if not factor > 1.0:
+            raise ValueError("factor: β grows, more than 1")
+        self.factor = float(factor)
         link = chain.find(HeavisideProjection)
         self.proj = link if isinstance(link, HeavisideProjection) else None
         self.robust = robust
@@ -509,11 +517,11 @@ class RobustContinuation(Schedule):
                 self.volume.upper = float(self.target) * last[name] / last["intermediate"]  # type: ignore[arg-type]
         self._count += 1
         if self.beta < self.beta_max and (self._count >= self.every or change <= self.tol):
-            self._set_beta(min(2.0 * self.beta, self.beta_max))
+            self._set_beta(min(self.factor * self.beta, self.beta_max))
             self._count = 0
             for r in self.rescale:
                 r.reset_scale()
-            return True
+            return self.factor >= 1.5
         return False
 
     def state(self) -> dict[str, float]:

@@ -115,3 +115,13 @@ Post hoc (ön kayıtsız, ölçüt yok): aynı kurulum, Python API'den düzgün 
 (x0 = 0,6 + 0,2 cos(2πi/10) cos(2πj/10)), 40 MMA iterasyonu: ν12 0,324 → −0,372, hacim 0,397, C11 = 0,0200 (sınırda).
 Sınırlama: `density_filter` periyodik değildir, hücre kenarında filtre kesilir; periyodik filtreli ters tasarım
 `_auxetic.py`'deki ayrı döngüdedir. YAML'da başlangıç tasarımı seçeneği yok (takip işi).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_homogenization.py::test_h7_taylor_remainder_order` | denetim düzeltildi | `test_homogenization.py::test_h7_posthoc_taylor_order_in_the_asymptotic_range` |
+<!-- /vv_kapanan -->

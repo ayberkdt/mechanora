@@ -115,3 +115,13 @@ başına yeniden koşuda 7 passed. Toplu koşunun geri kalanı: 247 passed, 5 xf
   değil).
 * `Study.evaluate_density` açı bloğuyla desteklenmiyor (önceki turdan; değişmedi).
 * Tam takım (~2 saat) koşmadım.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_phase_angle.py::test_ma2_gradients_finite_difference[simplex-global-density]` | denetim düzeltildi | `test_phase_angle.py::test_ma2_posthoc_richardson[simplex-global-density]` |
+<!-- /vv_kapanan -->

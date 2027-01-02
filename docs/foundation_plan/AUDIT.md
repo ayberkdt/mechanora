@@ -93,8 +93,8 @@ G1 · **EXISTING_VERIFIED** · önkoşul: C01, V02
 
 G1 · **MISSING → EXISTING_VERIFIED** · önkoşul: C02
 
-- **Var:** Tek esneklik matrisinden Euler–Bernoulli ve Timoshenko kirişi (eğik kesit, ağırlık ve kayma merkezi kaçıklığı, mafsal, rijit kol, çizgisel yük, sıcaklık, kütle), çubuk, kesit özellikleri, kesit kuvveti ve gerilme; genel ağ hücrelerinde eksenel simetri (2πr, u/r, r = 0 koşulu), ısı iletimi, yapıştırma, hata tahmini ve analiz dosyasında `plane: axisymmetric`; ikisi de ortak yapı sözleşmesini sağlıyor.
-- **Eksik:** çarpılma ve ince açık kesitte burulma, eğri çubuk, büyük dönme; eksen çevresinde değişen yük (Fourier); çerçeve analiz dosyasından kurulamıyor.
+- **Var:** Tek esneklik matrisinden Euler–Bernoulli ve Timoshenko kirişi (eğik kesit, ağırlık ve kayma merkezi kaçıklığı, 31 Aralık 2026'dan beri tutulan çarpılma, mafsal, rijit kol, çizgisel yük, sıcaklık, kütle), çubuk, kesit özellikleri, kesit kuvveti ve gerilme; genel ağ hücrelerinde eksenel simetri (2πr, u/r, r = 0 koşulu), ısı iletimi, yapıştırma, hata tahmini ve analiz dosyasında `plane: axisymmetric`; ikisi de ortak yapı sözleşmesini sağlıyor.
+- **Eksik:** eğri çubuk, büyük dönme; eksen çevresinde değişen yük (Fourier); çerçeve analiz dosyasından kurulamıyor.
 - **Bu programda:** Çubuk, kiriş ve eksenel simetrik parça artık var. Kiriş yer değiştirmesi her narinlikte (L/h 1–10⁴) 2e-13 içinde kesin, pyfe3d ile 3e-14 içinde aynı. NAFEMS LE11 yarım kesitte 648 üçgenle NGSolve değerinin %0,013'ü içinde. Kayıtlı bir iddia kaçtı: kaymalı kirişin frekansı dördüncü değil ikinci mertebeden yakınsıyor; nedeni ifadeyle gösterildi. Karar: PASS.
 - Dilim: [FD_C03_frames](../foundations/prereg/FD_C03_frames.md), [FD_C03_revolution](../foundations/prereg/FD_C03_revolution.md)
 - Kod: `fem/frame.py:Frame`, `fem/frame.py:Section`, `fem/mesh/kernels.py:ring_strain_matrix`, `fem/mesh/quadrature.py:symmetric_rule`, `fem/mesh/model.py:ElasticModel`, `execution/independent_codes.py:pyfe3d_frame`, `execution/benchmark_cases.py:cantilever`
@@ -105,7 +105,7 @@ G1 · **MISSING → EXISTING_VERIFIED** · önkoşul: C02
 G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C02, M01
 
 - **Var:** Katı-kabuk hücresi (kenar ortalarından kayma, köşelerden kalınlık şekil değiştirmesi, sekiz ek şekil değiştirme): gerilme, hata tahmini, titreşim, burkulma, sıcaklık, büyük yer değiştirmenin ilk terimleri; çizgi boyunca duvar ağı (`wall`); katmanlı MITC4 kabuk, düz yüzeyli kabuk, Mindlin plakası, orta dönmeli doğrusal olmayan kabuk.
-- **Eksik:** akma ve büyük yer değiştirme geçmişi ince hücrelerle çalışmıyor (reddediliyor); düzleminde çok çarpık uzun hücre %26 katı; ölçümle karşılaştırma yok.
+- **Eksik:** düzleminde çok çarpık uzun hücre tek sırayla %26 katı (model denetimi böyle hücreleri adıyla söylüyor); ölçümle karşılaştırma yok. Yük geçmişi T06'da geldi.
 - **Bu programda:** İnce H8 hücreleri (`mesh: {thin: true}`): 1/10–1/1000 incelikte plaka seriden en çok %0,9 ayrılıyor ve incelikle değişmiyor (sıradan H8 1/1000'de %0,3'ünü veriyor); çatı, yarım küre, burulmuş kiriş %0,5, sıkıştırılmış silindir %1,2; CalculiX'e %0,8, üçte bir bilinmeyenle; U kesitli çubuğun eğilme ve burulma burkulması ince duvar kuramına %1,5 ve %0,6. Dört kayıtlı sınır kaçırıldı, iki beklenti yanlıştı. Deneme sırasında kayıtlı hiçbir denetimin görmediği bir hata bulundu ve düzeltildi (dönen duvarda gerilme katılığı) Karar: PASS.
 - Dilim: [FD_C04_thin_cells](../foundations/prereg/FD_C04_thin_cells.md)
 - Kod: `fem/mesh/solid_shell.py:ThinCells`, `fem/mesh/solid_shell.py:wall_axis`, `fem/mesh/wall.py:wall_along`, `fem/laminated_shell.py:LaminatedShell`, `fem/shell.py:FlatShell`, `fem/plate.py:MindlinPlate`, `fem/shell_nonlinear.py:NonlinearShell`
@@ -173,7 +173,7 @@ G3 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, C02
 G1 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: C01, V02
 
 - **Var:** Matris sınıfını denetleyen tek çözücü kapısı (gerçek, karmaşık, simetrik, simetrik olmayan, bilinen boş uzay, sıfır yük), geriye dönük hataya bağlı kabul, tekil ve belirsiz matrisin bildirilmesi, eski beş raporun ortak rapora çevrilmesi; ortak yapı bu kapıdan çözüyor, parça çözümü ve `analyse` raporu taşıyor.
-- **Eksik:** büyük ağların iç içe bölmeli çarpanlaması kendi nesnesinde kalıyor (raporu çevriliyor); `Factorization(A, 'spd')` belirsiz matrisi hâlâ sessizce çözüyor (L2c).
+- **Eksik:** büyük ağların iç içe bölmeli çarpanlaması kendi nesnesinde kalıyor (raporu çevriliyor). `Factorization(A, 'spd')` belirsiz matrisi 31 Aralık 2026'dan beri geri çeviriyor (L2c).
 - **Bu programda:** Tek kapı, tek rapor: bildirilen sınıf denetleniyor, uymayan yöntem reddediliyor, çözülmemiş sistemin cevabı okunamıyor. Altı gerçek matriste doğrudan çözüm 1,6e-16, yineleme en çok 4,3e-9 geriye dönük hata; 300 rastgele matriste tanımlılık kararı özdeğerlerle aynı. Karar: PASS.
 - Dilim: [FD_S01_solvers](../foundations/prereg/FD_S01_solvers.md)
 - Kod: `solvers/linear_system.py:LinearSolver`, `solvers/linear_system.py:LinearReport`, `solvers/linear_system.py:common_report`, `solvers/diagnostics.py:krylov_solve`, `fem/mesh/linear.py:Factorization`, `solvers/saddle.py:saddle_solve`, `solvers/amg.py:conjugate_gradients`
@@ -342,7 +342,7 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, M06
 G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: M01, M02, M03, S04
 
 - **Var:** Çarpımsal J2 (Hencky), sonlu Perzyna ve Gurson; bağımsız kodla büyük şekil değiştirmede karşılaştırma; çatlak bandı ile düzenlenmiş hasar, nesnelliği ve nesnel olmadığı yer ölçülmüş; faz alanı; durumun ağdan ağa aktarımı.
-- **Eksik:** yerel olmayan (gradyanlı) hasar yok; çatlağın hücrelere eğik gittiği ağda yumuşama nesnel değil (kayıtlı sınır); bandı hücreden hücreye değişen yasaların durumu taşınmaz; kaba ağda akmanın başladığı anda geçişten sonra yerleşme %10 (kayıtlı sınır 5, kaçırıldı).
+- **Eksik:** yerel olmayan (gradyanlı) hasar yok; çatlağın hücrelere eğik gittiği ağda yumuşama nesnel değil (kayıtlı sınır); bandı hücreden hücreye değişen yasaların durumu taşınmaz; duvarda iki hücreyle akmanın başladığı anda geçişten sonra yerleşme %10 (kayıtlı sınır 5; üç hücreden sonra tutuyor).
 - **Bu programda:** Sonlu J2, boyun veren şeritte plastik şekil değiştirme 1,15'e kadar CalculiX ile 0,6 % içinde; üstüne bindirilen 90° ve 143° dönme sonucu 1e-11'den fazla değiştirmiyor; adım hatası birinci mertebe, hiçbir adım negatif enerji harcamıyor. Yırtılan çubuğun işi hücre genişliğiyle verilen çatlak bandında G_f × alan (1,001–1,002), sabit genişlikte ağla birlikte düşüyor. Parçanın durumu başka bir ağa taşınabiliyor (`transfer_state`): 12 yasada düzgün durum tam, köşeli parçada geçişten sonra yola devam eden hesap baştan ince ağla yapılanla 0,02 % (kuvvet). Karar: PASS.
 - Dilim: [FD_M05_large_plasticity_and_transfer](../foundations/prereg/FD_M05_large_plasticity_and_transfer.md)
 - Kod: `fem/mesh/transfer.py:transfer_state`, `fem/mesh/transfer.py:move_field`, `core/finite_plasticity.py:FiniteJ2Hencky`, `core/finite_plasticity.py:FinitePerzynaHencky`, `core/finite_plasticity.py:FiniteGTNHencky`, `core/damage.py:IsotropicDamage`, `fem/mesh/part_history.py:PartHistory`
@@ -519,8 +519,8 @@ G2 · **PARTIAL → EXISTING_VERIFIED** · önkoşul: F01, C05
 
 G3 · **EXISTING_VERIFIED** · önkoşul: F03, D03
 
-- **Var:** Kritik düzlem (Findley, Fatemi–Socie, Brown–Miller), Crossland, Sines, Dang Van; bağlı spektrumlarda Tovo–Benasciutti ve Dirlik; benzetilmiş geçmişte sayımla karşılaştırma.
-- **Eksik:** iki ayrık tepeli geniş spektrumda formüller sayımın %76-98'ini veriyor (kayıtlı sıkı xfail); ölçülmüş ömür yok.
+- **Var:** Kritik düzlem (Findley, Fatemi–Socie, Brown–Miller), Crossland, Sines, Dang Van; bağlı spektrumlarda α₀,₇₅² (öntanımlı), Tovo–Benasciutti ve Dirlik; benzetilmiş geçmişte sayımla karşılaştırma.
+- **Eksik:** öntanımlı formül iki ayrık tepeli spektrumda da sayımın 0,955–1,043 katı (31 Aralık 2026'dan beri); Tovo–Benasciutti seçilirse 0,845 katı; ölçülmüş ömür yok.
 - Kod: `core/critical_plane.py:EnduranceLimits`, `core/spectral_fatigue.py:damage_rate`
 - Test: `test_multiaxial_fatigue.py`
 - İddia: `multiaxial_fatigue`
@@ -1162,7 +1162,7 @@ G6 · **MISSING → EXISTING_VERIFIED** · önkoşul: V07, O04, O05, O06, E07, L
 
 - **Var:** `examples/demonstrators/` (altı betik, donmuş sayı ve hedef dosyaları), raporları `docs/foundation_plan/demos/`; `base_motion(follow=)`; düzensiz ağda `Bearing`; yükü sıfıra dönen sürtünmeli cıvata.
 - **Eksik:** hiçbir gösterimde ölçüm yok; dosyalarda `open` olarak yazılı alanlar: A'da cıvata ve altı eksenli sarsma, B'de panel burkulması ve ok açılı kanatta sağanak, C'de petek çekirdek ve yüzey ayrılması, D'de ısıl çevrim ve ömür, E'de yorulma (cıvata verisi yok) ve diş, F'de üretim payına dayanıklı tasarım (dış çizgi biraz içeri alınınca parça ikiye ayrılıyor).
-- **Bu programda:** Altı parça (cihaz taşıyıcısı, kompozit kanat, sandviç panel, diskli mil, cıvatalı bağlantı, eniyilenmiş braket) donmuş sayı ve hedeflerle yükten tasarıma kadar koştu: 77 hedefin 70'i tuttu. Başka programlar aynı ağda: CalculiX dört dönme hareketinde % 0,03, taşıyıcı ve panelde yedi hane, braketin parçasında 2e-7; PanelAero çırpınma hızında % 0,25. Kaçan yedi hedef: dengeli dizilimin bağı 0,55 (sınır 0,5), kritik hız kaba ağdan % 6,4 farklı (% 5), geriye yatma hareketi elle formülün % 8,4 altında (% 5), çekme bırakılınca cıvatada % 4,3 kayıp (% 2; CalculiX de aynı kaybı veriyor), sürtünmeli temasta CalculiX ile yer değiştirme % 5,5 (% 3; sürtünmesiz % 0,8), uzaydaki cıvatanın kısalması % 5,4 (% 2; hücreler kaba), braketin en iyilik artığı % 19 (% 2). Kütüphanede beş hata bulundu ve düzeltildi. Karar: PASS.
+- **Bu programda:** Altı parça (cihaz taşıyıcısı, kompozit kanat, sandviç panel, diskli mil, cıvatalı bağlantı, eniyilenmiş braket) donmuş sayı ve hedeflerle yükten tasarıma kadar koştu: 77 hedefin 69'u tuttu (28 Aralık 2026'da 70; eniyileyicinin alt problemi sonuna kadar çözülünce braketin yolu değişti). Başka programlar aynı ağda: CalculiX dört dönme hareketinde % 0,03, taşıyıcı ve panelde yedi hane, braketin parçasında 2e-7; PanelAero çırpınma hızında % 0,25. Kaçan sekiz hedef: dengeli dizilimin bağı 0,55 (sınır 0,5), kritik hız kaba ağdan % 6,4 farklı (% 5), geriye yatma hareketi elle formülün % 8,4 altında (% 5), çekme bırakılınca cıvatada % 4,3 kayıp (% 2; CalculiX de aynı kaybı veriyor), sürtünmeli temasta CalculiX ile yer değiştirme % 5,5 (% 3; sürtünmesiz % 0,8), uzaydaki cıvatanın kısalması % 5,4 (% 2; hücreler kaba), braketin en iyilik artığı % 81 (% 2) ve en dar aralığı 0,28 mm (en az 1 mm). Kütüphanede beş hata bulundu ve düzeltildi. Karar: PASS.
 - Dilim: [FD_V08_demonstrators](../foundations/prereg/FD_V08_demonstrators.md)
 - Kod: `fem/base_motion.py:base_motion`, `fem/rotating.py:RotatingStructure`, `fem/mesh/touching.py:solve_touching`, `optimization/returned_part.py:hold_on_the_part`
 - Test: `test_demonstrators.py`, `test_base_motion.py`, `test_rotating.py`, `test_connections.py`, `test_touching.py`, `test_limit_states_of_a_design.py`

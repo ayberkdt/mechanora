@@ -18,7 +18,7 @@ from toporlogy.core.cross_spectra import CrossSpectra
 from toporlogy.core.domain import Domain
 from toporlogy.core.fatigue import rainflow
 from toporlogy.core.random_vibration import PSD, gaussian_history, spectral_moments
-from toporlogy.core.spectral_fatigue import damage_rate, plane_damage, resolved_normal, resolved_shear, spectral_moment_matrices
+from toporlogy.core.spectral_fatigue import METHODS, ORDERS, damage_rate, plane_damage, resolved_normal, resolved_shear, spectral_moment_matrices
 from toporlogy.core.tensor import random_rotations
 from toporlogy.fem.body_motion import rigid_motions
 from toporlogy.fem.frequency_response import FrequencyResponse
@@ -158,19 +158,24 @@ def counted(x: np.ndarray, k: float) -> float:
     return float((r.count * r.range ** k).sum())
 
 
-def spectra_and_counts(ks: tuple[float, ...]) -> dict[str, dict[str, Any]]:
-    """Spectral over counted damage of 16 records of 400 s for three spectra."""
+def spectra_and_counts(ks: tuple[float, ...], more: bool = False) -> dict[str, dict[str, Any]]:
+    """Spectral over counted damage of 16 records of 400 s for three spectra (``more``: for six others)."""
     f = np.linspace(0.05, 30, 4000)
-    shapes = {"resonance": 1 / ((1 - (f / 5) ** 2) ** 2 + (0.04 * f / 5) ** 2), "flat band": np.where((f > 1) & (f < 20), 1.0, 0.0),
-              "two peaks": 1 / ((1 - (f / 2) ** 2) ** 2 + (0.1 * f / 2) ** 2) + 0.05 / ((1 - (f / 15) ** 2) ** 2 + (0.1 * f / 15) ** 2)}
+
+    def peak(c: float, z: float = 0.1) -> np.ndarray:
+        return 1 / ((1 - (f / c) ** 2) ** 2 + (z * f / c) ** 2)
+    shapes = {"resonance": peak(5, 0.04), "flat band": np.where((f > 1) & (f < 20), 1.0, 0.0), "two peaks": peak(2) + 0.05 * peak(15)}
+    if more:
+        shapes = {"small second peak": peak(2) + 0.005 * peak(15), "large second peak": peak(2) + 0.3 * peak(15), "close peaks": peak(3) + 0.3 * peak(6),
+                  "three peaks": peak(1.5) + 0.1 * peak(6) + 0.02 * peak(20), "low pass": np.where(f < 10, 1.0, 0.0), "1/f^2": np.where(f > 0.5, f ** -2.0, 0.0)}
     out = {}
     for name, S in shapes.items():
-        m = spectral_moments(f, S)
+        m = spectral_moments(f, S, ORDERS)
         sigma = math.sqrt(m[0])
         got = np.array([[counted(gaussian_history(lambda q, S=S: np.interp(q, f, S, left=0.0, right=0.0), 400.0, 1 / 600, seed)[1] / sigma, k) for k in ks] for seed in range(16)]) / 400.0
         mean, err = got.mean(0), got.std(0, ddof=1) / 4 / got.mean(0)
         m = m / m[0]
-        out[name] = {w: [round(float(damage_rate(m, 1.0, k, w) / mean[i]), 3) for i, k in enumerate(ks)] for w in ("narrow_band", "tovo_benasciutti", "dirlik")} | {"error of the count": err.round(3).tolist()}
+        out[name] = {w: [round(float(damage_rate(m, 1.0, k, w) / mean[i]), 3) for i, k in enumerate(ks)] for w in METHODS} | {"error of the count": err.round(3).tolist()}
     return out
 
 
@@ -182,9 +187,22 @@ def test_fa5_spectra_against_rainflow_counts() -> None:
     assert all(v >= 0.9 for s in out.values() for v in s["narrow_band"]) and all(0.7 <= v <= 1.2 for s in out.values() for w in ("tovo_benasciutti", "dirlik") for v in s[w])
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered FA5 FAILED for two peaks and k = 5: 0.845 of the counted damage, demanded within 15 %. The formula gives too little for two peaks (module notes)")
 def test_fa5_two_peaks_as_registered() -> None:
-    assert abs(spectra_and_counts((5.0,))["two peaks"]["tovo_benasciutti"][0] - 1) <= 0.15
+    """The formula of Tovo and Benasciutti gives 0.845 of the counted damage; the default (alpha_075) holds the registered 15 % for the
+    three spectra and k = 3 and 5."""
+    out = spectra_and_counts((3.0, 5.0))
+    assert all(abs(v - 1) <= 0.15 for s in out.values() for v in s["alpha_075"])
+    assert 0.80 <= out["two peaks"]["tovo_benasciutti"][1] <= 0.89 and 0.78 <= out["two peaks"]["dirlik"][1] <= 0.88
+
+
+@pytest.mark.slow
+def test_fa5b_six_more_spectra() -> None:
+    """What the module notes say of the formulas: smallest and largest ratio over nine spectra for small and for large exponents."""
+    every = [*spectra_and_counts((3.0, 5.0, 8.0, 10.0)).values(), *spectra_and_counts((3.0, 5.0, 8.0, 10.0), more=True).values()]
+    table = {w: [[f(v for s in every for v in s[w][q]) for f in (min, max)] for q in (slice(0, 2), slice(2, 4))] for w in METHODS}
+    print("FA5b", table, "scatter of the counts", max(s["error of the count"][1] for s in every), max(s["error of the count"][3] for s in every))
+    assert table["alpha_075"][0][0] >= 0.85 and table["alpha_075"][0][1] <= 1.10 and table["alpha_075"][1][0] >= 0.80 and table["alpha_075"][1][1] <= 1.35
+    assert table["narrow_band"][0][0] >= 1.0 and table["tovo_benasciutti"][0][0] <= 0.85 and table["tovo_benasciutti"][1][0] <= 0.75
 
 
 @lru_cache(maxsize=1)
@@ -200,7 +218,7 @@ def random_planes() -> tuple[float, dict[str, tuple[float, ...]]]:
     M = spectral_moment_matrices(f, S)
     n = np.array([0.3, -0.5, 0.8]) / math.sqrt(0.98)
     a = resolved_normal(n)
-    direct = spectral_moments(f, np.einsum("a,fab,b->f", a, S, a))
+    direct = spectral_moments(f, np.einsum("a,fab,b->f", a, S, a), ORDERS)
     same = float(np.abs(np.einsum("a,jab,b->j", a, M, a) / direct - 1).max())
     k, N = 5.0, directions(5)
     out = {}
@@ -233,7 +251,6 @@ def test_fa6_the_worst_plane_of_a_random_stress() -> None:
     assert same <= 1e-12 and all(0.75 <= v[0] <= 1.15 and v[1] >= 0.97 and v[3] >= 0.97 for v in out.values())
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered FA6 FAILED for the shear stress: 0.82 of the counted damage on the worst plane, demanded within 15 %. The error is that of the formula for one wide-band process (FA5); the plane is the right one")
 def test_fa6_damage_as_registered() -> None:
     assert all(abs(v[0] - 1) <= 0.15 for v in random_planes()[1].values())
 

@@ -243,19 +243,11 @@ def _orders(residuals: list[float], floor: float = 1e-11) -> list[float]:
             if r[k] < r[k - 1]]
 
 
-V4_NH_REASON = (
-    "pre-registered V4 not met for neo-Hooke (25 Nov 2026): at load factors 0.1 and 0.6-1.0 the largest three-point "
-    "order of the relative residual per step is 1.79 and 0.77-0.94 (SVK: 2.3-18 at every step). The measure is unsound for this "
-    "problem: in the slender beam the residual first jumps to 1e2-5e3 x |lambda F| and the three residuals of each "
-    "step straddle the pre-asymptotic phase. The tangent is consistent (V3: <= 1.9e-10) and the error contraction from a "
-    "nearby converged state is quadratic (post hoc test_newton_error_contraction_is_quadratic).")
-
-
-@pytest.mark.parametrize("material", ["svk", pytest.param("neo_hooke", marks=pytest.mark.xfail(strict=True,
-                                                                                             reason=V4_NH_REASON))])
+@pytest.mark.parametrize("material", ["svk"])
 def test_v4_newton_converges_quadratically(material):
     """V4: per load step with a usable triple (residuals above 1e-11), the largest observed order ≥ 1.8
-    (pre-registered). Coarse cantilever, α = 2. Neo-Hooke does not meet it: strict xfail, see ``V4_NH_REASON``."""
+    (pre-registered). Coarse cantilever, α = 2. For neo-Hooke the measure is unsound: in the slender beam the residual first
+    jumps to 1e2-5e3 |lambda F| and the last one of every step is at the rounding floor. The next test takes its place."""
     u, v, rep = _beam(4, material, 2.0, slender=50, load_steps=10)
     best = []
     for s in rep.steps:

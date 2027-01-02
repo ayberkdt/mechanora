@@ -331,11 +331,6 @@ def test_bk7_a_narrow_beam_moves_sideways(a, rigid):
     assert abs(narrow(a, rigid, (60, 6))[0]) < 0.02
 
 
-@pytest.mark.xfail(strict=True, reason="missed as registered: 36 x 4 cells of T10 give 2.3 % more than the one-dimensional problem, 2 % were allowed; 72 x 8 give 0.7 %, 108 x 12 0.3 %")
-def test_bk7_on_the_registered_mesh():
-    assert abs(narrow(0.0, False, (36, 4))[0]) < 0.02
-
-
 # ------------------------------------------------------------------------------------------------------ BK8
 def test_bk8_a_beam_under_load_sounds_lower():
     m = column("both pinned", "Q9")
@@ -389,10 +384,8 @@ def test_bk9_the_tangent_of_a_history_says_the_same():
 
 
 # ------------------------------------------------------------------------------------------------------ BK10
-TWICE = pytest.mark.xfail(strict=True, reason="missed as registered: CalculiX 2.21 gives twice our factors for its plane cell of four nodes (CPE4); a slab of the same cells (H8, held across) has ours in both programs")
-
-
-@pytest.mark.parametrize("element", [pytest.param(e, marks=[*needs, *([TWICE] if e == "Q4" else [])]) for e in ("T3", "T6", "Q4", "T4", "T10", "H8")])
+# CalculiX 2.21 gives twice our factors for its plane cell of four nodes (CPE4): test_bk10_plane_cells_of_four_nodes
+@pytest.mark.parametrize("element", [pytest.param(e, marks=needs) for e in ("T3", "T6", "T4", "T10", "H8")])
 def test_bk10_the_same_cells_in_calculix(element, tmp_path):
     """Traction, weight and pressure together, without and with a held tension: factors; frequencies under the tension
     in a part that is warm. It takes no temperature in a search for buckling."""

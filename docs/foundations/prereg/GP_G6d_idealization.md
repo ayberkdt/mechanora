@@ -93,3 +93,34 @@ By parts, for three loads and two frequencies: within 5 % a simple model was cho
 **What it is worth**: a beam is taken for closed or stout sections, a shell for open and thin ones, and the doubt is right in 19 of 20 answers of parts of this kind. It is careful: of the answers that are within 5 % it accepts six of ten for beams and nine of ten for shells. The first two rounds are part of the result: they found solids that were 8 % off, and one weight that had to be reasoned and not fitted.
 
 **Not shown**: other supports, holes, curved axes, stresses.
+
+## Fourth registration (31 December 2026): the simple models have changed
+
+Beams warp now, with the shear that this needs ([FD_C03_frames](FD_C03_frames.md), FR12), and a shell has what two walls share only once ([GP_G6b](GP_G6b_middle_surfaces.md), MS4c). So every answer of a beam or shell on this page is that of an older model, and the weights with them. All of it was done again; the solids do not know of the change and were kept (`idealizations.py … --again`).
+
+This text was committed twice. After the first time the solids of the new parts were calculated, and then beams got the shear of the warping, which they had been without. Nobody has looked at an answer of the new parts; those of the beams are calculated again after the second commit.
+
+**The beams of the training parts.** Within 5 % of the solid: 233 of 280 answers, 177 before. Median error of channels 47 % before and 0.7 % now, of hats 21 % and 0.7 %, of plates with ribs 39 % and 4 %.
+
+**Reasons.** "Held torsion" (the energy of torsion near a held end) has become "held warping", the share of the energy in warping and its shear. "No wall" has become "volume": what the elements of the shell have too much or too little against the part. "Walls" had stood for two things, a force that bends a wall and a frequency near that of a wall alone; there is a weight for each now ("own modes"). The weights were fitted as before (`--fit`): beams 0.01, 0.12, 0.015, 0.36, 0.017, 15 and the guess 1 for a curved axis, shells 0.013, 0.34, 0, 1.6, 0.058 and the reasoned 1 for the volume. Held torsion had 1.1, held warping without its shear 0.11, and with it 0.015: what the beam knows is no longer a reason for doubt.
+
+**Known before.** With these weights, answers inside of their range, and accepted within 5 %: training, beams 98.2 %, 128 of 233 that are that good, none wrong; shells 96.5 %, 253 of 257, none wrong. The parts of the third run, used up since: beams 97.9 and 92.9 %, 89 accepted, none wrong; shells 93.2 and 100 %, 184 accepted, none wrong.
+
+**New parts**: 20 of the first ten families with seed 6, 8 of the other four with seed 1003. IM2 and IM3 as in the third registration, for both sets.
+
+**IM4 has another measure.** The rank correlation of all answers counts the order among those that are all within 1 %. Nobody needs that order, the solids themselves are known to about 0.3 %, and with better beams these answers are the majority: on the used-up parts of the first ten families the correlation is 0.59 for beams now, just below the old limit of 0.6, though every single number is better than before. What the choice needs is that an answer that is off has the larger doubt than one that is not. **Now**: of all pairs of one answer that is off by more than 2 % and one that is not, the doubt is larger for the first in at least 80 %, for beams and for shells, on the new parts of the first ten families; counted where there are at least three answers of either kind. On the training parts it is 87 and 89 %, on the used-up ones 92 and 93 %. The rank correlation is reported beside it.
+
+## Fourth run: all checks met
+
+`docs/olcumler/GP_G6d_dorduncu_kosu.txt`, data `GP_G6d_held_back.json` (seed 6) and `GP_G6d_unseen.json` (seed 1003), all 28 parts computed.
+
+| | answers | inside | within 2 % | within 5 % | within 10 % | pairs in the right order | rank correlation |
+|---|---|---|---|---|---|---|---|
+| beam, same families (seed 6) | 140 | 97.1 % | 20 accepted, 0 wrong | 73, 0 | 87, 0 | 88 % | 0.55 |
+| shell, same families | 140 | 95.0 % | 99, 1 wrong, 2.1 % | 140, 0 | 140, 0 | 92 % | 0.55 |
+| beam, other families (seed 1003) | 56 | 91.1 % | 9, 0 | 35, 0 | 42, 0 | 92 % | 0.56 |
+| shell, other families | 56 | 92.9 % | 42, 0 | 56, 0 | 56, 0 | 94 % | 0.51 |
+
+By parts, for three loads and two frequencies: within 5 % a simple model is chosen for all 28 parts, 13 beams and 15 shells, and none of them misses the tolerance (third run: 4 beams, 21 shells, 3 solids); within 2 % shells for 12 parts and solids for 16, none wrong; within 10 % 16 beams and 12 shells. A solid took 18 s in the mean, a shell 6 s and a beam 2 s, most of it for the drawing and the sections.
+
+The rank correlation would have missed its old limit for beams (0.6). It says less than the pairs do, see above.

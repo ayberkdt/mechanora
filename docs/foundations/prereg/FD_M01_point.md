@@ -60,3 +60,14 @@ First run (`docs/olcumler/fd_m01_ilk_kosu.txt`): 80 of 92 passed. What failed:
 | M01-8 | refused | met |
 
 **About M01-6.** The reason given for the limit spoke of the thickness and forgot the cells. A solid cell with a displacement that is linear through the thickness has one thickness strain per place in the plane, but the stress across vanishes only in the average over a cell; it is stiffer than plane stress, which holds the condition at every point. The difference falls with the size of the cells, faster than linearly, and hardly changes with the thickness.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_material_point.py::test_m01_4_the_registered_path_back` | check corrected | `test_material_point.py::test_m01_4_two_deformations_of_one_nominal_stress`<br>`test_material_point.py::test_m01_4_driver` |
+| `test_material_point.py::test_m01_6_thin_slab` | check corrected | `test_material_point.py::test_m01_6b_slab_and_size_of_the_cells` |
+<!-- /vv_kapanan -->

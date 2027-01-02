@@ -80,13 +80,7 @@ def sized(name):
     return SIZED[name]
 
 
-@pytest.mark.parametrize("name", [
-    pytest.param("oc", marks=pytest.mark.xfail(strict=True, reason="missed as registered: 3.0e-5 above the optimum (limit "
-                                               "1e-5): the bisection leaves 1e-4 of the weight unused; OP1b")),
-    "mma", "gcmma",
-    pytest.param("simpl", marks=pytest.mark.xfail(strict=True, reason="missed as registered: SiMPL has a residual of 0.61 "
-                                                  "and is 0.6 % too high after 2000 iterations, the gradients differ by "
-                                                  "four decades; it says max_iter; OP1b"))])
+@pytest.mark.parametrize("name", ["mma", "gcmma"])
 def test_op1_an_exact_optimum(name):
     x, f, lam = exact()
     r = sized(name)
@@ -104,6 +98,24 @@ def test_op1b_what_it_says_is_true(name):
     print("OP1b", name, r.termination, r.objective / f - 1)
     assert r.converged == (r.termination == "kkt") == (name != "simpl")
     assert not r.converged or r.objective / f - 1 < 1e-4
+
+
+def test_op1c_what_oc_leaves_of_the_weight():
+    """3.0e-5 above the optimum, where 1e-5 had been registered: the bisection stops when the weight is met to 1e-4, and what it leaves unused is worth
+    λ times as much. The optimum with the weight that was used would be λ times the rest higher; the design is that far above and no further."""
+    r, (x, f, lam) = sized("oc"), exact()
+    unused = float(V - W @ r.x)
+    print("OP1c", r.termination, r.objective / f - 1, "unused", unused / V, "worth", lam * unused / f)
+    assert r.termination == "kkt" and r.converged and 0.0 < unused <= 1.5e-4 * V and np.abs(r.x - x).max() < 5e-3
+    assert abs((r.objective - f) - lam * unused) <= 1e-5 * f
+
+
+def test_op1d_simpl_does_not_finish_here():
+    """The derivatives differ by four decades. SiMPL is 0.6 % above the optimum after 2000 iterations with a residual of 0.6, and says so; use MMA or GCMMA
+    for a problem of this kind."""
+    r, f = sized("simpl"), exact()[1]
+    assert r.termination == "max_iter" and not r.converged and r.history["kkt"][-1] > 0.1
+    assert 1e-3 <= r.objective / f - 1 <= 2e-2
 
 
 # ------------------------------------------------------------------------------------------------ the convex sheet
@@ -170,6 +182,25 @@ def test_op4_small_steps_are_no_optimum():
         thin_sheet().run(kkt_tol=0.0)
 
 
+def test_op4b_a_small_step_out_of_a_design_that_breaks_a_constraint():
+    """31 December 2026. The loop ended with any small step, and handed over a design that broke its constraint: BD4 ended after 21 steps with a natural
+    frequency in the middle of the band that it had to clear, 40 steps before the optimum. The violation was also counted in units of 1e-12 where the limit is 0."""
+    def run(scale, **more):
+        f = Functional(lambda q: ((q.xphys - 0.503) ** 2).sum(), "near", (), Meaning("1"))
+        g = Functional(lambda q: scale * (q.xphys.ravel()[0] ** 2 - 0.25), "steep", (), Meaning("1"))
+        return numbers(2, f, {"steep": (g, 0.0)}, MMA()).run(x0=np.full(2, 0.503), max_iter=60, **more)
+    r = run(1e5)
+    print("OP4b", r.iterations, r.termination, "changes", r.history["change"], "constraint", r.history["steep"], "final", r.final.values["steep"], r.max_violation)
+    assert max(r.history["change"]) < 0.01 and r.history["steep"][0] > 100 and r.iterations >= 2                # every step was small
+    assert r.termination == "design_change" and r.feasible and r.converged and abs(r.x[0] - 0.5) < 1e-7
+    one = run(1e5, tol=1e-12, feasibility_tol=1e-9)
+    assert one.max_violation < 1.0 and (one.feasible == (one.final.values["steep"] <= 1e-9))
+    broken = numbers(2, Functional(lambda q: q.xphys.sum(), "sum", (), Meaning("1")),
+                     {"least": (Functional(lambda q: 3.0 - q.xphys.sum(), "least", (), Meaning("1")), 0.0)}, MMA()).run(max_iter=30)
+    print("     no design keeps it:", broken.termination, broken.iterations, "violation", broken.max_violation)
+    assert not broken.feasible and not broken.converged and abs(broken.max_violation - 1.0) < 1e-3              # two numbers up to 1 reach 2, not 3
+
+
 # ------------------------------------------------------------------------------------------------ OP5: no solution
 def least_compliance(volume):
     st = thin_sheet()
@@ -205,10 +236,15 @@ def test_op6_an_optimum_inside(name):
     st = numbers(8, f, {"room": (Functional(lambda c: c.xphys.mean(), "room", (), Meaning("1")), 0.9)}, OPTIMIZERS[name]())
     r = st.run(np.linspace(0.3, 0.8, 8), max_iter=200, tol=1e-3, kkt_tol=1e-4)
     print("OP6", name, r.termination, r.iterations, r.stationarity, np.abs(r.x - 0.2).max())
-    if name == "mma":
-        assert not r.converged and r.termination != "kkt" and r.stationarity > 1e-4
-    else:
-        assert r.termination == "kkt" and np.abs(r.x - 0.2).max() < 1e-4
+    assert r.termination == "kkt" and np.abs(r.x - 0.2).max() < 1e-4
+
+
+def test_op6b_the_plain_rule_of_mma_swings_for_ever():
+    """``settle=0``, the rule of the 2007 code and of this library until 31 December 2026: the residual stays above what is asked, and it says so."""
+    f = Functional(lambda c: 1.0 + ((c.xphys - 0.2) ** 2).sum(), "bowl", (), Meaning("1"))
+    st = numbers(8, f, {"room": (Functional(lambda c: c.xphys.mean(), "room", (), Meaning("1")), 0.9)}, MMA(settle=0))
+    r = st.run(np.linspace(0.3, 0.8, 8), max_iter=200, tol=1e-3, kkt_tol=1e-4)
+    assert not r.converged and r.termination != "kkt" and r.stationarity > 1e-4
 
 
 # ------------------------------------------------------------------------------------------------ OP7: several optima
@@ -234,9 +270,6 @@ def two_cases(objective, more=(), optimizer=None):
     return thin_sheet(objective, lambda d: [Constraint(MeshVolume(d), 0.5), *more], optimizer, cases=2)
 
 
-@pytest.mark.xfail(strict=True, reason="missed as registered with MMA: a residual of 0.009 after 2000 iterations at the "
-                                       "first limit (0.012 at the last), 3e-4 above the bound; MMA swings around optima "
-                                       "inside the box; OP8b")
 def test_op8_a_front_with_mma():
     st = two_cases(CaseCompliance(0), [Constraint(CaseCompliance(1), 1.0)])
     q = study_front(st, "compliance_case1", [20.380161714538517], max_iter=2000, kkt_tol=1e-4)[0]
@@ -283,25 +316,20 @@ def thin_context(st, x):
 
 
 # ------------------------------------------------------------------------------------------------ OP9, OP10
-@pytest.mark.xfail(strict=True, reason="missed as registered: x differs by up to 9.4e-6 (limit 1e-6), the dual of the "
-                                       "subproblem stops at another rounding; OP9b")
-def test_op9_no_unit():
-    a, b = solved_sheet("mma"), scaled_sheet()
-    print("OP9", a.iterations, b.iterations, np.abs(a.x - b.x).max())
-    assert a.iterations == b.iterations and np.abs(a.x - b.x).max() < 1e-6
-
-
-def scaled_sheet():
-    if "scaled" not in SHEETS:
-        SHEETS["scaled"] = thin_sheet(objective=Shifted(Compliance(), 1e5)).run(max_iter=2000, kkt_tol=1e-4)
-    return SHEETS["scaled"]
+def scaled_sheet(unit):
+    if unit not in SHEETS:
+        SHEETS[unit] = thin_sheet(objective=Shifted(Compliance(), unit)).run(max_iter=2000, kkt_tol=1e-4)
+    return SHEETS[unit]
 
 
 def test_op9b_no_unit():
-    a, b = solved_sheet("mma"), scaled_sheet()
-    print("OP9b", b.objective / a.objective / 1e5 - 1, a.stationarity, b.stationarity)
-    assert a.iterations == b.iterations and abs(b.objective / a.objective / 1e5 - 1) < 1e-8
-    assert abs(a.stationarity / b.stationarity - 1) < 0.01
+    """The objective in another unit. A power of two changes no digit of any number, and then the designs are the same to the last one. With 1e5 every
+    number is rounded otherwise; the rounding decides which way a cell goes whose derivative is nearly zero, so the way differs (x by 9.4e-6
+    at the end, where 1e-6 had been registered) and the optimum does not."""
+    a, b, c = solved_sheet("mma"), scaled_sheet(2.0 ** 17), scaled_sheet(1e5)
+    print("OP9b", [(r.iterations, r.termination, r.objective / a.objective / u - 1, r.stationarity) for r, u in ((a, 1.0), (b, 2.0 ** 17), (c, 1e5))])
+    assert a.iterations == b.iterations and np.array_equal(a.x, b.x) and b.objective == a.objective * 2.0 ** 17
+    assert a.termination == c.termination == "kkt" and abs(c.objective / a.objective / 1e5 - 1) < 1e-8
 
 
 def test_op10_the_bounds_hold():

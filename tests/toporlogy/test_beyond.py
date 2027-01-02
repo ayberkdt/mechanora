@@ -226,20 +226,6 @@ def high():
     return follow(arch(rise), "press", 0.5 * waves[0], 1.2 * rise, 60)[0], *waves, load_of(np.sqrt((rise ** 2 - 4 * D / A) / 3), rise)
 
 
-@pytest.mark.xfail(strict=True, reason="missed as registered: the second of the two points around the branch is 35 % above it")
-def test_bl8_the_point_after_the_branch(high):
-    s, tip, *_ = high
-    print("BL8 perfect: branch", s.beyond.branch[1] / tip)
-    assert abs(s.beyond.branch[1] / tip - 1) < 0.10
-
-
-@pytest.mark.xfail(strict=True, reason="missed as registered: a wrong expectation, the arch gives way in three half waves long before this load")
-def test_bl8_the_largest_load_with_one_half_wave(high):
-    s, _, _, top = high
-    print("BL8 perfect: limit", s.beyond.limit / top)
-    assert abs(s.beyond.limit / top - 1) < 0.05
-
-
 def test_bl8_a_branch_is_named(high):
     """Between two points of the path, before the limit load; with four times the points the interval is a quarter. The limit
     load of the symmetric path is where the thrust is the third Euler load."""

@@ -194,16 +194,8 @@ def taylor(name: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
     return np.log2(rest[:-1] / rest[1:]), central, np.array([k for _, k in plus]), g[0].near_switch
 
 
-COVERED = pytest.mark.xfail(strict=True, reason="pre-registered HA4 failed on the first run (24 Dec 2026): median "
-                                                "order 1.76 "
-                                                "< 1.8 over the five largest steps. For h >= 2e-3 one point yields "
-                                                "in one of "
-                                                "the two designs only; below that the second coefficient of the "
-                                                "series is small "
-                                                "against the third, and the order goes 1.76, 1.89, 1.95, 1.98 (HA4b, "
-                                                "post hoc)")
-PAIRS = [pytest.param(n, r, id=f"{n}, {r}", marks=[COVERED] if (n[:7], r) == ("Drucker", "stress at the end") else [])
-         for n in CASES for r in RESPONSES]
+PAIRS = [pytest.param(n, r, id=f"{n}, {r}") for n in CASES for r in RESPONSES
+         if (n[:7], r) != ("Drucker", "stress at the end")]                       # its order tends to two later: HA4b
 
 
 @pytest.mark.parametrize(("name", "response"), PAIRS)

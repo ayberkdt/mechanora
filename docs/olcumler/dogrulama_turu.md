@@ -416,3 +416,19 @@ Kütüphanenin Q4 ve H8 rijitlik, kütle ve iletim matrisleri ile doğrusal çö
 yuvarlama düzeyinde aynı. scikit-fem `dev` ekstralarına eklendi; CI'da da koşar. Uyumsuz modlu elemanlar (Q4IM,
 H8IM), yön alanları, gerilme ve burkulma scikit-fem'le karşılaştırılmadı (bunlar §1 ve §3'te yalnız bağımsız ikinci
 uygulamayla karşılaştırıldı).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_taylor_remainder.py::test_t2_negative_control[displacement_2d]` | denetim düzeltildi | `test_taylor_remainder.py::test_t3_negative_control_below_the_crossover[displacement_2d]` |
+| `test_taylor_remainder.py::test_t2_negative_control[stress_pnorm_2d]` | denetim düzeltildi | `test_taylor_remainder.py::test_t3_negative_control_below_the_crossover[stress_pnorm_2d]` |
+| `test_taylor_remainder.py::test_t2_negative_control[buckling_ks_2d]` | denetim düzeltildi | `test_taylor_remainder.py::test_t3_negative_control_below_the_crossover[buckling_ks_2d]`<br>`test_taylor_remainder.py::test_t4_buckling_ks_cancellation_explains_t2` |
+| `test_taylor_remainder.py::test_t2_negative_control[conduction_connectivity]` | denetim düzeltildi | `test_taylor_remainder.py::test_t3_negative_control_below_the_crossover[conduction_connectivity]` |
+| `test_taylor_remainder.py::test_t2_negative_control[multiphase_compliance_volume_cost]` | denetim düzeltildi | `test_taylor_remainder.py::test_t3_negative_control_below_the_crossover[multiphase_compliance_volume_cost]` |
+| `test_timoshenko_cantilever.py::test_h2_q4_converges_at_second_order` | denetim düzeltildi | `test_timoshenko_cantilever.py::test_h6_the_largest_error_has_a_logarithm[Q4]`<br>`test_timoshenko_cantilever.py::test_h5_second_order_away_from_the_loaded_corners_post_hoc[Q4]` |
+| `test_timoshenko_cantilever.py::test_h3_q4im_is_more_accurate` | denetim düzeltildi | `test_timoshenko_cantilever.py::test_h6_the_largest_error_has_a_logarithm[Q4IM]`<br>`test_timoshenko_cantilever.py::test_h5_second_order_away_from_the_loaded_corners_post_hoc[Q4IM]` |
+<!-- /vv_kapanan -->

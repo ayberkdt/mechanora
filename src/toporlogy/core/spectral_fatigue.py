@@ -2,19 +2,32 @@
 plane that suffers most.
 
 A stress component seen on a plane is a linear function s = aᵀσ of the six components, so that its spectral moments
-λ_j = ∫f^j S_s df = aᵀΛ_j a follow from four matrices Λ_j = ∫f^j Re S_σ df, j = 0, 1, 2, 4. A thousand planes cost a
-thousand small products; no spectrum is computed again.
+λ_j = ∫f^j S_s df = aᵀΛ_j a follow from six matrices Λ_j = ∫f^j Re S_σ df, j out of :data:`ORDERS`. A thousand planes
+cost a thousand small products; no spectrum is computed again.
 
 * ``normal``: s = nᵀσn, for materials and joints whose cracks open (S–N line from tension);
 * ``shear``: on each plane the direction in which the resolved shear stress has the largest variance (the variance
   matrix of the shear vector has two eigenvalues), for materials that shear (S–N line from torsion).
 
-Damage of the scalar process with the S–N line N = C Δs^−k: narrow band, Dirlik, or Tovo and Benasciutti, who weigh the
-narrow-band damage D_NB and the range-mean damage α₂^{k−1}D_NB with a factor b(α₁, α₂) fitted to simulations,
-α_j = λ_j/√(λ₀λ_2j). Both formulas for wide bands are fits to simulations. Against rainflow counts of simulated
-histories with seven spectra and k = 3, 5, 8 they gave 0.91 to 1.02, 0.83 to 1.04 and 0.74 to 1.15 of the damage: **too
-little** for wide bands and for two peaks with k ≥ 5. The narrow-band damage was 1.03 to 1.67 times the counted one and
-never below it. The other components of the stress on the plane do not count here; a von Mises stress
+Damage of the scalar process with the S–N line N = C Δs^−k, D_NB that of a narrow band with the same λ₀ and λ₂:
+
+* ``alpha_075`` (default): α₀.₇₅² D_NB, α_j = λ_j/√(λ₀λ_2j);
+* ``tovo_benasciutti``: D_NB and the range-mean damage α₂^{k−1}D_NB, weighed with a factor b(α₁, α₂);
+* ``dirlik``: a fitted density of the ranges;
+* ``narrow_band``: D_NB, never below the counted damage here.
+
+The first three are fits to simulations. Over rainflow counts of 16 histories of 400 s with nine spectra (one, two and
+three peaks, flat, 1/f²) they gave, for k = 3 and 5 | 8 and 10 (scatter of the count up to 4 % | 11 %):
+
+=================  =============  =============
+α₀.₇₅              0.86 to 1.07   0.86 to 1.25
+Tovo–Benasciutti   0.83 to 1.00   0.67 to 1.13
+Dirlik             0.82 to 1.04   0.78 to 1.27
+narrow band        1.03 to 1.80   1.11 to 1.85
+=================  =============  =============
+
+Tovo and Benasciutti's and Dirlik's give **too little** for wide bands and for two peaks with k ≥ 5, which is why they
+are no longer the default. The other components of the stress on the plane do not count here; a von Mises stress
 that is equivalent in its spectrum counts all of them but forgets the direction, so that it adds up tensions that never
 meet in one plane.
 """
@@ -29,10 +42,12 @@ import numpy as np
 from toporlogy.core.critical_plane import _axes, directions
 from toporlogy.references import cite
 
-__all__ = ["PlaneDamage", "damage_rate", "plane_damage", "resolved_normal", "resolved_shear",
+__all__ = ["ORDERS", "PlaneDamage", "damage_rate", "plane_damage", "resolved_normal", "resolved_shear",
            "spectral_moment_matrices", "tovo_benasciutti_damage_rate"]
 
-METHODS = ("narrow_band", "tovo_benasciutti", "dirlik")
+METHODS = ("alpha_075", "narrow_band", "tovo_benasciutti", "dirlik")
+ORDERS = (0, 1, 2, 4, 0.75, 1.5)
+"""Orders of the moments, in the order that the functions here expect; the last two serve ``alpha_075`` only."""
 
 
 def _embedding(c: int) -> np.ndarray:
@@ -46,7 +61,7 @@ def _embedding(c: int) -> np.ndarray:
     raise ValueError(f"stresses have 6 components, or 3 in plane stress; got {c}")
 
 
-def spectral_moment_matrices(f: Any, S: Any, orders: tuple[int, ...] = (0, 1, 2, 4), weight: Any = None) -> np.ndarray:
+def spectral_moment_matrices(f: Any, S: Any, orders: tuple[float, ...] = ORDERS, weight: Any = None) -> np.ndarray:
     """(orders, c, c): ∫ f^j Re S df for the matrices ``S`` (nf, c, c) at the frequencies ``f``, by the trapezoidal rule
     or with the ``weight`` of each frequency."""
     q, A = np.asarray(f, float), np.asarray(S)
@@ -97,20 +112,28 @@ def _narrow(m: np.ndarray, C: float, k: float) -> np.ndarray:
     return np.asarray(rate * (2.0 * np.sqrt(2.0 * np.maximum(m[0], 0.0))) ** k * math.gamma(1.0 + 0.5 * k) / C)
 
 
-def damage_rate(m: Any, C: float, k: float, method: str = "tovo_benasciutti") -> np.ndarray:
-    """Damage in a unit of time for moments (4, …) and the S–N line N = C Δs^−k."""
+@cite("benasciutti_tovo_2006", note="alpha_075: narrow-band damage times the square of the bandwidth parameter")
+def damage_rate(m: Any, C: float, k: float, method: str = "alpha_075") -> np.ndarray:
+    """Damage in a unit of time for the moments (6, …) of :data:`ORDERS`, or (4, …) without the last two, and the S–N
+    line N = C Δs^−k."""
     if not (C > 0.0 and k > 0.0) or method not in METHODS:
         raise ValueError(f"C > 0, k > 0 and a method out of {METHODS} are required")
     x = np.asarray(m, float)
     if method == "narrow_band":
         return _narrow(x, C, k)
+    if method == "alpha_075":
+        if len(x) != len(ORDERS):
+            raise ValueError(f"alpha_075 needs the moments of the orders {ORDERS}, got {len(x)} of them")
+        with np.errstate(divide="ignore", invalid="ignore"):
+            a = np.nan_to_num(x[4] ** 2 / (x[0] * x[5]))
+        return np.asarray(np.minimum(a, 1.0) * _narrow(x, C, k))
     return tovo_benasciutti_damage_rate(x, C, k) if method == "tovo_benasciutti" else _dirlik_many(x, C, k)
 
 
 @cite("dirlik_1985", note="as in core.random_vibration, for many processes at once")
 def _dirlik_many(m: np.ndarray, C: float, k: float) -> np.ndarray:
     on = (m[0] > 0.0) & (m[1] > 0.0) & (m[2] > 0.0) & (m[3] > 0.0)
-    a, b, c, d = (np.where(on, v, 1.0) for v in m)
+    a, b, c, d = (np.where(on, v, 1.0) for v in m[:4])
     g = np.minimum(c / np.sqrt(a * d), 1.0 - 1e-9)
     x = np.minimum(b / a * np.sqrt(c / d), g)
     D1 = 2.0 * (x - g * g) / (1.0 + g * g)
@@ -126,7 +149,7 @@ def _dirlik_many(m: np.ndarray, C: float, k: float) -> np.ndarray:
 @dataclass(frozen=True)
 class PlaneDamage:
     """``rate`` (points,) of damage on the worst plane, its ``normal`` (points, 3), the ``row`` a (points, 6) of the
-    stress that was counted, s = aᵀσ, and the ``moments`` (4, points) of s."""
+    stress that was counted, s = aᵀσ, and the ``moments`` (as many as were given, points) of s."""
 
     rate: np.ndarray
     normal: np.ndarray
@@ -134,15 +157,15 @@ class PlaneDamage:
     moments: np.ndarray
 
 
-def plane_damage(moments: Any, C: float, k: float, kind: str = "normal", method: str = "tovo_benasciutti",
+def plane_damage(moments: Any, C: float, k: float, kind: str = "normal", method: str = "alpha_075",
                  level: int = 12, refine: int = 12) -> PlaneDamage:
-    """The worst plane of every point for ``moments`` (points, 4, c, c) (:func:`spectral_moment_matrices`), c = 6 or 3:
+    """The worst plane of every point for ``moments`` (points, 6, c, c) (:func:`spectral_moment_matrices`), c = 6 or 3:
     search over :func:`~toporlogy.core.critical_plane.directions`, then ``refine`` steps of half the size each."""
     L = np.asarray(moments, float)
     if L.ndim == 3:
         L = L[None]
-    if kind not in ("normal", "shear") or L.ndim != 4 or L.shape[1] != 4:
-        raise ValueError("moments (points, 4, c, c) and kind normal | shear are required")
+    if kind not in ("normal", "shear") or L.ndim != 4 or L.shape[1] not in (4, len(ORDERS)):
+        raise ValueError(f"moments (points, {len(ORDERS)}, c, c) and kind normal | shear are required")
     E = _embedding(L.shape[3])
     L = np.einsum("ia,pjab,kb->pjik", E, L, E)
 

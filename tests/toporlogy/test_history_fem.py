@@ -117,32 +117,6 @@ class _TwoMaterials:
         return MaterialResponse(S, C, None, trial, None, {})
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered H2 FAILED on the first run: end displacement 2.777e-3 vs the "
-                   "sum of uniaxial-stress material points 4.200e-3 at F = 1.1e-3; the hypothesis is wrong for a 3-D "
-                   "bar: the two cells contract laterally differently and the shared interface nodes constrain it, so "
-                   "the stress is not uniaxial")
-def test_h2_series_bar_two_materials() -> None:
-    m = box(2, 1, 1, 2.0, 1.0, 1.0)
-    assert np.all(m.cell_centroids()[:, 0] == [0.5, 1.5])
-    model = _TwoMaterials(1e-3, 2e-3)
-    hp = HistoryProblem(m, model)
-    sup = _bar_supports(m)
-    right = np.flatnonzero(np.isclose(m.points[:, 0], 2.0))
-    forces = [0.5e-3, 1.1e-3, 1.5e-3, 1.8e-3]                   # area 1: sigma_xx = F
-    ctrl = np.zeros(6, bool)
-    stress = np.zeros((len(forces), 6))
-    stress[:, 0] = forces
-    e1 = drive_material_point(model.a, np.zeros((len(forces), 6)), stress, ctrl).strain[:, 0]
-    e2 = drive_material_point(model.b, np.zeros((len(forces), 6)), stress, ctrl).strain[:, 0]
-    for k, F in enumerate(forces):
-        f = np.zeros(hp.ndof)
-        f[3 * right] = F / len(right)
-        r = hp.step(TimeStep(float(k), 1.0), f_ext=f, prescribed=(sup, np.zeros(len(sup))), tol=1e-12)
-        ux = r.u[3 * right].mean()
-        ref = e1[k] + e2[k]
-        assert abs(ux - ref) <= 1e-8 * abs(ref), (k, ux, ref)
-
-
 def test_h3_constrained_thermal_bar() -> None:
     from toporlogy.core.properties import Constant, IsotropicModuliOfT, Polynomial, ThermoElasticPoint
     Tref, T1 = 300.0, 340.0

@@ -4,16 +4,16 @@
  "reduced": false,
  "digest": "98d1cf7d803292a6",
  "made with": {
-  "python": "3.11.18",
-  "numpy": "1.26.4",
-  "scipy": "1.12.0"
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1"
  },
  "targets": [
   {
    "id": "F1",
    "what": "every limit on the part, its cells halved until nothing changes by 3 percent: worst value over its limit",
    "reason": "the room that the file gives",
-   "value": 0.8998175726413984,
+   "value": 0.8741639400399651,
    "unit": "",
    "beside": null,
    "by": "",
@@ -25,7 +25,7 @@
    "id": "F11",
    "what": "one over the load factor at which the part buckles in its plane, over one third",
    "reason": "a factor of 3; it was a constraint before the part was changed",
-   "value": 0.13824999035235153,
+   "value": 0.10484594354450809,
    "unit": "",
    "beside": null,
    "by": "",
@@ -37,7 +37,7 @@
    "id": "F2",
    "what": "loads against reactions on the part",
    "reason": "equilibrium",
-   "value": 3.666282092732824e-12,
+   "value": 1.3046748866448373e-12,
    "unit": "",
    "beside": null,
    "by": "",
@@ -49,7 +49,7 @@
    "id": "F3",
    "what": "the stiffest bracket of the same area: worst value over the same limits",
    "reason": "otherwise the limits cost nothing",
-   "value": 1.257374590632801,
+   "value": 1.837896295152335,
    "unit": "",
    "beside": null,
    "by": "",
@@ -61,7 +61,7 @@
    "id": "F4",
    "what": "conditions of first order that the last design misses, whatever its last step was",
    "reason": "multipliers have to balance the gradients to two percent",
-   "value": 0.1929727914211933,
+   "value": 0.8078072013460905,
    "unit": "",
    "beside": null,
    "by": "",
@@ -85,7 +85,7 @@
    "id": "F6",
    "what": "cells with densities between, away from the outline",
    "reason": "the drawing shall be the design",
-   "value": 0.0007140150010019771,
+   "value": 0.0009484337984766842,
    "unit": "",
    "beside": null,
    "by": "",
@@ -109,7 +109,7 @@
    "id": "F8",
    "what": "thinnest wall of the part",
    "reason": "mm that a cutter can leave; the filter has a radius of 2.5",
-   "value": 1.131593873267519,
+   "value": 1.1308095664673263,
    "unit": "mm",
    "beside": null,
    "by": "",
@@ -121,19 +121,19 @@
    "id": "F9",
    "what": "narrowest gap of the part",
    "reason": "mm that a cutter can reach",
-   "value": 1.0200049332667347,
+   "value": 0.2827023916168316,
    "unit": "mm",
    "beside": null,
    "by": "",
    "off": null,
    "limit": "at least 1",
-   "verdict": "PASS"
+   "verdict": "FAIL"
   },
   {
    "id": "F10",
    "what": "displacements of the part in CalculiX on the same mesh: largest difference over the largest",
    "reason": "three points in its curved cells",
-   "value": 1.915066420705766e-07,
+   "value": 2.0714853197242092e-07,
    "unit": "",
    "beside": null,
    "by": "",
@@ -151,105 +151,119 @@
    "error": null
   },
   "round 1: worst on the part": {
-   "value": 2.3251454722340155,
+   "value": 2.167207263335386,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "round 1: area": {
-   "value": 0.1725185911504503,
+   "value": 0.17288404867166135,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "round 2: worst on the part": {
-   "value": 1.1545364836295362,
+   "value": 1.1640441411210023,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "round 2: area": {
-   "value": 0.17946975622987069,
+   "value": 0.18097870863172666,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "round 3: worst on the part": {
-   "value": 1.3737387720618452,
+   "value": 1.4492882297817562,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "round 3: area": {
-   "value": 0.1809540764370753,
+   "value": 0.18118060207512285,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "round 4: worst on the part": {
-   "value": 0.8998175726413984,
+   "value": 1.2933914566893194,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "round 4: area": {
-   "value": 0.18227598542257037,
+   "value": 0.1821848488336599,
+   "unit": "",
+   "by": "this library",
+   "stage": "lightest design and its part",
+   "error": null
+  },
+  "round 5: worst on the part": {
+   "value": 0.8741639400399651,
+   "unit": "",
+   "by": "this library",
+   "stage": "lightest design and its part",
+   "error": null
+  },
+  "round 5: area": {
+   "value": 0.19580857844538227,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "area": {
-   "value": 0.18227598542257037,
+   "value": 0.19580857844538227,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "worst on the part": {
-   "value": 0.8998175726413984,
+   "value": 0.8741639400399651,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "stress on the part": {
-   "value": 0.8834081882392081,
+   "value": 0.8619227593767087,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
-   "error": 0.016409384402190308
+   "error": 0.012241180663256412
   },
   "stress of the densities": {
-   "value": 0.9998808685988533,
+   "value": 0.9933956803685504,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "compliance on the part": {
-   "value": 29.99271910077328,
+   "value": 27.38685342584474,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
-   "error": 0.0024468063114149174
+   "error": 0.013703628085565356
   },
   "compliance of the densities": {
-   "value": 39.99859850129315,
+   "value": 33.815529925870074,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
    "error": null
   },
   "optimality": {
-   "value": 0.1929727914211933,
+   "value": 0.8078072013460905,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
@@ -263,7 +277,7 @@
    "error": null
   },
   "grey inside": {
-   "value": 0.0007140150010019771,
+   "value": 0.0009484337984766842,
    "unit": "",
    "by": "this library",
    "stage": "lightest design and its part",
@@ -277,42 +291,42 @@
    "error": null
   },
   "cells of the part": {
-   "value": 3162.0,
+   "value": 3297.0,
    "unit": "",
    "by": "this library",
    "stage": "the part by itself",
    "error": null
   },
   "buckling on the part": {
-   "value": 0.13824999035235153,
+   "value": 0.10484594354450809,
    "unit": "",
    "by": "this library",
    "stage": "the part by itself",
    "error": null
   },
   "reaction error": {
-   "value": 3.666282092732824e-12,
+   "value": 1.3046748866448373e-12,
    "unit": "",
    "by": "this library",
    "stage": "the part by itself",
    "error": null
   },
   "thinnest wall": {
-   "value": 1.131593873267519,
+   "value": 1.1308095664673263,
    "unit": "mm",
    "by": "this library",
    "stage": "the part by itself",
    "error": null
   },
   "narrowest gap": {
-   "value": 1.0200049332667347,
+   "value": 0.2827023916168316,
    "unit": "mm",
    "by": "this library",
    "stage": "the part by itself",
    "error": null
   },
   "area at 0.35": {
-   "value": 0.23727049764651714,
+   "value": 0.24444206127759618,
    "unit": "",
    "by": "this library",
    "stage": "outline a little outside and inside",
@@ -326,14 +340,14 @@
    "error": null
   },
   "worst at 0.35": {
-   "value": 0.7986037334868852,
+   "value": 0.8114366446561144,
    "unit": "",
    "by": "this library",
    "stage": "outline a little outside and inside",
    "error": null
   },
   "area at 0.65": {
-   "value": 0.05346088032708429,
+   "value": 0.067644323059563,
    "unit": "",
    "by": "this library",
    "stage": "outline a little outside and inside",
@@ -347,35 +361,35 @@
    "error": null
   },
   "area of the stiffest": {
-   "value": 0.18255408130352088,
+   "value": 0.19563199422430183,
    "unit": "",
    "by": "this library",
    "stage": "stiffest bracket of the same area",
    "error": null
   },
   "stress of the stiffest": {
-   "value": 1.257374590632801,
+   "value": 1.837896295152335,
    "unit": "",
    "by": "this library",
    "stage": "stiffest bracket of the same area",
-   "error": 0.031624891012879575
+   "error": 0.40562516694332906
   },
   "compliance of the stiffest": {
-   "value": 28.571932729120046,
+   "value": 25.307307964150073,
    "unit": "",
    "by": "this library",
    "stage": "stiffest bracket of the same area",
-   "error": 0.002716677085423669
+   "error": 0.0036219563538502086
   },
   "worst of the stiffest": {
-   "value": 1.257374590632801,
+   "value": 1.837896295152335,
    "unit": "",
    "by": "this library",
    "stage": "stiffest bracket of the same area",
    "error": null
   },
   "calculix difference": {
-   "value": 1.915066420705766e-07,
+   "value": 2.0714853197242092e-07,
    "unit": "",
    "by": "another program",
    "stage": "another program",
@@ -385,27 +399,27 @@
  "stages": [
   {
    "stage": "lightest design and its part",
-   "seconds": 212.3,
+   "seconds": 226.3,
    "left out": ""
   },
   {
    "stage": "the part by itself",
-   "seconds": 72.9,
+   "seconds": 4.0,
    "left out": ""
   },
   {
    "stage": "outline a little outside and inside",
-   "seconds": 9.6,
+   "seconds": 11.7,
    "left out": ""
   },
   {
    "stage": "stiffest bracket of the same area",
-   "seconds": 57.4,
+   "seconds": 51.6,
    "left out": ""
   },
   {
    "stage": "another program",
-   "seconds": 1.3,
+   "seconds": 1.2,
    "left out": ""
   }
  ],

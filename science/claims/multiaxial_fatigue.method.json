@@ -89,7 +89,7 @@
    "note": "reading: not read"
   },
   {
-   "reference_id": "REF-BENASCIUTTI-TOVO-2005",
+   "reference_id": "REF-BENASCIUTTI-TOVO-2006",
    "locator": null,
    "review": "pending",
    "relation": "background",
@@ -111,7 +111,7 @@
   }
  ],
  "limitations": [
-  "Shown for: Findley, Crossland, Sines, Dang Van; Gaussian stresses with one or two peaks and a flat band. Not shown: Any measured life. The formulas for wide bands give too little damage for two peaks, by up to a quarter; two registered limits were missed for this reason and stand as expected failures."
+  "Shown for: Findley, Crossland, Sines, Dang Van; Gaussian stresses with one or two peaks and a flat band. Not shown: Any measured life. The formulas for the damage of a wide band are fits to simulations: over nine spectra the default gave 0.86 to 1.25 times the counted damage for exponents up to 10, the two others down to 0.67."
  ],
  "required_claims": [
   {

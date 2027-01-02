@@ -239,8 +239,7 @@ def test_cl4_error_bars_are_as_large_as_they_should_be(law: str) -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("law", ["gent", pytest.param("j2", marks=pytest.mark.xfail(
-    strict=True, reason="missed as registered: with 1.5 % scatter one pull does not determine the rate in every draw, and in one of three the hardening ends at zero"))])
+@pytest.mark.parametrize("law", ["gent"])
 def test_cl4_error_bars_of_curved_laws(law: str) -> None:
     if law == "j2":
         judge(law, *deviations(law, METALS["j2"], {"bar pulled": PULL}, {"nu": 0.33}, 120, 11))

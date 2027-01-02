@@ -90,3 +90,15 @@ Run: `docs/olcumler/fd_h06_ilk_kosu.txt`, with the corrections and additions abo
 **What the part says that the densities did not.** The design holds its fatigue limit in the middle of its cells (index 0.0953 of 0.1000). On the outline of the part the index is 0.1007: 0.7 % above the limit, which is 4 % of the life. The error estimate of this mesh is 2.5 % of the energy norm. So the bracket is at its limit and not inside it, and whoever wants a margin has to ask for one.
 
 **State of H06.** The criteria of the plan are met for thermal stress, displacement, buckling, cycles and warming up: derivatives far below 1e-5, limits calculated again on the returned part. Fluid–structure design was optional and is not here. NOT VERIFIED: any measured life of a part that is heated and cooled; the numbers of the S-N line in the example are made up.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.5]` | check corrected | `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.1]` |
+| `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[2-0.5]` | check corrected | `test_heat_as_a_limit.py::test_tr4_against_the_other_solvers[1-0.1]` |
+| `test_heat_as_a_limit.py::test_tr6_the_returned_bracket_by_other_solvers[factor-0.05]` | finding | `test_heat_as_a_limit.py::test_tr6b_the_buckling_factor_is_on_the_safe_side` |
+<!-- /vv_kapanan -->

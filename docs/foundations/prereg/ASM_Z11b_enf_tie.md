@@ -91,3 +91,13 @@ on 9 steps.
 Status: **VERIFIED_SCOPE** for the ENF with closed, frictionless crack faces modelled by the normal tie (tie tension
 ≤ 1.5e-2 N; unilateral contact not modelled), on three meshes. Mesh insensitivity of P_max is 8e-5, and the process
 zone has ≥ 4 elements even on coarse.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_enf_tie.py::test_ET07_mesh_sensitivity` | check corrected | `test_enf_tie.py::test_ET07b_posthoc_peak_spread_zone_and_fine_lefm` |
+<!-- /vv_kapanan -->

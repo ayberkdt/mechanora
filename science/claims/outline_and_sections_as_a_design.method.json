@@ -70,6 +70,9 @@
    "symbol": "toporlogy.optimization.sizing.SizingPhysics.solve"
   },
   {
+   "symbol": "toporlogy.fem.frame.Frame.warping_unknown"
+  },
+  {
    "symbol": "toporlogy.fem.frame.Frame.resize"
   },
   {
@@ -95,9 +98,6 @@
   },
   {
    "symbol": "toporlogy.fem.frame.Frame.force"
-  },
-  {
-   "symbol": "toporlogy.fem.frame.Frame.line_load"
   }
  ],
  "citations": [],

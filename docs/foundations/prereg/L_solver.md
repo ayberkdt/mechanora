@@ -54,3 +54,24 @@ Run: `python -m pytest tests/toporlogy/test_solver_diagnostics.py -q -p no:rando
   residual-checked and correct; the structural claim is unverified). Follow-up: opt-in SPD verification.
 
 Regression: every test file that uses `Factorization` plus this file: 121 passed, 4 xfailed (historical), exit 0.
+
+## 31 December 2026: L2c taken up again
+
+`Factorization(A, "spd")` refuses a matrix with a negative pivot: PARDISO and the Cholesky by their refusal, SuperLU by the signs of
+its pivots (of a second elimination with diagonal pivots where rows were exchanged). Pivots of the size of rounding errors belong
+to a singular matrix and are left to the check of the residual. The registered L2c holds; a plate shifted beyond its first
+eigenvalues is refused on both paths and solved below them.
+
+**The memory of the check (1 January 2027).** To show its pivots SuperLU copies both of its factors and keeps the copies for as long as
+it lives. For the seven-point Laplacian of a cube with 74 088 unknowns the factor takes 645 MB, with the copies 1319 MB. `DirectSolver`
+reads the pivots and the number of entries once and lets the copies go: 645 MB remain. Nothing is calculated differently.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_solver_diagnostics.py::test_l2c_spd_path_does_not_return_silently_on_indefinite` | method fixed | itself |
+<!-- /vv_kapanan -->

@@ -91,21 +91,6 @@ def test_rs2_one_region_equals_the_plain_aggregate(clustering: str) -> None:
     assert np.array_equal(a.dg, b.dg)
 
 
-RS3_XFAIL = ("RS3 FAILED on the first run (gerilme_bolgesel_onkayit.md): central difference h = 1e-6 lies in the "
-             "round-off region; max rel 3.86e-6 (stress_level), 2.07e-5 (spatial); the unchanged plain constraint "
-             "gives 2.53e-6 at the same h (gerilme_bolgesel_fd_tani.txt)")
-
-
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason=RS3_XFAIL)
-@pytest.mark.parametrize("clustering", ["stress_level", "spatial"])
-def test_rs3_region_gradients_against_central_differences(clustering: str) -> None:
-    st = _study(regions=4, clustering=clustering)
-    errs = _fd_errors(st, _x(st), rows=[0, 1, 2, 3])
-    print(f"RS3 {clustering}: max rel {max(errs):.2e}")
-    assert max(errs) <= FD_TOL
-
-
 @pytest.mark.parametrize("clustering", ["stress_level", "spatial"])
 def test_rs3_posthoc_richardson(clustering: str) -> None:
     """Post hoc (after RS3 failed): the repository's Richardson check (h = 1e-3, test_stress.py), RS3's threshold."""
@@ -166,16 +151,6 @@ def test_rr1_intermediate_realisation_equals_the_plain_field() -> None:
     a, b = plain.evaluate(x), inter.evaluate(x)
     assert np.array_equal(a.g, b.g)
     assert np.array_equal(a.dg, b.dg)
-
-
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason="RR2 FAILED on the first run: central difference h = 1e-6 in the round-off "
-                                       "region, max rel 5.33e-6 (gerilme_bolgesel_fd_tani.txt)")
-def test_rr2_three_realisation_gradient_against_central_differences() -> None:
-    st = _study(realisations=["eroded", "intermediate", "dilated"])
-    errs = _fd_errors(st, _x(st), rows=[0])
-    print(f"RR2: max rel {max(errs):.2e}")
-    assert max(errs) <= FD_TOL
 
 
 def test_rr2_posthoc_richardson() -> None:

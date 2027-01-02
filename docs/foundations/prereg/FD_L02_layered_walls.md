@@ -61,3 +61,18 @@ First run (`docs/olcumler/fd_l02_ilk_kosu.txt`): 16 passed, 9 failed.
 **Falsifiers.** The signs of the angles are right. The error does not grow as the plate gets thinner. The two sides of a joint do come nearer to each other, slowly.
 
 **State.** The plan asks for shells and solids that agree and for transverse shear and interface outputs; it accepts 3 % on displacement and frequency, a measured convergence of the stress between layers, and no number at a free edge. Met, with more than one row per ply where a ply is as thick as an eighth of its span. Exact elasticity is the reference on both sides; the shell of the library is compared with it in `test_laminated_shell.py`. No measurement.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4-1]` | finding | `test_layered_solids.py::test_lm2b_one_row_per_ply_is_too_stiff_in_a_very_thick_plate`<br>`test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90-4-4]` |
+| `test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4-1]` | finding | `test_layered_solids.py::test_lm2b_one_row_per_ply_is_too_stiff_in_a_very_thick_plate`<br>`test_layered_solids.py::test_lm2_deflection_of_supported_plates[0/90/90/0-4-2]` |
+| `test_layered_solids.py::test_lm3_shear_between_plies_from_smooth_stresses` | check corrected | `test_layered_solids.py::test_lm9_the_stress_of_a_joint[0/90/90/0-4-12-1]`, `[0/90/90/0-4-16-4]`<br>`test_layered_solids.py::test_lm3b_smooth_stresses_are_poor_between_plies` |
+| `test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles0]` | check corrected | `test_layered_solids.py::test_lm5_angle_plies_under_an_oblique_wave[angles0]`<br>`test_layered_solids.py::test_lm5b_smooth_stresses_are_wrong_between_angle_plies` |
+| `test_layered_solids.py::test_lm5_shear_between_angle_plies_from_smooth_stresses[angles1]` | check corrected | `test_layered_solids.py::test_lm5_angle_plies_under_an_oblique_wave[angles1]`<br>`test_layered_solids.py::test_lm5b_smooth_stresses_are_wrong_between_angle_plies` |
+| `test_layered_solids.py::test_lm7_mean_of_the_smooth_stress` | check corrected | `test_layered_solids.py::test_lm7_mean_of_the_joint` |
+<!-- /vv_kapanan -->

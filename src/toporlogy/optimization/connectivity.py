@@ -32,6 +32,9 @@ Frozen ties (no optimisation)
     tie frozen solid. The optimiser may thicken it.
 
 Repair
+    :func:`one_body_cut` — the highest density not above the usual threshold at which the design is one body. Members
+    that are a little grey are cut by a threshold of 0.5 and whole at 0.48; the pieces of such a member are not islands
+    and must not be dropped: the rest would have to carry their load.
     :func:`bridge` — adds minimal-volume bridges between the bodies along density-weighted shortest paths (multi-
     source Dijkstra; cheap through solid, expensive through void) with a given section, optionally drops floating
     islands. Re-verification (:func:`analyse_connectivity` on the result, re-analysis of stiffness) is the caller's job.
@@ -63,7 +66,7 @@ from toporlogy.optimization.responses import EvalContext, Meaning, Response
 
 __all__ = ["analyse_connectivity", "ConnectivityReport", "Neck", "ThresholdCheck", "min_cut_cells",
            "elements_touching_nodes", "ConductionConnectivity", "CouplingCompliance",
-           "tie_regions", "with_keep", "bridge", "BridgeResult", "split_benchmark", "SplitBenchmark"]
+           "tie_regions", "with_keep", "bridge", "BridgeResult", "one_body_cut", "split_benchmark", "SplitBenchmark"]
 
 
 # ====================================================================================================== grid helpers
@@ -746,6 +749,47 @@ def with_keep(domain: Domain, extra_keep: np.ndarray) -> Domain:
 
 
 # ====================================================================================================== repair
+def one_body_cut(domain: Domain, xphys: np.ndarray, interfaces: Mapping[str, Any], threshold: float = 0.5,
+                 least: float = 0.3, connectivity: str | int = "face") -> float | None:
+    """The highest density t in [``least``, ``threshold``] for which the cells with x̄ ≥ t are one body that holds a cell
+    of every interface; None if there is none. Cells are added in the order of their density, and the bodies they join
+    are counted, so every t that the design has is looked at."""
+    if not 0.0 < least <= threshold <= 1.0:
+        raise ValueError("0 < least <= threshold <= 1 is required")
+    x = np.where(domain.active, np.clip(np.asarray(xphys, float).reshape(domain.shape), 0.0, 1.0), 0.0)
+    masks = [m.ravel() for m in _interfaces(domain, interfaces, "one_body_cut").values()]
+    lab, sizes = label_bodies(x >= threshold, connectivity)
+    solid, bodies = lab.ravel() > 0, len(sizes)
+    if bodies == 1 and all((m & solid).any() for m in masks):
+        return float(threshold)
+    more = np.flatnonzero((x.ravel() < threshold) & (x.ravel() >= least))
+    more = more[np.argsort(-x.ravel()[more], kind="stable")]
+    body = lab.ravel().astype(np.int64)
+    root = list(range(bodies + 1 + len(more)))
+    offsets = _offsets(neighbourhood(domain.dim, connectivity))
+    offsets += [tuple(-k for k in o) for o in offsets]
+
+    def find(a: int) -> int:
+        while root[a] != a:
+            root[a] = root[root[a]]
+            a = root[a]
+        return a
+    for i, cell in enumerate(more):
+        name = lab.max() + 1 + i
+        body[cell], solid[cell], bodies = name, True, bodies + 1
+        at = np.unravel_index(cell, domain.shape)
+        for o in offsets:
+            q = tuple(a + b for a, b in zip(at, o, strict=True))
+            if all(0 <= a < n for a, n in zip(q, domain.shape, strict=True)):
+                other = int(body[np.ravel_multi_index(q, domain.shape)])
+                if other and find(other) != find(name):
+                    root[find(other)], bodies = find(name), bodies - 1
+        t = float(x.ravel()[cell])
+        if bodies == 1 and (i + 1 == len(more) or x.ravel()[more[i + 1]] < t) and all((m & solid).any() for m in masks):
+            return t
+    return None
+
+
 @dataclass
 class BridgeResult:
     """Output of :func:`bridge`. Masks are element grids of ``domain.shape``."""

@@ -18,8 +18,12 @@ whose arcs the edges of the cells follow to third order. I_p is J for a circle a
 zero, as the factors 5/6 and 6/7 of rectangle and circle are. The **shear centre** is where V has to act so that ψ
 leaves no torque; torsion turns the section about the same point (Trefftz).
 
-**Warping constant** ∫ω² about the shear centre, with the mean of ω taken out. A :class:`~toporlogy.fem.frame.Frame`
-does not use it: near a clamped end an open thin section is stiffer in torsion than that beam."""
+**Warping constant** C_w = ∫ω² about the shear centre, with the mean of ω taken out. Near an end where the warping is
+held an open thin section is far stiffer in torsion than G J says; a :class:`~toporlogy.fem.frame.Frame` reckons with
+it. A warping f(x) ω that changes along the member makes σ = E f′ ω, and that needs the shear stress τ = E f″ ∇χ with
+−∇²χ = ω, ∂χ/∂n = 0, which carries the torque −E C_w f″. By its energy that is G J_s (θ′ − f) with **J_s** =
+C_w²/∫|∇χ|². It goes with this torque alone: what it does together with a shear force in a section without two axes of
+symmetry is left out."""
 from __future__ import annotations
 
 import math
@@ -30,10 +34,11 @@ from typing import Any
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.csgraph import connected_components
-from scipy.spatial import ConvexHull
+from scipy.spatial import ConvexHull, cKDTree
 
 from toporlogy.core.drawing import Outline
 from toporlogy.fem.frame import Section
+from toporlogy.fem.mesh.locate import interpolate, locate
 from toporlogy.fem.mesh.mesh import Mesh
 from toporlogy.fem.mesh.planar import TooManyCells, mesh_outline
 from toporlogy.fem.mesh.problem import Dirichlet, HeatProblem
@@ -83,6 +88,17 @@ class CrossSection:
         border = float(np.linalg.norm(X[n[:, 1]] - X[n[:, 0]], axis=1).sum())
         t = 2.0 * self.section.A / border
         return t, max(border / 8.0, t)
+
+    def warping_at(self, places: Any) -> np.ndarray:
+        """ω at places (n, 2) of the section; beside the mesh continued from the nearest node."""
+        P = np.asarray(places, float).reshape(-1, 2)
+        out = interpolate(self.mesh, self.warping, locate(self.mesh, P))
+        off = np.flatnonzero(np.isnan(out))
+        if len(off):
+            near = cKDTree(self.mesh.points).query(P[off])[1]
+            G = _gradients(self.mesh, self.warping[:, None])[near, 0]
+            out[off] = self.warping[near] + np.einsum("ni,ni->n", G, P[off] - self.mesh.points[near])
+        return np.asarray(out)
 
     def stress(self, q: Any) -> np.ndarray:
         """(n, 3) σ_x, τ_xy, τ_xz at the nodes for section forces (N, V_y, V_z, T, M_y, M_z) about the origin of the
@@ -189,7 +205,7 @@ def cross_section(mesh: Mesh) -> CrossSection:
     high = float(np.trace(inertia) - w @ (K @ w))
     C = psi.T @ (K @ psi)
     C = 0.5 * (C + C.T)
-    torque = -psi.T @ f                                                       # of ψ_y and ψ_z about the centroid
+    torque, polar = -psi.T @ f, float(np.trace(inertia))                         # of ψ_y and ψ_z about the centroid
     ys, zs = c[0] + torque[1], c[1] - torque[0]
     # about the shear centre: ∂ω/∂y − (z − z_s) and ∂ω/∂z + (y − y_s) are the strains, whatever the pole
     w = w - (zs - c[1]) * mesh.points[:, 0] + (ys - c[0]) * mesh.points[:, 1]
@@ -197,6 +213,8 @@ def cross_section(mesh: Mesh) -> CrossSection:
     w = w - float(ones @ w) / A
     at = w[cells] @ N.T
     Cw = float((at ** 2 * g.dV).sum())
+    chi = p.solve(over(at), held).u.ravel()
+    Js = Cw ** 2 / float(chi @ (K @ chi)) if Cw > 1e-9 * polar * A else 0.0
     # stress function: constant along every hole, which adds its area to the load
     sets, areas = _loops(mesh)
     if sum(a > 0.0 for a in areas) != 1:
@@ -221,7 +239,8 @@ def cross_section(mesh: Mesh) -> CrossSection:
     corners = tuple((float(a), float(b)) for a, b in edge[ConvexHull(edge).vertices])
     s = Section(A, float(inertia[0, 0]), float(inertia[1, 1]), J, float(inertia[0, 1]), float(1.0 / (A * C[0, 0])),
                 float(1.0 / (A * C[1, 1])), (float(c[0]), float(c[1])), (float(ys), float(zs)), corners,
-                0.0 if sharp else J / top, f"section of {mesh.n_cells} cells", kyz=float(A * C[0, 1]))
+                0.0 if sharp else J / top, f"section of {mesh.n_cells} cells", kyz=float(A * C[0, 1]), Cw=float(Cw),
+                Js=Js)
     return CrossSection(mesh, s, (low, high), C, w, Cw, psi, sharp)
 
 

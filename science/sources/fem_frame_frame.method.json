@@ -4,6 +4,9 @@
  "summary": "Members (m, 2) between ``points`` (n, 2 or 3). ``sections`` and ``materials``: one, or a list with the numbers ``section_of``, ``material_of`` (m,). ``up`` (3,) or (m, 3): module notes (default the gl",
  "implementations": [
   {
+   "symbol": "toporlogy.fem.frame.Frame.warping_unknown"
+  },
+  {
    "symbol": "toporlogy.fem.frame.Frame.resize"
   },
   {
@@ -29,6 +32,9 @@
   },
   {
    "symbol": "toporlogy.fem.frame.Frame.force"
+  },
+  {
+   "symbol": "toporlogy.fem.frame.Frame.force_on_all"
   },
   {
    "symbol": "toporlogy.fem.frame.Frame.line_load"

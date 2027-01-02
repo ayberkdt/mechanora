@@ -270,3 +270,14 @@ Yeniden üretim: `python docs/olcumler/tensor_elastisite.py` (≈ 1 dk; `--figur
 - `optimization/stress.py::von_mises_matrix` çekirdeğin deviatorik projektöründen türetilebilir.
 - Düzlem şekil değiştirme kullanan bir yapılandırmada SIMP üssü için uyarı yok; `hs_admissible_exponents(..., "strain")`
   yapılandırma denetimine bağlanabilir.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_anisotropy.py::test_p3_rotation_invariance` | denetim düzeltildi | `test_anisotropy.py::test_p3_rotation_invariance_rotated_compliance` |
+| `test_anisotropy.py::test_p10_cholesky_parametrisation` | denetim düzeltildi | `test_anisotropy.py::test_p10_cholesky_parametrisation_well_conditioned` |
+<!-- /vv_kapanan -->

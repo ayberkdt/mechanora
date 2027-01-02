@@ -107,3 +107,13 @@ Final state: 28 passed, 1 skipped (D8), 1 xfailed (strict). Measured values (a s
 * D5a `describe()` threshold: the report prints components ≥ 0.05; see the table.
 
 Follow-up (separate preregistration): D8 with licensed data; profile likelihood / bootstrap; joint creep + relaxation fits.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_material_identification.py::test_D5a_std_of_the_weak_amplitude_exceeds_the_amplitude` | check corrected | `test_material_identification.py::test_D5a_post_hoc_std_with_a_stricter_rank_tolerance`<br>`test_material_identification.py::test_D5a_times_far_below_tau_are_flagged_not_recovered` |
+<!-- /vv_kapanan -->

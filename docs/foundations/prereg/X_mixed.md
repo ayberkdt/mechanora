@@ -114,3 +114,13 @@ K-based class (3-D implemented but not tested, A_dev is then singular on dilatat
 T6/Q9 Taylor–Hood with continuous vertex pressure; no B-bar/EAS element was implemented (X4 asks for a patch/tangent only "if
 implemented"); the X3 law constant 1.1–1.4 is a trial-field estimate, not a proof. Follow-ups (separate preregistrations): 3-D
 H8–Q1 / T10–T4 K-based tests, heterogeneous/anisotropic split, derivatives w.r.t. K and G (WP08 X03).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_mixed_kg.py::test_x2e_plain_minres_iterations_grow_with_refinement` | method fixed | itself |
+<!-- /vv_kapanan -->

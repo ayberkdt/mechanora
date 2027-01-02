@@ -93,3 +93,14 @@ WD6: sums of two details within 1 to 4 % of the change (channel, plate), 18 % fo
 **Cost**: 8 to 50 s for a detail and four goals on two cores, against 60 to 160 s for one resolved model of the whole part with four goals. For one detail and one goal a new mesh of the part is not slower; the gain lies in many details on one solution of the bare part, and in the statement of the doubt.
 
 **What it does not do.** Details at which loads or supports act; weight; several materials; plasticity and contact; details nearer to each other than their size (each is looked at alone).
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD4 WD5]` | check corrected | `test_workflow_details.py::TestAgainstResolvedModels::test_wd11_stress_and_life_with_the_same_cells_at_the_detail` |
+| `test_workflow_details.py::TestAgainstResolvedModels::test_wd4_wd5_wd10_stress_and_life_as_registered[WD10]` | check corrected | `test_workflow_details.py::TestAgainstResolvedModels::test_wd11_stress_and_life_with_the_same_cells_at_the_detail` |
+<!-- /vv_kapanan -->

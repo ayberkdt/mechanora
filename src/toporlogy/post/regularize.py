@@ -98,6 +98,8 @@ def adaptive_opening(phi: np.ndarray, combine: Callable[[np.ndarray], np.ndarray
         if r == 0.0:
             break
         op = S.opening(phi, r, h)
+        if S.solid_volume(combine(op), h) > v0:              # an opening adds nothing: the drift of two distance fields
+            op = np.maximum(phi, op)
         t = _trial(op, combine, topo0, v0, h, r, -1, max_loss)
         log.append(t)
         if t["accepted"]:
@@ -118,6 +120,8 @@ def adaptive_closing(phi: np.ndarray, combine: Callable[[np.ndarray], np.ndarray
         if r == 0.0:
             break
         cl = S.closing(phi, r, h)
+        if S.solid_volume(combine(cl), h) < v0:                                     # nor does a closing take any away
+            cl = np.minimum(phi, cl)
         t = _trial(cl, combine, topo0, v0, h, r, +1, max_gain)
         log.append(t)
         if t["accepted"]:

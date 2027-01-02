@@ -60,3 +60,14 @@ Then the command was tried on the twelve examples of the repository, which was n
 | examples | ten files with loads or frequencies (curved cells, ties, rollers, a temperature field from our own conduction): at most 3.5e-7 in displacement, force and stress of every node and cell; LE11 as a body of revolution 1.5e-4 in displacement (its cells are wedges). `nafems_t4` has only heat: NOT VERIFIED | |
 
 **What this is worth.** Stiffness, assembly, solution, stresses, weight, rotation and even pressures are now checked against another team's code for any user's part, to all printed digits. Forces on faces, equations of ties and rigid faces, temperatures of the nodes and the constants for plane stress are ours and only handed over.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_crosscheck.py::test_op2_cells_that_are_not_the_same[stress]` | finding | `test_crosscheck.py::test_op2_the_thickness_is_what_its_plane_stress_feels` |
+| `test_crosscheck.py::test_op5_frequencies[T4-1e-05]` | finding | `test_crosscheck.py::test_op5_the_mass_is_the_only_difference[T3-1]`, `[T4-1]`, `[T6-3]`, `[T10-4]`, `[Q4-4]`, `[H8-8]` |
+<!-- /vv_kapanan -->

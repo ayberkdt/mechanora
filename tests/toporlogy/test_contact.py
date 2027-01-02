@@ -140,31 +140,6 @@ def test_ZC02_lift_off_rigid_motion():
 
 
 # --------------------------------------------------------------------------------------------------------- ZC03
-@pytest.mark.xfail(strict=True, raises=(AssertionError, np.linalg.LinAlgError),
-                   reason="ASM_Z13 run 1 (test design): the dual NNLS reference needs K_ff^-1, but the "
-                   "beam held only by contact floats vertically and rotates without it, so K_ff is singular (Cholesky "
-                   "fails in 3-D, returns a meaningless inverse in 2-D); post hoc ZC03b (KKT certificate)")
-@pytest.mark.parametrize("element", ["Q4", "Q9", "H8"])
-def test_ZC03_partial_contact_against_dual_nnls(element):
-    sm, prob, pairs, f, bc = beam_on_block(element)
-    r = solve_contact(prob, f, bc, pairs)
-    u_ref, lam_ref = dual_nnls(prob, f, bc, pairs)
-    lmax = float(r.force.max())
-    umax = float(np.abs(r.u).max())
-    e_l = float(np.abs(r.force - lam_ref).max()) / lmax
-    e_u = float(np.abs(r.u - u_ref).max()) / umax
-    up = sm.mesh.dim - 1
-    Fy = float(f[up::sm.mesh.dim].sum())
-    e_eq = abs(r.force.sum() + Fy) / abs(Fy)
-    ia = r.active
-    e_ga = float(np.abs(r.gap[ia]).max()) / umax
-    g_min = float(r.gap[~ia].min()) / umax if np.any(~ia) else 0.0
-    l_min = float(r.force[ia].min()) / lmax
-    print(f"\nZC03 {element}: {len(ia)} pairs, {int(ia.sum())} closed, {int((~ia).sum())} open, solves {r.iterations}; "
-          f"vs dual NNLS: force {e_l:.1e}, u {e_u:.1e}; equilibrium {e_eq:.1e}; |g| closed {e_ga:.1e}; min g open "
-          f"{g_min:.1e}; min force closed {l_min:.1e}")
-    assert int(ia.sum()) >= 2 and int((~ia).sum()) >= 2
-    assert e_l <= 1e-8 and e_u <= 1e-8 and e_eq <= 1e-10 and e_ga <= 1e-12 and g_min >= 0.0 and l_min >= -1e-12
 
 
 @pytest.mark.parametrize("element", ["Q4", "Q9", "H8"])

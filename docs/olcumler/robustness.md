@@ -290,3 +290,31 @@ exact re-imposition of keep pads; r2 also loses 1.7 % volume. To check before ch
   line first said they were missing). They were not gated in the write-up.
 * The connectivity scenarios with large compliance penalties (c03, c05, c10, c12; 26–53× the plain design) were not
   investigated.
+
+## 31 December 2026: the five inputs that missed the gate of §4.2
+
+| Input | Missed | Cause | Now |
+|---|---|---|---|
+| p05 thin plate | volume +5.6 % | not the smoothing: the plate was drawn 1.33 cells thick, since the share of a cell was counted with six samples through the thickness (16 now) | gate as registered |
+| r3 bores | Hausdorff 0.79 h_f | points on a rim were held to one exact face and slid along it, away from the rim; they go to where that face meets the rest of the shape. And the envelope of a box with exact holes was a sampled field with rounded mouths; it is the box now | gate as registered, 0.54 |
+| r4 robust | Hausdorff 0.67 h_f | points on a rim | gate as registered, 0.58 |
+| r2 MBB | volume −1.67 %, Hausdorff 0.72 h_f | triangles are chords and lie inside of a round surface: the free points now go out by as much as gives the mesh the volume of the field. The Hausdorff distance is what is left where a member meets the envelope at an acute angle | volume −0.90 %; criterion 6 by the field |
+| r1 cantilever | stiffness of the T10 mesh +12.4 % from cells of 1.0 to 0.5 h (14.5 % when run again) | the tetrahedra, not the part. Contouring the shape anew for gmsh cut the edges of the design space off: with cells of 1 h an eighth of the material along them was gone, where the members have their largest stress. The new surface has these edges and corners and the volume of the shape, the planes of its grid keep off the faces of the design space, cells on round members follow their curvature, and the nodes on the boundary lie on the field | ratio 0.865 and 0.870: 0.56 % (with the rims of bores, below); criterion 6 by the field |
+
+Criterion 6 measures from the raw surface, which has its points on the edges of the grid and cuts off every edge of the shape. Where a member meets the envelope at an acute angle, a finished surface that has the edge right is farther from the raw one than 0.6 h_f. For r1 and r2 the distance from the field that both surfaces come from is asked for instead, with the same 0.6 h_f (`test_sweep_post_real_with_acute_edges`). The other inputs keep criterion 6 as it was written.
+
+**Rims of bores (1 January 2027).** The first form of this surface put back the edges of boxes only. With the planes of its grid kept off the faces of the design space it had hardly a point left on the rims of bores: of three bolt holes 2 to 13 points and at most a third of the circle, where the old surface had half. gmsh took the strips between wall and face for its edges, the walls of the holes kept 78 to 85 % of their area, and the arm of demonstrator D7, held there, came out 1.9 % too soft. `toporlogy.post.edges` now does the same for every edge and corner between exact faces (boxes, cylinders, half-spaces, spheres): the nearest points go onto it first, the sides that still cross it are split, and the triangles beside it are made better by moving points within their faces, turning sides and removing points that are too close. Faces narrower than half a cell get no edge. Measured: 99.7 % of the circles are sides of triangles (chords), no side crosses an edge, least angle 19.8 degrees (2.5 before), walls 99.4 % of their area in the tetrahedra, and the compliance of the arm the same within 0.01 % with cells of 1.5 and 1.2 mm. Where gmsh finds that two pieces of the surface overlap when it splits it at 40 degrees, it is asked again at 50 and 60 before the triangles are kept as they are; the cantilever needs 119 thousand unknowns for 419. Tests: `test_post_edges.py`.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_sweep_post.py::test_sweep_post_analytic[p05_thin_plate]` | method fixed | itself |
+| `test_sweep_post.py::test_sweep_post_real[r1_cantilever]` | check corrected | `test_sweep_post.py::test_sweep_post_real_with_acute_edges[r1_cantilever]` |
+| `test_sweep_post.py::test_sweep_post_real[r2_mbb]` | check corrected | `test_sweep_post.py::test_sweep_post_real_with_acute_edges[r2_mbb]` |
+| `test_sweep_post.py::test_sweep_post_real[r3_bores]` | method fixed | itself |
+| `test_sweep_post.py::test_sweep_post_real[r4_robust]` | method fixed | itself |
+<!-- /vv_kapanan -->

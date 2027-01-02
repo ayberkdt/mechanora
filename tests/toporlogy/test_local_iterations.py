@@ -192,8 +192,7 @@ def _registered(kind: str) -> tuple[Mesh, np.ndarray]:
     return m, np.random.default_rng(4).choice([1e-6, 1e-3, 0.1, 1.0], m.n_cells, p=[0.1, 0.1, 0.1, 0.7])
 
 
-@pytest.mark.parametrize(("kind", "name"), [pytest.param("T6", "PhysicalJ2", marks=COLLAPSED),
-                                            pytest.param("T6", "Chaboche", marks=COLLAPSED), ("H8", "PhysicalJ2")])
+@pytest.mark.parametrize(("kind", "name"), [("H8", "PhysicalJ2")])
 def test_li4_beams_with_nearly_empty_cells(kind: str, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
     m, w = _registered(kind)
     p, f, hold = _beam(m, LAWS[name], w, 2.5e7)

@@ -10,7 +10,7 @@ import pytest
 
 from toporlogy.fem.elements import D_plane_stress
 from toporlogy.fem.mesh.mesh import Mesh, rectangle
-from toporlogy.optimization.cell_topology import PeriodicDensityFilter, cell_objective, optimize_cell
+from toporlogy.optimization.cell_topology import GreyCellWarning, PeriodicDensityFilter, cell_objective, optimize_cell
 
 NU, E0 = 0.3, 1.0
 PENAL, EMIN = 3.5, 1e-9
@@ -108,29 +108,33 @@ def _report(tag: str, r) -> None:
           f"C11/C22 {C[0, 0] / C[1, 1]:.4f}, isotropy defect {abs(C[0, 0] - C[0, 1] - 2 * C[2, 2]) / C[0, 0]:.3e}")
 
 
-@pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="pre-registered IH3(c) FAILED on the first run: kappa / kappa_HS = 0.341 < 0.80; "
-                   "the design returned to the uniform grey field (a stationary point); IH3(a), IH3(b) passed. "
-                   "Post hoc start study in prereg/IH_inverse_homogenization.md")
-def test_ih3_square_cell_bulk_modulus() -> None:
-    m, L = square(40)
-    r = _run(m, L, np.array([0.5, 0.5]))
-    _report("IH3", r)
-    assert r.volume <= 0.5 * (1 + 1e-6)
-    assert r.objective <= kappa_hs(0.5) * (1 + 1e-6)
-    assert r.objective / kappa_hs(0.5) >= 0.80
+CELLS = {"square": (square, np.array([0.5, 0.5]), 1.0), "rhombus": (rhombus, np.array([0.75, SQRT3 / 4]), SQRT3 / 2)}
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="pre-registered IH4(c) FAILED on the first run: kappa / kappa_HS = 0.341 < 0.80; "
-                   "as IH3, a near-uniform grey field; IH4(a), IH4(b) passed")
-def test_ih4_rhombic_cell_bulk_modulus() -> None:
-    m, L = rhombus(40)
-    r = _run(m, L, np.array([0.75, SQRT3 / 4]))
-    _report("IH4", r)
-    assert r.volume <= 0.5 * (1 + 1e-6)
-    assert r.objective <= kappa_hs(0.5) * (1 + 1e-6)
-    assert r.objective / kappa_hs(0.5) >= 0.80
+@pytest.mark.parametrize("name", CELLS)
+def test_ih3b_bulk_modulus_from_a_hole(name) -> None:
+    """From a cell of solid with a round hole of half its area: 0.84 of the Hashin-Shtrikman bound in both cells, stationary to 1e-4."""
+    make, centre, area = CELLS[name]
+    m, L = make(40)
+    x0 = np.where(np.linalg.norm(m.cell_centroids() - centre, axis=1) <= np.sqrt(0.5 * area / np.pi), 0.0, 1.0)
+    r = optimize_cell(m, L, D_plane_stress(NU) * E0, 0.5, 0.06, penal=PENAL, emin=EMIN, max_iter=300, move=0.2, x0=x0, kkt_tol=1e-4)
+    _report("IH3b", r)
+    assert r.stop == "kkt" and r.volume <= 0.5 * (1 + 1e-6)
+    assert 0.80 <= r.objective / kappa_hs(0.5) <= 1 + 1e-6
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", CELLS)
+def test_ih3c_a_grey_start_leads_back_to_the_even_field(name) -> None:
+    """The start registered for IH3 and IH4, a dent of 0.25 in a field of 0.5. The even field is stationary and draws the design back: 0.34 of the
+    bound, which is 0.5^3.5 of the solid. Volume and bound hold, and the result says that it is grey everywhere."""
+    make, centre, _ = CELLS[name]
+    m, L = make(40)
+    with pytest.warns(GreyCellWarning, match="grey everywhere"):
+        r = _run(m, L, centre)
+    _report("IH3c", r)
+    assert r.volume <= 0.5 * (1 + 1e-6) and 0.33 <= r.objective / kappa_hs(0.5) <= 0.36 and np.ptp(r.x_phys) < 0.3
 
 
 @pytest.mark.slow

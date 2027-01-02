@@ -57,3 +57,14 @@ First run (`docs/olcumler/fd_d02_ilk_kosu.txt`): 19 passed, 2 failed. No limit w
 **Falsifiers.** None spoke.
 
 **Cost** (three blocks of H8 in a row, 16 056 unknowns, one thread of a virtual Xeon at 2.3 GHz, NumPy 2.5, float64, process time, at most 1.5 GB): 40 direct responses of the whole 35 s; three parts reduced with the search for the proof 14.5 s, of which one reduction 7.2 s, and then 0.9 s for ten frequencies with bounds and the same 40 responses, which are 5.7e-4 of the largest off. 490 unknowns, 3.0 % of the whole. For natural frequencies alone the detour does not pay: the whole gives twelve in 2.2 s.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_component_modes.py::test_cb4_the_band` | finding | `test_component_modes.py::test_cb4c_all_modes_up_to_twice_the_band_prove_nothing`<br>`test_component_modes.py::test_cb4b_a_band_with_a_proof` |
+| `test_component_modes.py::test_cb8_two_dampings[twice]` | finding | `test_component_modes.py::test_cb8_two_dampings[twice the band]`, `[proven]` |
+<!-- /vv_kapanan -->

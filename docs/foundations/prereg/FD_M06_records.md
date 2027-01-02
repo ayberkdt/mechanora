@@ -57,3 +57,13 @@ First run (`docs/olcumler/fd_m06_ilk_kosu.txt`): 6 of 9 passed. One failure was 
 | MR23 | as said | met |
 
 **State.** The acceptance of the plan is met for metals in the plane and in space: every number that an analysis takes from the catalogue is in its results with property, basis, table and page; at another temperature only what is known there is used; nothing is extrapolated. Cards for a metal, a composite lamina, a printed alloy, a rubber and now a foam are in `examples/foundations/materials2`, the last two called synthetic number by number.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_material_records.py::test_mr18_the_same_part[1e-12]` | check corrected | `test_material_records.py::test_mr18_the_same_part` |
+<!-- /vv_kapanan -->

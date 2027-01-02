@@ -89,3 +89,13 @@ scatter of the machine is larger than the difference). That is why no revolve sc
 
 **What this does not show:** nothing was compared with an adjoint of another program. The three reference codes belong to this library, though they share neither the law derivative nor the assembly (HA1) with the new
 one. No design was made here.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_history_adjoint.py::test_ha4_taylor_remainder[Drucker-Prager, not associated, stress at the end]` | check corrected | `test_history_adjoint.py::test_ha4b_the_order_tends_to_two[Drucker-Prager, not associated]` |
+<!-- /vv_kapanan -->

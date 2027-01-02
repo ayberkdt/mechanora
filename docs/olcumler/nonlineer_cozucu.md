@@ -244,3 +244,18 @@ ve `end_strain_energy` kaydı (mevcut components dosyaları bu oturumun değil).
 - `pytest -m baseline`: 8 passed, bütün örneklerde en büyük bağıl fark 0.
 - `ruff check src tests`: temiz; `python -m mypy`: temiz (116 dosya).
 - Yavaş: A6 geçti, A6b strict xfail (ayrıca koşuldu).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_nonlinear_solvers.py::test_a2_pre_registered_global_extrema` | denetim düzeltildi | `test_nonlinear_solvers.py::test_a2_posthoc_local_limit_points` |
+| `test_nonlinear_solvers.py::test_j7_alpha_uniform_over_gauss_points_as_registered[2]` | denetim düzeltildi | `test_nonlinear_solvers.py::test_j7_alpha_uniform_relative_to_the_path_maximum[2]` |
+| `test_nonlinear_solvers.py::test_j7_alpha_uniform_over_gauss_points_as_registered[3]` | denetim düzeltildi | `test_nonlinear_solvers.py::test_j7_alpha_uniform_relative_to_the_path_maximum[3]` |
+| `test_nonlinear_solvers.py::test_j8b_iterations_algorithmic_vs_continuum` | denetim düzeltildi | `test_nonlinear_solvers.py::test_j8b_posthoc_per_step_iterations` |
+| `test_nonlinear_solvers.py::test_d1_v4_last_residual_is_at_the_rounding_floor` | denetim düzeltildi | `test_nonlinear.py::test_newton_error_contraction_is_quadratic[svk]`, `[neo_hooke]` |
+| `test_nonlinear_solvers.py::test_a6b_arch_load_control_negative_control` | yöntem düzeldi | kendisi |
+<!-- /vv_kapanan -->

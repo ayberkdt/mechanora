@@ -16,7 +16,8 @@ training values). In those coordinates y = F β + Z(u) + ε with
   infinite smoothness of the squared exponential e^(−r²/2) unrealistic for physical processes (as reported in
   [RasmussenWilliams2006] §4.2.1); or that squared exponential;
 * ε independent noise of variance g σ² ("nugget"). A topology-optimisation result is not a smooth function of its
-  parameters (local optima), so ``noise="estimate"`` is the default; ``noise="none"`` interpolates (g = 1e-10).
+  parameters (local optima), so ``noise="estimate"`` is the default; ``noise="none"`` interpolates: the model misses
+  the data by g R⁻¹(y − Fβ), with g = 1e-12, or up to 1e-10 where rounding leaves R not positive definite otherwise.
 
 Hyperparameters (log length scales, log g) maximise the restricted (REML) log-likelihood with σ² and β profiled out
 ([Harville1977]), by L-BFGS-B from several starts; the gradient comes from torch autograd. Prediction is the
@@ -31,7 +32,10 @@ Leave-one-out
 -------------
 With the hyperparameters fixed, the LOO residual and variance of observation i are (Qy)ᵢ / Qᵢᵢ and σ² / Qᵢᵢ with
 Q = R⁻¹ − R⁻¹F (FᵀR⁻¹F)⁻¹ FᵀR⁻¹ ([Dubrule1983], record level; for F = 0 this is [RasmussenWilliams2006] eq. 5.12;
-β is re-estimated without point i, σ² is not). ``diagnostics()`` reports Q² = 1 − Σeᵢ²/Σ(yᵢ − ȳ)², the LOO RMSE and
+β is re-estimated without point i, σ² is not). The LOO error is not the error of the model: a point that is left out
+lies farther from the others than a place in between, and at the rim it is extrapolated. For the Branin function and
+spread designs of 20 to 90 points it was 1.2 to 8 times the error at 1000 other places (test S7b), for the borehole
+function with 80 points 0.54 of it. ``diagnostics()`` reports Q² = 1 − Σeᵢ²/Σ(yᵢ − ȳ)², the LOO RMSE and
 the share of standardised LOO residuals inside ±1.96. ``trustworthy`` is Q² ≥ :data:`TRUST_Q2` and coverage ≥
 :data:`TRUST_COVERAGE`: a rule of thumb for preliminary design, not a statistical test.
 
@@ -49,6 +53,7 @@ and L1t of ``kesif_saglamlik_onkayit.md``). Sources: ``docs/olcumler/kesif_kayna
 """
 from __future__ import annotations
 
+import contextlib
 import math
 from dataclasses import dataclass
 from typing import Any
@@ -59,8 +64,8 @@ from scipy.linalg import cho_factor, cho_solve, solve_triangular
 from scipy.optimize import minimize
 from scipy.stats import qmc
 
-__all__ = ["GaussianProcess", "CoKriging", "SurrogateDiagnostics", "LeaveOneOut", "KERNELS", "TRENDS",
-           "TRUST_Q2", "TRUST_COVERAGE", "restricted_log_likelihood"]
+__all__ = ["GaussianProcess", "CoKriging", "SingularCorrelation", "SurrogateDiagnostics", "LeaveOneOut", "KERNELS",
+           "TRENDS", "TRUST_Q2", "TRUST_COVERAGE", "restricted_log_likelihood"]
 
 KERNELS = ("matern52", "squared_exponential")
 TRENDS = ("constant", "linear", "custom")
@@ -74,7 +79,8 @@ LENGTH_BOUNDS = (1e-2, 2e1)
 NUGGET_BOUNDS = (1e-8, 1.0)
 #: largest unit length scale searched when the nugget is fixed (longer ones make R ill-conditioned)
 FIXED_NOISE_LENGTH_MAX = 1e1
-INTERPOLATION_NUGGET = 1e-10
+#: nugget ratios tried one after the other for interpolation
+INTERPOLATION_NUGGETS = (1e-12, 1e-11, 1e-10)
 #: the first optimiser start; also the hyperparameters of a model of constant data
 START_LENGTH = 0.3
 START_NUGGET = 1e-3
@@ -89,6 +95,10 @@ SQRT5 = math.sqrt(5.0)
 
 
 # ==================================================================================================== data
+class SingularCorrelation(ValueError):
+    """The correlation matrix of the training points is not positive definite in floating point."""
+
+
 def _as_bounds(bounds: Any) -> np.ndarray:
     b = np.asarray(bounds, float)
     if b.ndim != 2 or b.shape[1] != 2 or not np.isfinite(b).all() or not (b[:, 0] < b[:, 1]).all():
@@ -163,7 +173,7 @@ def _fixed_nugget(noise: str | float) -> float | None:
         if noise == "estimate":
             return None
         if noise == "none":
-            return INTERPOLATION_NUGGET
+            return INTERPOLATION_NUGGETS[0]
         raise ValueError(f'noise {noise!r}: "estimate", "none" or a positive nugget ratio')
     g = float(noise)
     if not (math.isfinite(g) and g > 0):
@@ -292,7 +302,8 @@ class GaussianProcess:
         try:
             self._cR = cho_factor(R, lower=True)
         except np.linalg.LinAlgError:
-            raise ValueError("the correlation matrix is singular: duplicate points need noise='estimate'") from None
+            raise SingularCorrelation("the correlation matrix is singular: duplicate points need noise='estimate'"
+                                      ) from None
         self._Ri_F = cho_solve(self._cR, self.F)
         self._A = self.F.T @ self._Ri_F
         try:
@@ -313,12 +324,22 @@ class GaussianProcess:
         """REML fit. ``noise``: "estimate" (nugget ratio in [1e-8, 1]), "none" (interpolation) or a fixed nugget
         ratio g (noise variance / signal variance). The likelihood is evaluated on the points in one fixed order
         (sorted by coordinates, then value), so the hyperparameters do not depend on the order of the rows."""
-        b, U, yv, Fm = _prepare(X, y, bounds, kernel, trend, F)
         fixed_g = _fixed_nugget(noise)
         if isinstance(n_starts, bool) or not isinstance(n_starts, (int, np.integer)) or n_starts < 1:
             raise ValueError("n_starts: an integer >= 1")
-        if fixed_g == INTERPOLATION_NUGGET and _has_duplicates(U):
+        if noise != "none":
+            return cls._fit(X, y, bounds, kernel, trend, F, fixed_g, n_starts, seed)
+        if _has_duplicates(_prepare(X, y, bounds, kernel, trend, F)[1]):
             raise ValueError("duplicate points cannot be interpolated: use noise='estimate'")
+        for g in INTERPOLATION_NUGGETS[:-1]:
+            with contextlib.suppress(RuntimeError, SingularCorrelation):
+                return cls._fit(X, y, bounds, kernel, trend, F, g, n_starts, seed)
+        return cls._fit(X, y, bounds, kernel, trend, F, INTERPOLATION_NUGGETS[-1], n_starts, seed)
+
+    @classmethod
+    def _fit(cls, X: Any, y: Any, bounds: Any, kernel: str, trend: str, F: Any, fixed_g: float | None, n_starts: int,
+             seed: int) -> GaussianProcess:
+        b, U, yv, Fm = _prepare(X, y, bounds, kernel, trend, F)
         order = np.lexsort((yv, *U.T[::-1]))
         scale = _standardisation(yv[order])
         d = b.shape[0]

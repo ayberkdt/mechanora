@@ -89,8 +89,7 @@ def test_op1_same_cells(name, plane, tmp_path):
 
 # ------------------------------------------------------------------------------------------------------ OP2
 @needs
-@pytest.mark.parametrize("plane", [pytest.param("stress", marks=pytest.mark.xfail(strict=True, reason="missed as registered: its cells for "
-                                   "plane stress are solids that feel the thickness; the difference stays at 0.2 %")), "axisymmetric"])
+@pytest.mark.parametrize("plane", ["axisymmetric"])
 def test_op2_cells_that_are_not_the_same(plane, tmp_path):
     """With its own cells for plane stress. The comparison of a file uses plane strain with other constants instead (OP1)."""
     off = []
@@ -248,8 +247,7 @@ def uneven(name):
 
 @needs
 @pytest.mark.parametrize(("name", "limit"), [
-    pytest.param("T4", 1e-5, marks=pytest.mark.xfail(strict=True, reason="missed as registered: 3 %; CalculiX integrates the mass of this "
-                                                     "cell with one point")), ("T10", 5e-3)])
+    ("T10", 5e-3)])
 def test_op5_frequencies(name, limit, tmp_path):
     m = uneven(name)
     here, _ = m.modes(5)

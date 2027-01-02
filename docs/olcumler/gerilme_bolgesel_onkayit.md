@@ -116,3 +116,15 @@ Okuma ve sınırlar:
 * B'de bölgeler 1–3'ün değerleri 0,26 / 0,06 / 0,0001: kısıtın yükünü bölge 0 taşıyor; dört bölgeli P-norm bu
   problemde tek bölgeden belirgin farklı değil.
 * L köşesi tekil (`gerilme.md` §3.4); bu ağdaki uygunluk yakınsama iddiası değildir. Tek problem, tek ağ.
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_stress_regions.py::test_rs3_region_gradients_against_central_differences[spatial]` | denetim düzeltildi | `test_stress_regions.py::test_rs3_posthoc_richardson[spatial]` |
+| `test_stress_regions.py::test_rs3_region_gradients_against_central_differences[stress_level]` | denetim düzeltildi | `test_stress_regions.py::test_rs3_posthoc_richardson[stress_level]` |
+| `test_stress_regions.py::test_rr2_three_realisation_gradient_against_central_differences` | denetim düzeltildi | `test_stress_regions.py::test_rr2_posthoc_richardson` |
+<!-- /vv_kapanan -->

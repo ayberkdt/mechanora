@@ -68,3 +68,13 @@ Runs: `docs/olcumler/fd_e01_ilk_kosu.txt` (first), then the corrections below. F
 **Falsifiers.** None spoke.
 
 **State of E01, E02 and E06.** The criteria of the plan are met: divergence and roots 2e-16 (1e-6), residual 2e-16 (1e-6), flutter within 5e-7 of an independent solution (3 %), time against frequency 0.04 % (3 %). NOT VERIFIED: any wind-tunnel test; the printed numbers of Hodges and Pierce and of Pratt and Walker are from memory.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_aeroelastic_section.py::test_se16_a_fit_with_three_decays` | check corrected | `test_aeroelastic_section.py::test_se17_a_fit_with_six_decays` |
+<!-- /vv_kapanan -->

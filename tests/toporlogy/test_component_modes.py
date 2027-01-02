@@ -166,10 +166,12 @@ def test_cb4_what_the_estimate_tells(built):
     assert ratio.size > 5 and ratio.min() > 0.8 and ratio.max() < 1.25
 
 
-@pytest.mark.xfail(strict=True, reason=TWICE)
-def test_cb4_the_band(built):
+def test_cb4c_all_modes_up_to_twice_the_band_prove_nothing(built):
+    """A common rule. The lowest modes that it leaves out move the interface too much: more than the registered 2 % in the frequencies or in the
+    response. ``band`` and ``error`` ask for what is meant (CB4b)."""
     frequency, response, _ = band_of(built, up_to=2.0)
-    assert frequency < 0.02 and response < 0.02
+    print("CB4c", frequency, response)
+    assert 0.02 < max(frequency, response) < 0.5
 
 
 def test_cb4b_a_band_with_a_proof(built):
@@ -237,11 +239,10 @@ def test_cb7_one_part_at_two_places():
     assert np.abs(np.array(fa) / np.array(fb) - 1.0).max() < 1e-9
 
 
-@pytest.mark.parametrize("how", [
-    pytest.param("twice", marks=pytest.mark.xfail(strict=True, reason=(
-        "missed as registered: with all modes up to twice the band and loss factors of 0.005 and 0.1 the response is off by "
-        "3.6 % of its largest value (FD_D02)"))), "proven"])
-def test_cb8_two_dampings(built, how):
+@pytest.mark.parametrize(("how", "least", "most"), [("twice", 0.02, 0.06), ("proven", 0.0, 0.02)], ids=["twice the band", "proven"])
+def test_cb8_two_dampings(built, how, least, most):
+    """Loss factors of 0.005 and 0.1. With all modes up to twice the band the response is off by 3.6 % of its largest value (2 % were registered), with those
+    that prove what is asked by less than 2 %."""
     s, links, w, exact = built["H8"]
     hi = 1.02 * exact.frequency[3]
     way = {"up_to": 2.0 * TAU * hi} if how == "twice" else {"band": TAU * hi, "error": 5e-5}
@@ -254,7 +255,7 @@ def test_cb8_two_dampings(built, how):
     there = FrequencyResponse(w, parts=list(zip(K, g, strict=True))).direct(om, F, F).value[0, 0]
     here = FrequencyResponse(j.model, parts=[(sp.csr_matrix(j.stiffness_of(i)), g[i]) for i in range(2)]).direct(om, F, F).value[0, 0]
     print("CB8", np.abs(here - there).max() / np.abs(there).max())
-    assert np.abs(here - there).max() < 0.02 * np.abs(there).max()
+    assert least < np.abs(here - there).max() / np.abs(there).max() < most
 
 
 def test_cb9_across_the_interface(built):

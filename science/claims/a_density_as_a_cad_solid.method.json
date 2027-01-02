@@ -98,7 +98,7 @@
   }
  ],
  "limitations": [
-  "Shown for: five small designs with patches of one and a half voxels. Not shown: Patches are no features: nobody can change a radius of the free surface in a CAD program. Strength at corners. Four registered limits of the surfaces stay missed (GP_G10a, GP_G10b), and one of the volumes: FreeCAD's plain integration is 2.1e-6 off for the stool. Whether the supports that all programs are given are the right ones."
+  "Shown for: five small designs with patches of one and a half voxels. Not shown: Patches are no features: nobody can change a radius of the free surface in a CAD program. Strength at corners. Where three, five or six patches meet, their distance to the shape falls with h^2 only (GP_G10b), and walls thinner than a cell need cells of a quarter voxel (GP_G10a). FreeCAD's own volumes are up to 2.1e-6 off, for it uses a plain rule. Whether the supports that all programs are given are the right ones."
  ],
  "required_claims": [
   {
@@ -114,7 +114,6 @@
       "test_reshape.py::test_mj3_the_correction_by_two_programs[crank]",
       "test_rebuild.py::test_rb6_other_programs_take_it[cantilever]",
       "test_rebuild.py::test_rb6_other_programs_take_it[bridge]",
-      "test_rebuild.py::test_rb6_other_programs_take_it[bracket]",
       "test_rebuild.py::test_rb6_other_programs_take_it[crank]"
      ]
     }

@@ -238,7 +238,7 @@ optimizer  - optimizer (4)
          asydecr=0.7  asyincr=1.2  asymin=0.01  asymax=10.0  albefa=0.1  c=1000.0  d=1.0
          normalise=first
   mma    move=0.2  asyinit=0.5  asydecr=0.7  asyincr=1.2  asymin=0.01  asymax=10.0  albefa=0.1
-         raa0=1e-05  c=1000.0  d=1.0  normalise=first
+         raa0=1e-05  c=1000.0  d=1.0  normalise=first  settle=4
   oc     move=0.2  l1=0.0  l2=1000000000.0  bisection_tol=0.0001  max_bisect=80  dv_scale=null
          max_cycles=200
   simpl  line_search=armijo  c1=0.0001  max_backtrack=10  alpha_min=1e-12
@@ -250,7 +250,7 @@ schedule  - continuation schedule (4)
   multiplier_update           every=5  tol=0.001  min_updates=1  beta0=null  beta_max=16.0
                               beta_every=25  reset_optimizer=false
   robust_continuation         beta0=1.0  beta_max=32.0  every=50  tol=null  volume_every=20
-                              target=null  update_volume=true
+                              target=null  update_volume=true  factor=2.0
 
 post  - post-processing step after the run (24)
   band_structure        density_ratio=?  band=null  bands=8  per=12  tol=0.01  volume=null

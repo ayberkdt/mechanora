@@ -49,7 +49,7 @@
    "id": "W4",
    "what": "in metal: first three frequencies of the shells against solids in NGSolve, hexahedra on the corners of the STEP file, largest difference",
    "reason": "the walls are 2000 times as long as thick",
-   "value": 0.010012170976094747,
+   "value": 0.010681972826520392,
    "unit": "",
    "beside": null,
    "by": "",
@@ -61,11 +61,11 @@
    "id": "W5",
    "what": "in metal: first bending frequency of the beam against the shells",
    "reason": "a beam does not know that the skin behind the box lags",
-   "value": 2.137422415179729,
+   "value": 2.137423015005175,
    "unit": "Hz",
-   "beside": 2.1654827885444132,
+   "beside": 2.1669311509642792,
    "by": "this library",
-   "off": -0.01295802188460038,
+   "off": -0.01361747739238195,
    "limit": "within 0.05",
    "verdict": "PASS"
   },
@@ -203,14 +203,14 @@
    "error": null
   },
   "shell bending": {
-   "value": 2.1654827885444132,
+   "value": 2.1669311509642792,
    "unit": "Hz",
    "by": "this library",
    "stage": "shells and a beam in metal",
    "error": null
   },
   "beam bending": {
-   "value": 2.137422415179729,
+   "value": 2.137423015005175,
    "unit": "Hz",
    "by": "this library",
    "stage": "shells and a beam in metal",
@@ -224,7 +224,7 @@
    "error": null
   },
   "metal apart": {
-   "value": 0.010012170976094747,
+   "value": 0.010681972826520392,
    "unit": "",
    "by": "another program",
    "stage": "shells and a beam in metal",
@@ -409,47 +409,47 @@
  "stages": [
   {
    "stage": "the document, drawn by FreeCAD",
-   "seconds": 1.7,
+   "seconds": 2.2,
    "left out": ""
   },
   {
    "stage": "skin and spars",
-   "seconds": 0.7,
+   "seconds": 0.8,
    "left out": ""
   },
   {
    "stage": "shells and a beam in metal",
-   "seconds": 41.8,
+   "seconds": 47.7,
    "left out": ""
   },
   {
    "stage": "plies, vibration, air",
-   "seconds": 118.9,
+   "seconds": 121.9,
    "left out": ""
   },
   {
    "stage": "thicker by one factor, as by hand",
-   "seconds": 133.2,
+   "seconds": 133.3,
    "left out": ""
   },
   {
    "stage": "the thinnest plies that keep the speed",
-   "seconds": 1138.3,
+   "seconds": 1077.8,
    "left out": ""
   },
   {
    "stage": "back in FreeCAD, and analysed again from there",
-   "seconds": 199.2,
+   "seconds": 216.3,
    "left out": ""
   },
   {
    "stage": "every motion of the final wing",
-   "seconds": 13.2,
+   "seconds": 16.1,
    "left out": ""
   },
   {
    "stage": "another program for the air",
-   "seconds": 3.5,
+   "seconds": 4.3,
    "left out": ""
   }
  ],
@@ -466,10 +466,10 @@
  ],
  "verdict": "PASS",
  "files": {
-  "wing.FCStd": "80b6035763f2edd2",
-  "first.step": "d22ca039ffcea1cd",
-  "wing_final.FCStd": "3d92ef6ac63a4d86",
-  "final.step": "8f02b81f0cac0028"
+  "wing.FCStd": "b6041e3c8cf1f057",
+  "first.step": "29db47ae34e6537f",
+  "wing_final.FCStd": "cb7cc43369628906",
+  "final.step": "c109f8b60f8cc0f5"
  },
  "kept": {
   "notes": [
@@ -477,19 +477,19 @@
    "thin flat wall of 0.7 mm between faces 9 and 13, 1.119e+04 mm2 is 9 times as wide as it is thick; below 10 a shell is a rough model of it"
   ],
   "metal, shells": [
-   2.1654827885444132,
-   13.455529038279458,
-   32.58091942504931
+   2.1669311509642792,
+   13.464452468567337,
+   32.56708978674251
   ],
   "metal, beam": [
-   2.137422415179729,
-   13.26529677458827,
-   32.48268052371467
+   2.137423015005175,
+   13.265348560416347,
+   32.48331354090845
   ],
   "metal, NGSolve": [
-   2.144172520927788,
-   13.322145440362151,
-   32.55352845100736
+   2.1441691536537526,
+   13.322145670523856,
+   32.55352846854352
   ],
   "ply bending on the mesh of the design": 3.0535001684140477,
   "turns": [

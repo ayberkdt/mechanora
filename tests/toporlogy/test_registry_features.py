@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import copy
 import json
+import types
 
 import numpy as np
 import pytest
@@ -380,6 +381,26 @@ def test_gate_verdict_in_summary_and_exit_code(capsys, tmp_path):
     g = json.loads((tmp_path / "b" / "summary.json").read_text(encoding="utf-8"))["post"]["connectivity_gate"]
     assert g["verdict_before_repair"] == "FAIL" and g["verdict"] != "FAIL" and g["repair"]["bridges"] >= 1
     assert (tmp_path / "b" / "result_repaired.npz").is_file()
+
+
+def test_cut_repair_takes_a_grey_member_as_it_is(tmp_path):
+    """A frame whose lower beam is 0.44 dense in one place: two bodies at 0.5, one at 0.44. Where no density gives one body the verdict stays."""
+    x = np.zeros((30, 12))
+    x[1:6, :8], x[24:29, :8], x[6:24, 5:8] = 1.0, 1.0, 0.9
+    x[14] = np.where(x[14] > 0, 0.44, 0.0)
+    s = build_setup(split(ties=None, constraint="none", repair="cut"))
+    name, step = s.post[0]
+    out = step(types.SimpleNamespace(xphys=x), s.study, tmp_path)
+    assert name == "connectivity_gate" and out["verdict_before_repair"] == "FAIL" and out["verdict"] != "FAIL"
+    assert out["repair"]["cut"] == pytest.approx(0.44) and out["repair"]["added_cells"] == 3
+    assert "cut at 0.44 instead of 0.5, +3 cells; was FAIL" in out["summary"]
+    y = np.load(tmp_path / "result_repaired.npz")["xphys"]
+    assert (y[14, 5:8] == 1.0).all() and np.array_equal(np.delete(y, 14, 0), np.delete(x, 14, 0))
+    x[14] = 0.2 * (x[14] > 0)
+    out = step(types.SimpleNamespace(xphys=x), s.study, tmp_path)
+    assert out["verdict"] == "FAIL" and "repair" not in out and out["passed"] is False
+    with pytest.raises(ConfigError, match="none | cut | bridge"):
+        build_setup(split(repair="glue"))
 
 
 def test_bridge_repair_is_a_variant_not_a_mutation(tmp_path):

@@ -52,3 +52,13 @@ First run (`docs/olcumler/fd_t03_uzak_ilk_kosu.txt`): 10 passed, 8 failed. No li
 **Falsifiers.** None spoke: with twice the cells of the track the height is as good (7.7e-4, it is the tip that decides), with twice the cells of the tip it is 3.0e-4.
 
 **State.** The plan leaves the task partial while large sliding and self contact are missing. Both are there now, for parts that stay in small strains and small turns. Contact with yielding, in histories and in vibrations is not there. NOT VERIFIED with any measured contact.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_far_sliding.py::test_fs4_the_force_along_the_wave[24]` | check corrected | `test_far_sliding.py::test_fs4_the_force_along_the_wave` |
+<!-- /vv_kapanan -->

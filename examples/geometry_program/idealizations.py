@@ -1,8 +1,11 @@
 """How far beams and shells are off, against solids (record GP_G6d).
 
     python examples/geometry_program/idealizations.py OUT.json SEED NUMBER [--both-ends]
+    python examples/geometry_program/idealizations.py OUT.json SEED NUMBER --again      # beams and shells anew, solids kept
+    python examples/geometry_program/idealizations.py OUT.json --fit                    # weights of the doubt
 
-A part that failed (no memory, no time) is tried again when the command is given once more; the others stay.
+A part that failed (no memory, no time) is tried again when the command is given once more; the others stay. ``--again``
+is for a change in the beams or shells: the solids do not know of it.
 
 Parts are drawn by lot from ten families: bars, angles, channels, Z and I sections, hats, boxes, round tubes, plates
 with ribs, conical tubes; with a seed from 1000 on from four others: T and cross sections, channels with lips, boxes of
@@ -173,7 +176,45 @@ def tube(R: float, R2: float, t: float, L: float, m: Elastic, across: int, along
     return {k: out[k] for k in (*(() if both else ("x", "y", "z")), *(f"f{i + 1}" for i in range(modes)))}, n_all
 
 
-def one(seed: int, number: int, both: bool = False) -> dict:
+def fit(rows: list[dict], kind: str) -> tuple[float, ...]:
+    """Weights for which 97.5 % of the answers lie in their range: what a range misses counts 39 times as much as what it has too much, up to
+    100 %. "always" is not below 0.01; the weights of "curved axis" and "volume" are no fit (notes of the module)."""
+    from scipy.optimize import minimize
+
+    from toporlogy.workflow.idealize import BEAM, SHELL, WEIGHTS, expected
+    fixed = (BEAM if kind == "beam" else SHELL).index("curved axis" if kind == "beam" else "volume")
+    cases = [(x["answers"][kind], x["solid"]) for x in rows if "values" in x.get("answers", {}).get(kind, {})]
+
+    def weights(z: Any) -> tuple[float, ...]:
+        w = np.insert(np.exp(z), fixed, 1.0)
+        return (max(float(w[0]), 0.01), *(float(v) for v in w[1:]))
+
+    def loss(z: Any) -> float:
+        out = 0.0
+        for a, truth in cases:
+            r = expected(kind, {**a["values"], **a["more"]}, a["reasons"], weights(z))
+            for g, v in a["values"].items():
+                low, high = r[g][0] / v, r[g][1] / v
+                s = truth[g] / v
+                out += 39.0 * max(low - s, s - high, 0.0) + max(min(max(high - 1, 1 - low), 1.0) - abs(s - 1), 0.0)
+        return out
+    best = None
+    for start in (np.delete(np.log(np.maximum(WEIGHTS[kind], 1e-3)), fixed), *(np.full(len(WEIGHTS[kind]) - 1, np.log(v)) for v in (0.03, 0.3))):
+        z, last = start, np.inf
+        for _ in range(12):                                                   # the simplex shrinks early; begin anew where it ended
+            r = minimize(loss, z, method="Nelder-Mead", options={"maxiter": 600, "xatol": 1e-3, "fatol": 1e-4})
+            z = np.maximum(r.x, -12.0)
+            if last - r.fun < 1e-3:
+                break
+            last = r.fun
+        if best is None or r.fun < best[0]:
+            best = (r.fun, z)
+        print(kind, "loss", round(r.fun, 3), [f"{v:.3g}" for v in weights(z)])
+    return weights(best[1])
+
+
+def one(seed: int, number: int, both: bool = False, known: dict | None = None) -> dict:
+    """``known``: a part of before, whose solids are taken over."""
     rng = np.random.default_rng([seed, number])
     kind = family(seed, number)
     K = occ()
@@ -219,11 +260,16 @@ def one(seed: int, number: int, both: bool = False) -> dict:
     q = Question(("root", "tip"), {}, 4) if both else Question(("root",), {c: [("tip", 100.0 * np.eye(3)[i])] for i, c in enumerate("xyz")}, 4)
     out: dict = {"family": kind, "length": L, "size": d, "thickness": t, "answers": {}}
 
-    clock = time.time()
-    coarse, _ = truth(1.0)
-    out["solid"], out["unknowns"] = truth(0.8)
-    out["change"] = {k: v / coarse[k] - 1 for k, v in out["solid"].items()}
-    out["seconds"] = {"solid": round(time.time() - clock, 1)}
+    if known is not None:
+        if abs(known["length"] - L) > 1e-9 * L or known["family"] != kind:
+            raise ValueError("another part")
+        out |= {k: known[k] for k in ("solid", "unknowns", "change")} | {"seconds": {"solid": known["seconds"]["solid"]}}
+    else:
+        clock = time.time()
+        coarse, _ = truth(1.0)
+        out["solid"], out["unknowns"] = truth(0.8)
+        out["change"] = {k: v / coarse[k] - 1 for k, v in out["solid"].items()}
+        out["seconds"] = {"solid": round(time.time() - clock, 1)}
     for k in ("beam", "shell"):
         clock = time.time()
         try:
@@ -239,18 +285,24 @@ def one(seed: int, number: int, both: bool = False) -> dict:
 if __name__ == "__main__":
     both = ["--both-ends"] * ("--both-ends" in sys.argv)
     if sys.argv[1] == "--one":
-        print("@@" + json.dumps(one(int(sys.argv[2]), int(sys.argv[3]), bool(both))))
+        file = [a for a in sys.argv[4:] if not a.startswith("--")]
+        old = json.loads(Path(file[0]).read_text(encoding="utf-8"))[int(sys.argv[3])] if file else None
+        print("@@" + json.dumps(one(int(sys.argv[2]), int(sys.argv[3]), bool(both), old)))
+        sys.exit()
+    if "--fit" in sys.argv:
+        print({k: tuple(float(f"{v:.2g}") for v in fit(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")), k)) for k in ("beam", "shell")})
         sys.exit()
     target, seed, n = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
     rows = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
+    again = "--again" in sys.argv
     for i in range(n):
-        if i < len(rows) and "failed" not in rows[i]:
+        if i < len(rows) and "failed" not in rows[i] and not again:
             continue
         try:
-            r = subprocess.run([sys.executable, __file__, "--one", str(seed), str(i), *both], capture_output=True, text=True, timeout=400, env={**os.environ, "OMP_NUM_THREADS": "1"})
+            r = subprocess.run([sys.executable, __file__, "--one", str(seed), str(i), *([str(target)] if again else []), *both], capture_output=True, text=True, timeout=400, env={**os.environ, "OMP_NUM_THREADS": "1"})
             line = next((x for x in r.stdout.splitlines() if x.startswith("@@")), None)
             new = json.loads(line[2:]) if line else {"failed": (r.stderr.strip().splitlines() or [str(r.returncode)])[-1][:300], "family": family(seed, i)}
         except subprocess.TimeoutExpired:
             new = {"failed": "400 s", "family": family(seed, i)}
         rows[i:i + 1] = [new]
-        target.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+        target.write_text("[\n" + ",\n".join(map(json.dumps, rows)) + "\n]\n", encoding="utf-8")

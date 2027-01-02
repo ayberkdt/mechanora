@@ -10,8 +10,9 @@ shear centre from solutions on a mesh of that section (:mod:`toporlogy.fem.mesh.
 is. The number of members decides how well a curved axis and a taper are followed.
 
 ``notes`` says where a beam is a poor model of the part: a length below ten times the size of the section, an axis with
-a radius below ten times its height, an open thin section whose warping is held at a support, sections that do not add
-up to the volume. These are rules of thumb; how large the error is, :mod:`toporlogy.workflow.idealize` asks."""
+a radius below ten times its height, an open thin section, whose stresses from held warping are not in those of the
+frame, sections that do not add up to the volume. These are rules of thumb; how large the error is,
+:mod:`toporlogy.workflow.idealize` asks."""
 from __future__ import annotations
 
 import math
@@ -93,10 +94,11 @@ def _doubts(line: PartAxis, sections: Sequence[CrossSection]) -> tuple[str, ...]
                    "section; the stresses are not those of a straight beam")
     for s in sections:
         thin = s.section.J / s.polar
-        reach = math.sqrt(2.6 * s.Cw / s.section.J)                             # sqrt(E C_w/(G J)) for nu = 0.3
+        reach = math.sqrt(2.6 * s.Cw * (1.0 / s.section.J + 1.0 / s.section.Js)) if s.section.Js else 0.0  # nu = 0.3
         if thin < 0.1 and reach > 0.1 * line.length:
-            out.append(f"the section is open and thin (torsion constant {thin:.2g} of the polar moment): where its "
-                       f"warping is held it is stiffer in torsion over about {reach:.3g}")
+            out.append(f"the section is open and thin (torsion constant {thin:.2g} of the polar moment): over about "
+                       f"{reach:.3g} from where its warping is held a torque also makes normal stress, which "
+                       "FrameSolution.warping knows and stress does not")
             break
     return tuple(out)
 

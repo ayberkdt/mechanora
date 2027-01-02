@@ -128,3 +128,13 @@ five laws; thresholds 1e-10 / 1e-10 / 1e-9); central-difference tangent ≤ 5.4e
 Capability level: **L1** (material point) for MooneyRivlin, Ogden, Gent, ArrudaBoyce, FiberTension in 3-D and plane
 strain. Not L2: no physical finite-strain FE exists (FE-A finite is ABSENT), so no element or patch evidence.
 Experimental validation: none.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_hyperelastic.py::test_h10c_fiber_inactive_in_compression_equals_base` | check corrected | `test_hyperelastic.py::test_h10c_posthoc_strict_compression_and_the_switch_point` |
+<!-- /vv_kapanan -->

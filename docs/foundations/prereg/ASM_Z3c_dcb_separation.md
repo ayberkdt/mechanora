@@ -107,3 +107,13 @@ DCL05b passed (1 passed, 1 xfailed, 773.5 s). The largest mesh-to-mesh differenc
 
 Status: medium-mesh propagation against LEFM, energy, constraint and unload/reload are verified under separation
 control. Mesh sensitivity is verified only to the post hoc DCL05b bound.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_dcb_separation.py::test_DCL05_mesh_sensitivity` | check corrected | `test_dcb_separation.py::test_DCL05b_posthoc_mesh_differences_within_path_oscillation` |
+<!-- /vv_kapanan -->

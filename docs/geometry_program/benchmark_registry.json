@@ -96,11 +96,14 @@
     "docs/olcumler/GP_G6d_first_training.json",
     "docs/olcumler/GP_G6d_first_held_back.json",
     "docs/olcumler/GP_G6d_second_held_back.json",
-    "docs/olcumler/GP_G6d_second_unseen.json"
+    "docs/olcumler/GP_G6d_second_unseen.json",
+    "docs/olcumler/GP_G6d_third_training.json",
+    "docs/olcumler/GP_G6d_third_held_back.json",
+    "docs/olcumler/GP_G6d_third_unseen.json"
    ],
    "run": "examples/geometry_program/idealizations.py OUT.json SEED NUMBER",
    "test": "test_workflow_idealize.py",
-   "note": "training, held back and unseen parts are kept apart; the first round is kept with its fault"
+   "note": "training, held back and unseen parts are kept apart; the rounds before the fourth are kept with the beams and shells of their time, the first with its fault"
   },
   {
    "id": "GB09",
@@ -121,7 +124,8 @@
    "level": 4,
    "data": [
     "docs/olcumler/GP_G10d_tasarimlar.json",
-    "docs/olcumler/GP_G10d_braket_mesnedi.json"
+    "docs/olcumler/GP_G10d_braket_mesnedi.json",
+    "docs/olcumler/GP_G10d_ucgenler.json"
    ],
    "run": "tests/toporlogy/_rebuild_cases.py",
    "test": "test_reshape.py",

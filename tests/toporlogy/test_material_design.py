@@ -341,17 +341,6 @@ def test_a2_periodicity() -> None:
         angle_period([plane_stress(ElasticTensor.isotropic(1.0, 0.3).stiffness())])
 
 
-@pytest.mark.xfail(strict=True, reason="A2 (6 x 6 part) FAIL, measured 0.206: a turn by pi about z is "
-                   "diag(-1, -1, 1), not -I; the 3-D tensor of a triclinic material is not pi-periodic about z (the "
-                   "pre-registration claimed it was). The reduced 3 x 3 matrix is (test_a2_periodicity).")
-def test_a2_full_tensor_pi_periodicity() -> None:
-    A = np.random.default_rng(2).normal(size=(6, 6))
-    Ctri = A @ A.T + 6 * np.eye(6)
-    for a in np.linspace(-170, 170, 11):
-        assert rel(rotate_stiffness(Ctri, rotation_about_z(a + 180.0)), rotate_stiffness(Ctri, rotation_about_z(a))) \
-            <= 1e-14
-
-
 def test_a2_posthoc_full_tensor_period_needs_a_two_fold_z_axis() -> None:
     """POST HOC (after A2 failed): the 3-D tensor is pi-periodic about z when z is a two-fold axis (orthotropic
     with axis 3 = z), and the components with an odd number of z indices are those that change sign."""
@@ -450,9 +439,6 @@ def _local_minima(c: np.ndarray) -> int:
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="A6 FAIL: the angle criterion holds for every start (error <= 1 deg), the "
-                   "compliance criterion does not: MMA oscillates +-1.6 deg about the optimum 0 deg with a constant "
-                   "step (change 9e-3), c_opt / c_sweep_min = 1.00084 (start 0), 1.00029 (starts +-45) > 1 + 1e-9")
 def test_a6_global_angle_matches_the_sweep() -> None:
     angles, cs = sweep_cantilever()
     k = int(np.argmin(cs))
@@ -588,15 +574,9 @@ def _g_case(case: str) -> tuple[Any, np.ndarray, np.ndarray]:
     return c, x, dvec
 
 
-_G2_FAIL = "G2 FAIL: slope over the pre-registered h in [1.25e-2, 1e-1] is {} (< 1.9; the steps are outside the " \
-           "asymptotic range, the slope is 2.00 for h <= 1e-3: test_g2_posthoc_small_steps)"
-
-
 @pytest.mark.parametrize("case", [
     "a-simplex",
-    pytest.param("a-recursive", marks=pytest.mark.xfail(strict=True, reason=_G2_FAIL.format("1.31"))),
-    "b-angle",
-    pytest.param("c-density+angle", marks=pytest.mark.xfail(strict=True, reason=_G2_FAIL.format("1.55")))])
+    "b-angle"])
 def test_g2_taylor_remainder(case: str) -> None:
     c, x, dvec = _g_case(case)
     _, g = c(x, grad=True)

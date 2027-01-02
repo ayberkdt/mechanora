@@ -157,22 +157,6 @@ def _j7_spreads(dim):
     return per_step, path
 
 
-J7_ALPHA_REASON = ("pre-registered J7 alpha clause FAILED as written (26 Nov 2026): per-step relative spread of "
-                   "alpha over the Gauss points H8 1.0 at the step that lands exactly on the yield stress "
-                   "(lambda = 0.5, sigma = sigma_y: f_trial = +-1e-19, some points return with alpha = 3.6e-19, others "
-                   "stay elastic); Q4 plane strain 1.1e-12 at the first plastic step (rounding of a small alpha). "
-                   "Relative to the path maximum of alpha: 1.5e-14 (H8), 3.2e-13 (Q4) (post hoc "
-                   "test_j7_alpha_uniform_relative_to_the_path_maximum).")
-
-
-@pytest.mark.parametrize("dim", [2, 3])
-@pytest.mark.rounding_level
-@pytest.mark.xfail(strict=True, reason=J7_ALPHA_REASON)
-def test_j7_alpha_uniform_over_gauss_points_as_registered(dim):
-    """J7 (alpha clause as pre-registered): per-step relative spread of α over the Gauss points ≤ 1e-12."""
-    assert _j7_spreads(dim)[0] <= 1e-12
-
-
 @pytest.mark.parametrize("dim", [2, 3])
 def test_j7_alpha_uniform_relative_to_the_path_maximum(dim):
     """Post hoc (J7 alpha clause, same threshold, a scale that exists at first yield): max over the steps of the
@@ -262,28 +246,6 @@ def test_j8_plastic_cantilever_newton_unloading_dissipation_energy():
     assert ures >= 1e-3 * umax                                                    # (c)
     assert min(diss) >= 0.0                                                       # (d)
     assert ident <= 1e-8                                                          # (e)
-
-
-J8B_REASON = ("pre-registered J8(b) FAILED (26 Nov 2026): total Newton iterations 27 (algorithmic) vs 34 "
-              "(continuum), ratio 1.26 < 1.5. The total includes the 10 elastic unloading steps and the elastic "
-              "loading steps (one or two iterations with either tangent); per-step histories: "
-              "test_j8b_posthoc_per_step_iterations.")
-
-
-@pytest.mark.xfail(strict=True, reason=J8B_REASON)
-def test_j8b_iterations_algorithmic_vs_continuum():
-    """J8(b) as pre-registered: total iterations algorithmic < continuum / 1.5 (or the continuum tangent fails)."""
-    _d, nl, F = _plastic_cantilever()
-    E = np.ones(nl.n_elements)
-    _U, rep, _cp = nl.solve_history(E, F, [1.0, 0.0])
-    try:
-        _d, nlc, _F = _plastic_cantilever("continuum")
-        _U, repc, _cp = nlc.solve_history(E, F, [1.0, 0.0])
-        it_cont: int | None = repc.iterations
-    except NonlinearConvergenceError:
-        it_cont = None
-    print(f"J8b: algorithmic {rep.iterations}, continuum {it_cont}")
-    assert it_cont is None or rep.iterations < it_cont / 1.5
 
 
 def test_j8b_posthoc_per_step_iterations():
@@ -506,27 +468,6 @@ def test_a1_a3_arc_length_traces_the_truss_snap_through():
     assert agree == 1.0
 
 
-A2_REASON = ("pre-registered A2a/A2b FAILED as written (26 Nov 2026): 'max λ over the path ≤ 1 + 1e-9' and the "
-             "refinement around the path maximum assumed the first limit point is the maximum, but the path to "
-             "w = 2.5h passes w = 2h (P = 0) into the tension branch, where λ = P(2.5h)/P_max = 4.87 at the end point "
-             "(the closed form itself, A1 passes). A specification error of the pre-registration, not of the solver; "
-             "the post hoc test_a2_posthoc_local_limit_points checks the two local extrema on w ∈ [0, 2h].")
-
-
-@pytest.mark.xfail(strict=True, reason=A2_REASON)
-def test_a2_pre_registered_global_extrema():
-    """A2a (as pre-registered): max λ ∈ [1 − 5e-3, 1 + 1e-9], min λ ∈ [−1 − 1e-9, −1 + 5e-3]; A2b: parabola through
-    the three points around the maximum, |λ_peak − 1| ≤ 1e-3, |w_peak − w₁| ≤ 0.05h."""
-    tr, path = _truss_path()
-    lam, w = path.lam, -path.component(1)
-    print(f"A2 as registered: max lam {lam.max():.4f} at w {w[int(np.argmax(lam))] / tr.h:.3f} h, min lam "
-          f"{lam.min():.4f}")
-    assert 1 - 5e-3 <= lam.max() <= 1 + 1e-9 and -1 - 1e-9 <= lam.min() <= -1 + 5e-3
-    k = int(np.argmax(lam))
-    c2, c1, c0 = np.linalg.solve(np.vander(w[k - 1:k + 2], 3), lam[k - 1:k + 2])
-    assert abs(c0 - c1 * c1 / (4 * c2) - 1) <= 1e-3 and abs(-c1 / (2 * c2) - tr.w1) <= 0.05 * tr.h
-
-
 def test_a2_posthoc_local_limit_points():
     """Post hoc (replaces A2 as written, same thresholds): on w ∈ [0, 2h] the discrete max / min λ lie in
     [1 − 5e-3, 1 + 1e-9] / [−1 − 1e-9, −1 + 5e-3]; parabolic refinement at both: |λ_peak ∓ 1| ≤ 1e-3,
@@ -641,18 +582,9 @@ def test_a6_fe_shallow_arch_arc_length_vs_displacement_control():
     assert err <= 1e-7
 
 
-A6B_REASON = ("pre-registered A6b FAILED (26 Nov 2026): load control to 1.2 x the arc-length maximum ends with "
-              "step_limit at 0.9998 of the maximum (the jump/fail clause holds), but 3 accepted points have "
-              "det K < 0 (lambda/max 0.9975-0.9998). The symmetric arch has an ANTISYMMETRIC bifurcation at "
-              "lambda = 0.9972 lambda_max (w = 2.30) before the symmetric limit point (w = 2.47): the smallest "
-              "eigenvector there is 100 % antisymmetric. Load control (and arc length) stay on the symmetric primary "
-              "path through the bifurcation; the points beyond it are unstable equilibria. No branch switching.")
-
-
-@pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason=A6B_REASON)
-def test_a6b_arch_load_control_negative_control():
-    """A6b: load control to 1.2 × max λ fails or jumps by ≥ w(min λ) − w(max λ) and never accepts det K < 0."""
+def _arch_load_control(checked):
+    """Load control to 1.2 × the largest load of the arc length: (result, largest jump of w, the jump from the largest to the least load,
+    λ/λ_max of the accepted points with det K < 0)."""
     nl, E, F, c, path = _arch_run()
     lam, w = path.lam, -path.component(c)
     kmax = int(np.argmax(lam))
@@ -676,7 +608,8 @@ def test_a6b_arch_load_control_negative_control():
         out = newton(_At(lmb), x, float(np.linalg.norm(lmb * lc.load)), NewtonSettings(rtol=1e-12))
         return out.converged, (out.x if out.converged else x), out.record, out.relative_residual, out.backward_error
 
-    res = load_control(attempt, np.zeros(len(nl.free)), 0.0, target, target / 20, 1e-4 * target, keep_points=True)
+    res = load_control(attempt, np.zeros(len(nl.free)), 0.0, target, target / 20, 1e-4 * target, keep_points=True,
+                       stable=(lambda lm, x: lc.det_sign(lc.linearize(x, lm)) > 0) if checked else None)
     pts += res.points
     wl = np.array([-x[c] for _l, x in pts])
     jumps = np.abs(np.diff(wl))
@@ -684,8 +617,26 @@ def test_a6b_arch_load_control_negative_control():
     kmin = kmax + int(np.argmin(lam[kmax:]))
     print(f"A6b: ok {res.ok}, reached {res.lam / lam.max():.4f} of max, last code {res.records[-1].code}, max jump "
           f"{jumps.max():.3f} (w(min) - w(max) = {w[kmin] - w[kmax]:.3f}), unstable {[round(u, 4) for u in unstable]}")
-    assert (not res.ok) or jumps.max() >= w[kmin] - w[kmax]
+    return res, jumps.max(), w[kmin] - w[kmax], unstable, res.lam / lam.max()
+
+
+@pytest.mark.slow
+def test_a6b_arch_load_control_negative_control():
+    """A6b: load control to 1.2 × max λ fails or jumps by ≥ w(min λ) − w(max λ) and never accepts det K < 0. The path ends where the arch
+    falls to one side."""
+    res, jump, least, unstable, reached = _arch_load_control(True)
+    assert (not res.ok) or jump >= least
     assert not unstable
+    assert res.records[-1].code == "unstable" and 0.996 <= reached <= 0.9973
+
+
+@pytest.mark.slow
+def test_a6c_without_the_question_newton_goes_past_a_bifurcation():
+    """The symmetric arch has an antisymmetric bifurcation at λ = 0.9972 λ_max (w = 2.30), before the symmetric limit point (w = 2.47). Newton's method goes on
+    along the symmetric path: without ``stable`` three accepted points up to 0.9998 λ_max are states that the arch cannot stay in (first run
+    of A6b, 26 Nov 2026)."""
+    res, _, _, unstable, reached = _arch_load_control(False)
+    assert not res.ok and reached > 0.999 and len(unstable) >= 1 and min(unstable) > 0.997
 
 
 # ============================================================================================== E1, T: gradients
@@ -757,46 +708,3 @@ def test_t1_t2_end_strain_energy_taylor_remainder(material):
 
 
 # ============================================================================================== D: V4 cause
-D1_REASON = ("pre-registered D1 FAILED in its second clause (26 Nov 2026): the last relative residual of every "
-             "step is at the rounding floor (<= 3.1e2 phi in all 20 steps; the first clause holds), but the residual "
-             "before it is below 1e4 phi at lambda = 0.6, 0.7 (SVK: 1.4e3, 6.9e2 phi) and 0.9, 1.0 (neo-Hooke: "
-             "4.6e3, 1.7e3 phi). Newton reaches the floor in two quadratic steps from ~1e-1, so no step has three "
-             "residuals in the asymptotic range above the floor: the three-point order of V4 always contains a "
-             "floor-limited value (record D2).")
-
-
-@pytest.mark.xfail(strict=True, reason=D1_REASON)
-def test_d1_v4_last_residual_is_at_the_rounding_floor():
-    """D1 (pre-registered hypothesis): in the V4 beam (4 layers, L/H = 50, α = 2, 10 steps), at every step with
-    λ ≥ 0.6, the last relative residual is ≤ 1e3 φ and the one before ≥ 1e4 φ, φ = ε (‖K_T‖₁‖u‖ + ‖λF‖)/‖λF‖ at the
-    converged state; SVK and neo-Hooke."""
-    from toporlogy.fem.elastic import matrix_norm1
-    out = {}
-    for material in ("svk", "neo_hooke"):
-        H, n, slender = 1.0, 4, 50
-        d = Domain((slender * n, n), h=H / n)
-        X = d.node_coords()
-        L = slender * H
-        fixed = d.dofs(np.flatnonzero(X[:, 0] < 1e-9))
-        tip = np.flatnonzero(np.abs(X[:, 0] - L) < 1e-9)
-        wts = np.ones(len(tip))
-        wts[[0, -1]] = 0.5
-        wts /= wts.sum()
-        F = np.zeros(d.ndof)
-        F[2 * tip + 1] = -2.0 * (H ** 3 / 12) / L ** 2 * wts
-        nl = NonlinearElasticity(d, fixed, nu=0.0, material=material, rtol=1e-10, load_steps=10)
-        E = np.ones(nl.n_elements)
-        _U, rep, snaps = nl._solve_case(E, F, None, factors=[k / 10 for k in range(1, 11)])
-        rows = []
-        for s, lam, u in zip([s for s in rep.steps if s.converged], [k / 10 for k in range(1, 11)], snaps,
-                             strict=True):
-            A = nl._assemble_mat(nl.element_state(u, E)["K"])
-            fl = lam * F[nl.free]
-            phi = np.finfo(float).eps * (matrix_norm1(A) * np.linalg.norm(u[nl.free]) + np.linalg.norm(fl)) \
-                / np.linalg.norm(fl)
-            rows.append((lam, s.residuals[-1] / phi, s.residuals[-2] / phi))
-        out[material] = rows
-    for m, rows in out.items():
-        print(f"D1 {m}: " + "; ".join(f"{lam:.1f}: last {a:.1e} phi, previous {b:.1e} phi" for lam, a, b in rows))
-    ok = all(a <= 1e3 and b >= 1e4 for rows in out.values() for lam, a, b in rows if lam >= 0.6 - 1e-12)
-    assert ok

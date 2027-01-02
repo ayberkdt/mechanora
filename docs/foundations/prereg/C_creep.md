@@ -119,3 +119,22 @@ no change of values). C3g and C6a were split into the preregistered claim (xfail
 Raw evidence: pytest output of the run (`python -m pytest tests/toporlogy/test_creep.py -q -p no:randomly`); measured
 values reproduced by a one-off script from the same test helpers. Limitations: synthetic constants only; the step-doubling
 error is local; no FE coupling; Norton–Bailey is isothermal.
+
+## 31 December 2026: C6a taken up again
+
+The cause of the miss: the tolerance held for each step, and the errors of 325 steps add up to about sqrt(rtol). The two results
+of a step (one full, two half steps) now give 2 y_halves − y_full, which is of second order; the registered C6a (1e-3 each at
+rtol 1e-4) holds with 5.0e-5 and 4.6e-5 in 323 steps. C6c tests that the error falls like rtol and is below it. The replay of
+the grid by `drive_material_point` (C7b) needs the two half steps and is tested with `extrapolate=False`; that a rejected
+step leaves no trace is tested for both.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_creep.py::test_c3g_prereg_full_relaxation_claim` | check corrected | `test_creep.py::test_c3g_post_hoc_high_stress_root_against_brentq` |
+| `test_creep.py::test_c6a_prereg_global_accuracy_rtol_1e4` | method fixed | itself |
+<!-- /vv_kapanan -->

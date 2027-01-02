@@ -85,3 +85,14 @@ opposite to the loading one.
 
 The slip zone trails bar theory by one element (h = 0.5 mm) at every level, since l_s is the last slipping node and
 the shear-lag transition occupies the next element. Scope as declared under "Not claimed".
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_friction.py::test_ZF03_pressure_patch_and_slip_zone_against_bar_theory` | check corrected | `test_friction.py::test_ZF03b_post_hoc_slip_zone_against_bar_theory_with_the_whole_pull` |
+| `test_friction.py::test_ZF04_coulomb_conditions_dissipation_energy_identity_and_hysteresis` | check corrected | `test_friction.py::test_ZF04b_post_hoc_coulomb_conditions_and_reverse_slip_with_the_whole_pull` |
+<!-- /vv_kapanan -->

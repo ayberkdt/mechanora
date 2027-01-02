@@ -123,3 +123,14 @@ integers ≥ 1; ValueError otherwise. Check IH8: the four probes refused; all fa
 
 PASS on the first run: the four probes refused ("must be"); 17 fast cell tests pass (IP2 bitwise included). The slow
 runs use valid limits (0.02; 0.01; (0.01, 0.01, 0.002)) and caps (300; 100), so their results stand.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_cell_topology.py::test_ih3_square_cell_bulk_modulus` | finding | `test_cell_topology.py::test_ih3b_bulk_modulus_from_a_hole[square]`<br>`test_cell_topology.py::test_ih3c_a_grey_start_leads_back_to_the_even_field[square]` |
+| `test_cell_topology.py::test_ih4_rhombic_cell_bulk_modulus` | finding | `test_cell_topology.py::test_ih3b_bulk_modulus_from_a_hole[rhombus]`<br>`test_cell_topology.py::test_ih3c_a_grey_start_leads_back_to_the_even_field[rhombus]` |
+<!-- /vv_kapanan -->

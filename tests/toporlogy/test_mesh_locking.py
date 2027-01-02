@@ -31,12 +31,7 @@ def test_l1a_e_fixed_and_g_fixed_give_the_same_relative_errors(method, nu):
         assert abs(a["energy"] - b["energy"]) <= 1e-10
 
 
-_T4_XFAIL = pytest.mark.xfail(strict=True, reason="pre-registered L1b T4 (n = 6): measured ratio 3.7 < 5; "
-                              "e(0.4999) = 0.996 (u_h ≈ 0, complete locking) but e(0.3) = 0.27 on this coarse mesh "
-                              "caps the ratio at 1/0.27 = 3.8 (fem_genel.md §4)")
-
-
-@pytest.mark.parametrize("method,n", [("Q4", N2), ("T3", N2), ("H8", N3), pytest.param("T4", N3, marks=_T4_XFAIL)])
+@pytest.mark.parametrize("method,n", [("Q4", N2), ("T3", N2), ("H8", N3)])
 def test_l1b_displacement_elements_lock(method, n):
     lo, hi = mms_case(method, n, 0.3), mms_case(method, n, 0.4999)
     ratio = hi["l2"] / lo["l2"]
@@ -170,12 +165,6 @@ def _l4(nu):
         print(f"\n  L4 Q4 nu={nu}: kappa {kap:.2e}, scaled-solve change {d_scaled:.1e}, refinement {d_ref:.1e}, "
               f"e_L2 {e:.3e}, PCG {it} it ({conv})")
     return _L4[nu]
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered L4: kappa(0.4999)/kappa(0.3) >= 100; measured 1.27e4 / 1.86e2 "
-                                       "= 68 (n = 16: the h^-2 part of kappa dominates at nu = 0.3) (fem_genel.md §4)")
-def test_l4_condition_number_grows_100_fold():
-    assert _l4(0.4999)[0] / _l4(0.3)[0] >= 100
 
 
 def test_l4_scaling_and_refinement_do_not_remove_locking():

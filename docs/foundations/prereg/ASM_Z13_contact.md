@@ -91,3 +91,15 @@ this convex QP the KKT conditions are sufficient for a minimiser. It keeps ZC03'
 
 Status: VERIFIED_SCOPE for the slice (frictionless, matching flat interface, small displacement, linear elastic
 bulk, 2-D and 3-D). No friction. No independent second solver: the KKT certificate replaces it.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q4]` | check corrected | `test_contact.py::test_ZC03b_posthoc_partial_contact_kkt_certificate[Q4]` |
+| `test_contact.py::test_ZC03_partial_contact_against_dual_nnls[Q9]` | check corrected | `test_contact.py::test_ZC03b_posthoc_partial_contact_kkt_certificate[Q9]` |
+| `test_contact.py::test_ZC03_partial_contact_against_dual_nnls[H8]` | check corrected | `test_contact.py::test_ZC03b_posthoc_partial_contact_kkt_certificate[H8]` |
+<!-- /vv_kapanan -->

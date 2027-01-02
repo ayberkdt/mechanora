@@ -290,13 +290,19 @@ def _check_symmetric(A: Any, structure: str) -> None:
             raise ValueError(f"the matrix is declared {structure!r} but ‖A − Aᵀ‖/‖A‖ = {nd / na:.2e}: not symmetric")
 
 
+class _Reached(Exception):
+    """Leaves a SciPy iteration from its callback once the residual itself is small enough."""
+
+
 def krylov_solve(A: Any, b: np.ndarray, method: str, structure: str, M: Any = None, rtol: float = 1e-10,
-                 maxiter: int | None = None, x0: np.ndarray | None = None) -> KrylovResult:
+                 maxiter: int | None = None, x0: np.ndarray | None = None, explicit: bool = False) -> KrylovResult:
     """Solve A x = b by ``method`` (cg | minres | gmres | bicgstab) for a matrix of the declared ``structure``
     (spd | symmetric_indefinite | general). CG needs spd, MINRES a symmetric matrix (and an SPD preconditioner);
     a declared symmetry is checked numerically (not that of a LinearOperator, whose entries are not known; see
     :class:`~toporlogy.solvers.linear_system.LinearSolver`). ``rtol``: relative residual target; the reported residual
-    is recomputed from the returned x."""
+    is recomputed from the returned x. The methods stop by a recursive estimate in the norm of the preconditioner, which
+    can be far from ‖b − A x‖/‖b‖; ``explicit`` (cg, minres, bicgstab) stops by the latter, recomputed in every
+    iteration, and the result has converged only when it is ≤ ``rtol``."""
     if method not in KRYLOV:
         raise ValueError(f"method: {' | '.join(KRYLOV)}, got {method!r}")
     if structure not in ("spd", "symmetric_indefinite", "general"):
@@ -304,12 +310,15 @@ def krylov_solve(A: Any, b: np.ndarray, method: str, structure: str, M: Any = No
     if structure not in KRYLOV[method]:
         raise ValueError(f"{method} needs a matrix of structure {' or '.join(KRYLOV[method])}, the system is "
                          f"{structure!r}")
+    if explicit and method == "gmres":
+        raise ValueError("explicit: gmres does not form its iterate in every step")
     A = _mat(A)
     _check_symmetric(A, structure)
     b = np.asarray(b, float).reshape(-1)
     nb = float(np.linalg.norm(b))
     hist: list[float] = []
     its = [0]
+    found: list[np.ndarray] = []
 
     def cb(arg: Any) -> None:
         its[0] += 1
@@ -317,21 +326,28 @@ def krylov_solve(A: Any, b: np.ndarray, method: str, structure: str, M: Any = No
             hist.append(float(arg))
         else:
             hist.append(float(np.linalg.norm(b - A @ arg)) / (nb if nb > 0 else 1.0))
+            if explicit and hist[-1] <= rtol:
+                found.append(np.array(arg, float))
+                raise _Reached
     mi = maxiter if maxiter is not None else 10 * len(b)
     kw: dict[str, Any] = {"M": M, "maxiter": mi, "x0": x0, "callback": cb}
-    if method == "cg":
-        x, info = spla.cg(A, b, rtol=rtol, **kw)
-    elif method == "minres":
-        x, info = spla.minres(A, b, rtol=rtol, **kw)
-    elif method == "gmres":
-        x, info = spla.gmres(A, b, rtol=rtol, atol=0.0, callback_type="x", **kw)
-    else:
-        x, info = spla.bicgstab(A, b, rtol=rtol, atol=0.0, **kw)
+    inner = 1e-15 if explicit else rtol
+    try:
+        if method == "cg":
+            x, info = spla.cg(A, b, rtol=inner, **kw)
+        elif method == "minres":
+            x, info = spla.minres(A, b, rtol=inner, **kw)
+        elif method == "gmres":
+            x, info = spla.gmres(A, b, rtol=rtol, atol=0.0, callback_type="x", **kw)
+        else:
+            x, info = spla.bicgstab(A, b, rtol=inner, atol=0.0, **kw)
+    except _Reached:
+        x, info = found[0], 0
     x = np.asarray(x, float)
     if not np.all(np.isfinite(x)):
         return KrylovResult(x, "not_finite", its[0], np.inf, method, hist)
     res = float(np.linalg.norm(b - A @ x)) / (nb if nb > 0 else 1.0)
-    if info == 0 and res <= 10.0 * rtol:
+    if info == 0 and res <= (1.0 if explicit else 10.0) * rtol:
         status = "converged"
     elif info > 0 or info == 0:
         status = "max_iterations"

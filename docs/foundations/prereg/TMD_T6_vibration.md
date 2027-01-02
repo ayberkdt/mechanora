@@ -81,3 +81,13 @@ After the preregistration the components got a carried mass (`added_mass`, `adde
 frequency 206 Hz, 14.1 g rms in, 39.5 g rms at the liveliest point, 3 σ von Mises 83 MPa, margin +1.31 on yield with a
 factor of 1.25. Driven at 150 Hz, above the first resonance of the start design, the optimiser ends with a first
 frequency of 8.7 Hz: the known trap of this objective; the example says so.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_vibration.py::test_hr8_fatigue_against_rainflow[one resonance]` | check corrected | `test_vibration.py::test_hr8b_post_hoc_longer_histories_and_the_mean_range` |
+<!-- /vv_kapanan -->

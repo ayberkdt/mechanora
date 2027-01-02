@@ -19,15 +19,15 @@ common K the energy split of a proportional path is G_shear/(G_I + G_shear) = δ
 * tractions t_n = (1 − d)K⟨δ_n⟩ + K min(δ_n, 0) (frictionless closure: compression penalty, undamaged and not part of
   the fracture work), t_s,t = (1 − d)K δ_s,t.
 
-**History rule for a changing mode mix.** ``history="frozen"`` (default): λ₀, λ_f and B are frozen at the step where
+**History rule for a changing mode mix.** ``history="frozen"``: λ₀, λ_f and B are frozen at the step where
 damage starts (state ``lambda0``, ``lambdaf``, ``mode_mix0``) and used for the rest of the history. This keeps d
 non-decreasing and D ≥ 0 on every path, and reproduces G_c(B) exactly on proportional paths; for non-proportional paths
 the dissipated energy is NOT verified against a published variable-mode law (package Z05: declared, the diagnostic
 ``mode_mix_drift`` reports |B − B₀|). Pure modes I, II, III are recovered exactly (B = 0 → G_Ic, λ₀ = N/K; B = 1 →
 G_IIc, λ₀ = S/K or T/K).
 
-``history="current"``: λ₀ and λ_f follow the mode mix of the current separation and the damage is the largest value
-that any of them gave so far,
+``history="current"`` (default): λ₀ and λ_f follow the mode mix of the current separation and the damage is the largest
+value that any of them gave so far,
 
     d = max_τ min(1, λ_f(B)(λ − λ₀)/(λ(λ_f(B) − λ₀)))(τ) .
 
@@ -37,9 +37,11 @@ mean of G_c over the mode mixes on the way, weighted with the energy spent there
 S/N = √(G_IIc/G_Ic); this ratio is recommended. Between them the quadratic onset and the Benzeggagh–Kenane toughness
 still differ in their dependence on B (ρ changes by up to 6 % for η = 2.25), and the weights with them.
 ``mode_mix_drift`` reports |B − B₀| as before. The threshold depends on the direction of δ as well as on its size, so
-the tangent is not symmetric (``symmetric_tangent`` is False): solvers must not symmetrise it. Derivation and tests:
-``docs/foundations/prereg/SD4_cohesive_mode_history.md``. A crack tip that is compressed and sheared before it opens
-(mixed-mode bending) needs this rule; with the frozen one it keeps the toughness of pure shear.
+the tangent is not symmetric (``symmetric_tangent`` is False): solvers must not symmetrise it. It is symmetric where the
+threshold is the same in all directions: equal strengths and toughnesses, or a normal tie with S = T. Derivation and
+tests: ``docs/foundations/prereg/SD4_cohesive_mode_history.md``. A crack tip that is compressed and sheared before it
+opens (mixed-mode bending) needs this rule; with the frozen one it keeps the toughness of pure shear, and the load for
+crack growth comes out 54 % too high. The frozen rule was the default until 31 December 2026.
 
 Normal tie (``normal_tie=True``, ASM Z11b; ``docs/foundations/prereg/ASM_Z11b_enf_tie.md``): the normal direction is
 a linear frictionless tie, t_n = K δ_n in tension and compression, undamaged, and δ_n is left out of λ and B
@@ -67,7 +69,7 @@ from toporlogy.references import cite
 
 __all__ = ["HISTORIES", "CohesiveLaw", "CohesiveUpdate"]
 
-HISTORIES = ("frozen", "current")
+HISTORIES = ("current", "frozen")
 
 
 @dataclass
@@ -96,7 +98,7 @@ class CohesiveLaw:
     """Bilinear mixed-mode cohesive law (module notes). ``penalty`` K [Pa/m]; strengths ``normal_strength`` N,
     ``shear_strength`` S, ``tear_strength`` T (default S) [Pa]; toughness ``G_Ic``, ``G_IIc`` [J/m²]; BK exponent
     ``eta`` > 0; ``residual_stiffness`` k ∈ [0, 1); ``normal_tie`` (default False; module notes, ASM Z11b);
-    ``history``: ``"frozen"`` or ``"current"`` (module notes). State: ``kappa``, ``damage``, ``lambda0``, ``lambdaf``,
+    ``history``: ``"current"`` or ``"frozen"`` (module notes). State: ``kappa``, ``damage``, ``lambda0``, ``lambdaf``,
     ``mode_mix0`` (n,) (``lambda0`` = 0 before onset), with ``"current"`` also ``dissipated`` [J/m²]."""
 
     name = "cohesive_bilinear_bk"
@@ -104,7 +106,7 @@ class CohesiveLaw:
 
     def __init__(self, penalty: float, normal_strength: float, shear_strength: float, G_Ic: float, G_IIc: float,
                  eta: float, tear_strength: float | None = None, residual_stiffness: float = 0.0,
-                 normal_tie: bool = False, history: str = "frozen") -> None:
+                 normal_tie: bool = False, history: str = "current") -> None:
         if history not in HISTORIES:
             raise ValueError(f"CohesiveLaw: history must be one of {HISTORIES}, got {history!r}")
         self.history = history
@@ -130,7 +132,8 @@ class CohesiveLaw:
 
     @property
     def symmetric_tangent(self) -> bool:
-        return self.history == "frozen"
+        same = self.S == self.T and (self.normal_tie or (self.N == self.S and self.GIc == self.GIIc))
+        return self.history == "frozen" or same
 
     def initial_state(self, n: int) -> dict[str, np.ndarray]:
         return {k: np.zeros(n) for k in self.state_fields}
@@ -163,6 +166,14 @@ class CohesiveLaw:
         """λ₀ along unit directions c (n, 3) with c_n ≥ 0 (quadratic nominal-traction initiation)."""
         q = (c[:, 0] / self.N) ** 2 + (c[:, 1] / self.S) ** 2 + (c[:, 2] / self.T) ** 2
         return 1.0 / (self.K * np.sqrt(q))
+
+    def secant(self, delta: np.ndarray, damage: np.ndarray) -> np.ndarray:
+        """(n, 3, 3) [Pa/m]: the stiffness of the separations at hand with the damage held, traction = secant · δ."""
+        dl, soft = np.asarray(delta, float), (1.0 - np.asarray(damage, float)) * self.K
+        C = np.zeros((len(dl), 3, 3))
+        C[:, 0, 0] = self.K if self.normal_tie else np.where(dl[:, 0] > 0.0, soft, self.K)
+        C[:, 1, 1] = C[:, 2, 2] = soft
+        return C
 
     def update(self, delta: np.ndarray, committed: dict[str, np.ndarray], request: Any = None) -> CohesiveUpdate:
         """Traction, tangent, trial state at separations ``delta`` (n, 3) from the committed state; ``request`` is

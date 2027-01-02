@@ -196,9 +196,6 @@ def test_sw6_buckling_into_the_cells() -> None:
 
 # ------------------------------------------------------------------------------------------------- SW7 Allen [allen_1969]
 @pytest.mark.parametrize("core_bending", [
-    pytest.param(False, id="as registered", marks=pytest.mark.xfail(strict=True, reason=(
-        "pre-registered SW7 failed: face force 1.015 % > 1 %; the thin-face formula leaves out the bending stiffness of "
-        "the core, 0.94 % here; see the complete formula"))),
     pytest.param(True, id="complete formula")])
 def test_sw7_allens_strip(core_bending: bool) -> None:
     """Post hoc: ``core_bending`` adds Allen's third term E_c t_c³/12, which the registered formula left out."""

@@ -1,8 +1,8 @@
 # Thermal, materials and mechanical design (TMD) — status
 
 Branch `feat/thermal-materials-design`, 2026-12-22, on top of `d2527ea`. Every slice was preregistered (`prereg/TMD_*.md`:
-references and thresholds committed before the first run), run logs are in `docs/olcumler/tmd_*`, failed checks are strict
-xfails in `docs/vv_kutugu.json`.
+references and thresholds committed before the first run), run logs are in `docs/olcumler/tmd_*`, failed checks were strict
+xfails in `docs/vv_kutugu.json`. Every strict xfail named on this page was closed on 31 December 2026; [`vv_kapanan.md`](../vv_kapanan.md) says how and why.
 
 Final runs (23 Dec 2026): main suite 4891 passed, no failure; the slow tests of the repository without the gmsh ones and
 two others, no failure left; the seven examples give the stored results. Details:

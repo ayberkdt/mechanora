@@ -72,3 +72,16 @@ That these keywords mean here what they mean in CalculiX. **Not** that the files
 297 of the 387 files are not solved: contact, large displacements, plasticity, heat, fluids, cyclic symmetry and others. Each has a report that names the words.
 
 **Not shown**: anything about Abaqus itself, which is not at hand.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_exchange_inp.py::test_in1_in3_shells[S3-24-0.0]` | finding | `test_exchange_inp.py::test_in3b_the_s3_of_calculix_locks`<br>`test_exchange_inp.py::test_in3_the_triangle_against_the_better_shell` |
+| `test_exchange_inp.py::test_in1_in3_beams[L3-rectangle-values0]` | finding | `test_exchange_inp.py::test_in3c_twisted_sections_that_are_not_round[L3-rectangle-values0]`<br>`test_exchange_inp.py::test_in3_the_bent_beam_by_formula[rectangle-values0]` |
+| `test_exchange_inp.py::test_in1_in3_beams[L2-rectangle-values2]` | finding | `test_exchange_inp.py::test_in3c_twisted_sections_that_are_not_round[L2-rectangle-values1]`<br>`test_exchange_inp.py::test_in3_the_bent_beam_by_formula[rectangle-values0]` |
+| `test_exchange_inp.py::test_in1_in3_beams[L3-box-values4]` | finding | `test_exchange_inp.py::test_in3c_twisted_sections_that_are_not_round[L3-box-values2]`<br>`test_exchange_inp.py::test_in3_the_bent_beam_by_formula[box-values1]` |
+<!-- /vv_kapanan -->

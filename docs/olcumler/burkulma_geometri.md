@@ -28,7 +28,7 @@ SciPy 1.14.1, torch 2.5.1+cu121, scikit-fem 12.0.2; doğrudan çözücü SuperLU
 | GC3 | PASS | açık / manifold olmayan / ters kenar 0 |
 | GC4 | **FAIL** | boyun orta hattı yerel kalınlığı eşikte 4,08–4,57, son alanda 4,08–4,34 (4 ± 0,5) |
 | GC5 | PASS | zarf dışına taşma 0 |
-| GC6 | PASS | kendi kendini kesme / simetri / delik koruma UNVERIFIED; geometri kararı UNVERIFIED (PASS değil) |
+| GC6 | PASS | kendi kendini kesme / simetri / delik koruma UNVERIFIED; geometri kararı UNVERIFIED (PASS değil). 31 Aralık 2026'dan beri kendi kendini kesme ölçülüyor (birbirini kesen üçgen çiftleri; burada 0, PASS); diğer ikisi UNVERIFIED |
 | GC7 | PASS | aynı voksel ağında toporlogy H8 ile scikit-fem `ElementHex1`: 1,5e-12 |
 | GC8 | **FAIL** | merdiven h = 1/4 uyumu 0,6756, nominal 0,625 (+%8,1; sınır %5); seri NOT CONVERGED (salınımlı) |
 | GC9 | PASS | T10: NOT VERIFIED (gmsh yok) |
@@ -117,7 +117,8 @@ Gerçek tasarım (30 × 10 × 10 konsol, `min_wall = 1,0`): her alan adımında 
 geometri kararı FAIL (mevcut `test_post_cantilever.py` bu ölçütü kapıdan geçirmiyor). Merdiven uyumu
 31,45 / 31,47 / 31,39 ("threshold") ve 31,54 / 31,55 / 31,52 ("final"), NOT CONVERGED (salınımlı); T10 NOT VERIFIED.
 
-Değerlendirilmeyen 06 §3 maddeleri: kendi kendini kesme, simetri, delik koruma, sarkma (ölçülüyor, kapı yok),
+Değerlendirilmeyen 06 §3 maddeleri: kendi kendini kesme (31 Aralık 2026'dan beri ölçülüyor), simetri, delik koruma,
+sarkma (ölçülüyor, kapı yok),
 CAD/B-rep dışa aktarma (yok; STL STEP değildir), malzeme alanı aktarımı (merkez–en yakın / interpolasyon
 karşılaştırması yapılmadı), T10 ağ yakınsaması ve Jacobian / tepki dengesi (gmsh yok). Voksel çözümünde tepki toplamı
 uygulanan yükü 1e-14 düzeyinde dengeliyor (scikit-fem yolu).
@@ -141,3 +142,17 @@ köşelerde ağa bağlıdır (yakınsamış gerilme iddiası değil). Denetim: `
 * `CANT` bölümünün ilk denemesi kaba ızgarada yükü hiçbir yüze dağıtamadan (seçim `x > 29 + 1e-9`) NaN ile durdu ve
   merdiven ağlarında yük yaması h'ye bağlı oluyordu; seçim `x ≥ 29` yapıldı. Kaydedilen CANT sonucu düzeltilmiş koşudur
   (ilk deneme hiçbir sonuç yazmadı).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_buckling_geometry.py::test_rl2b_whole_cluster_aggregate_is_differentiable` | denetim düzeltildi | `test_buckling_geometry.py::test_rl2c_the_two_sides_meet_for_the_whole_cluster_only` |
+| `test_buckling_geometry.py::test_a6_exclusion_result_depends_on_the_zone_size` | bulgu | `test_buckling_geometry.py::test_a6b_the_size_of_the_zone_does_not_matter_and_does_not_help` |
+| `test_buckling_geometry.py::test_sp2_low_stress_exponent_produces_a_spurious_mode` | denetim düzeltildi | `test_buckling_geometry.py::test_sp2b_low_stress_exponent_produces_a_spurious_mode[6]`, `[8]`, `[12]` |
+| `test_buckling_geometry.py::test_gc4_neck_thickness` | denetim düzeltildi | `test_buckling_geometry.py::test_gc4b_the_neck_and_how_far_a_ball_reaches_into_it` |
+| `test_buckling_geometry.py::test_gc8_staircase_compliance_against_the_nominal_series_bar` | denetim düzeltildi | `test_buckling_geometry.py::test_gc8b_staircase_compliance_against_the_exact_shape` |
+<!-- /vv_kapanan -->

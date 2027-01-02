@@ -271,7 +271,7 @@ ifadesi doğrusal burkulma için doğru kalır. Önerilen yeni madde (Limitation
 >   linear solver at small load (1.4e-9), the elastica of a cantilever (n = 16 through the thickness: deflection
 >   −0.13 %, Richardson 0.04 %) and finite differences (tangent 1.9e-10, design gradient 1.2e-9); one
 >   pre-registered check (three-point Newton order, neo-Hooke) failed and is recorded
->   ([`docs/olcumler/geometrik_dogrusal_olmama.md`](docs/olcumler/geometrik_dogrusal_olmama.md)). No plasticity,
+>   ([`docs/olcumler/geometrik_dogrusal_olmama.md`](geometrik_dogrusal_olmama.md)). No plasticity,
 >   contact, follower loads, incompatible-mode elements or non-linear stress/buckling responses.
 
 ## 8. Birleştirme sonrası: eleman başına D ile SVK (koordinatör)
@@ -293,3 +293,13 @@ genişletildi; küçük yer değiştirme matrisi K0, `Elasticity` gibi farklı D
 İlk koşu (`python -m pytest tests/toporlogy/test_nonlinear_orientation.py -s`, 2026-11-25) [Ö]: N1 kuvvet 3,4e-16,
 tanjant 1,2e-16, enerji 0; N2 7,8e-10; N3 3,3e-11; N4 1,1e-8 (en büyük yer değiştirme açıklığın %54'ü); N5 geçti.
 Hepsi PASS. Tek D yolu değişmedi (o dalda aynı ifadeler korunuyor).
+
+<!-- vv_kapanan: generated -->
+## Tutmayan denetimlerin sonrası (2026-12-31)
+
+Bu sayfadaki, sınırını tutmamış kayıtlı denetimler ve nasıl kapandıkları. Nedenleri: [`docs/vv_kapanan.md`](../vv_kapanan.md).
+
+| Denetim | Nasıl kapandı | Bugün tutan |
+|:---|:---|:---|
+| `test_nonlinear.py::test_v4_newton_converges_quadratically[neo_hooke]` | denetim düzeltildi | `test_nonlinear.py::test_newton_error_contraction_is_quadratic[neo_hooke]` |
+<!-- /vv_kapanan -->

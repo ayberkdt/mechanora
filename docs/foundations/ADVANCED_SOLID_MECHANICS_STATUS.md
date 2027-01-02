@@ -6,6 +6,7 @@ The package is a plan, not evidence: every status below is reconciled with the c
 levels: L0 formula/source audited, L1 material point verified, L2 element/patch verified, L3 nonlinear component with
 refinement, L4 design gradients and optimization; V (experimental validation) is separate and was **none** for every
 row at the audit. What changed on 24 Dec 2026 is in the last section.
+Every strict xfail named on this page was closed on 31 December 2026; [`vv_kapanan.md`](../vv_kapanan.md) says how and why.
 
 ## A0 — baseline audit (2026-12-03, base `e5daa52` = main after PR #27)
 

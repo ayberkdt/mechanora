@@ -20,6 +20,11 @@ REFERENCES: tuple[Reference, ...] = (
               "Structural and Multidisciplinary Optimization 30(3):181-192", doi="10.1007/s00158-004-0508-7",
               note="Navier-Stokes extension, as cited in alexandersen_2022; record only, text not read",
               read="not read"),
+    Reference("franca_frey_1992", "L. P. Franca, S. L. Frey", 1992,
+              "Stabilized finite element methods: II. The incompressible Navier-Stokes equations",
+              "Computer Methods in Applied Mechanics and Engineering 99(2-3):209-233",
+              note="stability parameter with m_k = 1/3 for linear elements, h^2/(24 nu) in the diffusive limit; from "
+                   "memory, its effect measured in a plane channel (test NF1c)", read="not read"),
     Reference("kovasznay_1948", "L. I. G. Kovasznay", 1948, "Laminar flow behind a two-dimensional grid",
               "Mathematical Proceedings of the Cambridge Philosophical Society 44(1):58-62",
               note="exact solution of the Navier-Stokes equations used as a convergence test; checked here by "

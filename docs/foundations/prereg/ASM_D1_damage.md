@@ -111,3 +111,13 @@ size (1-D localization, ν = 0) to 6e-6; the work grows with n_x by the residual
 ν > 0 multi-element localization (3-D compatibility makes it non-uniform; no reference solution), element aspect
 ratio and orientation (package D08), notched specimen (D09). Level: L1 material point, L2 for the 1-D bar
 localization in the stated scope. V: none.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_damage.py::test_d04_d08a_bar_fracture_work_and_mesh` | check corrected | `test_damage.py::test_d04_d08a_posthoc_zero_poisson_ten_percent_weak` |
+<!-- /vv_kapanan -->

@@ -80,3 +80,15 @@ In VA5 the power is right to 4e-5 while single nodes move 2 % more or less: the 
 **Added after the slice.** With NumPy 1.26 and SciPy 1.12 `modes` stopped in four of these tests: "the frequencies came out complex". Displacements in metres and pressures in pascals stood side by side in the Krylov space, and the older ARPACK lost eight digits to that. They are measured by their energies now; both versions give the same frequencies to nine digits, with residuals five powers of ten smaller. Found by the run of the claims in the environment with the oldest versions.
 
 **State of A04, A05 and H05.** The criteria of the plan are met: imbalance at the wet faces 4e-12 (1e-5), response within 0.2 % of another code (3 %), transmission within 3e-4 dB of the closed form (1 dB), rounds that fail end with an error. NOT VERIFIED: any measured transmission loss or vibration in water; field incidence and panels in a real test opening are not there.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_wet_structures.py::test_va13_energy_of_a_very_stiff_slab` | check corrected | `test_wet_structures.py::test_va14_water_hammer` |
+| `test_wet_structures.py::test_va13_the_front_half_a_metre_away` | check corrected | `test_wet_structures.py::test_va17_a_smooth_push` |
+| `test_wet_structures.py::test_va13_order_for_a_push_at_once` | check corrected | `test_wet_structures.py::test_va17_a_smooth_push` |
+<!-- /vv_kapanan -->

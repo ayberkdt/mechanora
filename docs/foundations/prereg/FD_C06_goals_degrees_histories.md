@@ -91,3 +91,19 @@ The claims written for this slice, `error_of_a_goal` and `error_beyond_yield`, r
 | HA6 | 0.91 with 49 cells (true error 5.5 %), 0.98 with 218 (1.2 %) | met |
 
 The first draft of the test held the inner face by two fixed directions. Its end nodes then also belong to the planes of symmetry, nobody can say whose force it is there, and the program ended in a message about contradicting rows; it now says what is wrong. The same draft had run no number.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_goals_degrees_histories.py::test_gq2_estimate_over_true_error[T6-6.0]` | finding | `test_goals_degrees_histories.py::test_gq2b_large_quadratic_cells_at_sharp_corners_are_overestimated` |
+| `test_goals_degrees_histories.py::test_gq2_a_goal_of_two_motions[T6]` | finding | `test_goals_degrees_histories.py::test_gq2c_errors_that_take_each_other_away` |
+| `test_goals_degrees_histories.py::test_ha1_the_error_beyond_yield[plane strain-back]` | finding | `test_goals_degrees_histories.py::test_ha1b_after_unloading_the_estimate_can_be_half_the_error` |
+| `test_goals_degrees_histories.py::test_ha1_the_stress_alone_says_too_little[large strains]` | finding | `test_goals_degrees_histories.py::test_ha1c_where_flow_is_spread_wide_the_stress_alone_would_do` |
+| `test_goals_degrees_histories.py::test_ha2_refined_from_the_start[plane strain]` | finding | `test_goals_degrees_histories.py::test_ha2b_the_estimate_is_no_bound` |
+| `test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T3]` | finding | `test_goals_degrees_histories.py::test_gq6b_the_motion_of_a_loaded_curved_face_is_underestimated[T3]` |
+| `test_goals_degrees_histories.py::test_gq6_a_thick_tube[motion-T6]` | finding | `test_goals_degrees_histories.py::test_gq6b_the_motion_of_a_loaded_curved_face_is_underestimated[T6]` |
+<!-- /vv_kapanan -->

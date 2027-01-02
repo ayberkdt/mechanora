@@ -156,6 +156,7 @@ FILE_LAYERS: dict[str, tuple[str, ...]] = {
     "test_constitutive.py": ("U", "MP", "AN"), "test_nonlinear_solvers.py": ("MP", "AN", "IS", "OG", "AS"),
     "test_onebody.py": ("OG", "E2E"), "test_ordering.py": ("AS", "PF"), "test_pde_filter.py": ("U", "OG"),
     "test_post_cantilever.py": ("E2E",), "test_post_checks.py": ("E2E",), "test_post_pipeline.py": ("E2E",),
+    "test_post_edges.py": ("E2E",),
     "test_post_sdf.py": ("U", "E2E"), "test_post_verify.py": ("EL", "E2E"), "test_published_values.py": ("IS", "AN"),
     "test_registry_features.py": ("IC",), "test_regression.py": ("IS", "OG"), "test_research_examples.py": ("IC",),
     "test_residual.py": ("AS",), "test_result_contract.py": ("IC", "OG"), "test_robust.py": ("OG",),

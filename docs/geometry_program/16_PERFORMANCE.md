@@ -82,7 +82,7 @@ What the package costs before it does anything: about 2 s and 600 MB for its imp
 
 * An assembly of 26 bodies ended the search for contacts with an error, because one of its faces gets no triangles. It has 91 candidates now (CC7 of [GP_G8a](../foundations/prereg/GP_G8a_candidates.md)).
 * Three of the 24 parts, two pin headers and a connector, have no quadratic mesh in either state: the mesh program counts other faces than our kernel does, and `mesh_part` refuses to guess which is which.
-* The seconds that the system charges to a process are 0.88 to 0.99 of the clock for 22 parts and 0.82 and 0.84 for the two shortest. 0.85 was asked for: a missed check (TP5).
+* The seconds that the system charges to a process are 0.88 to 0.99 of the clock for 22 parts and 0.82 and 0.84 for the two shortest. 0.85 was asked for (TP5). What the processor does not see is the wait for the disk at the start, 0.6 to 2.2 s for a part of 7 s as for one of two minutes; these seconds are limited now, not their share.
 
 ## Limits
 

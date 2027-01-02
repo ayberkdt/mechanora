@@ -111,26 +111,6 @@ def _rates(e):
     return [float(np.log2(e[i] / e[i + 1])) for i in range(len(e) - 1)]
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "pre-registered H2 FAILED on the first run: Q4 rates 1.78, 1.82 (n = 4, 8, 16). Diagnostic run (not a criterion): "
-    "n = 32, 64 give 1.85, 1.86, approaching 2 slowly from below; a max-norm h^2 |ln h| behaviour would do this "
-    "(not verified)"))
-def test_h2_q4_converges_at_second_order(results):
-    e = [r[0] for r in results["Q4"]]
-    print(f"\n  H2 Q4: errors {e}, rates {_rates(e)}")
-    assert all(1.8 <= v <= 2.25 for v in _rates(e))
-
-
-@pytest.mark.xfail(strict=True, reason=(
-    "pre-registered H3 FAILED on the first run: Q4IM error 13x below Q4 (2.5e-5 vs 3.4e-4) but rates 1.34, 1.52; "
-    "diagnostic n = 32, 64: 1.63, 1.70, still rising; cause not established"))
-def test_h3_q4im_is_more_accurate(results):
-    e, q = [r[0] for r in results["Q4IM"]], [r[0] for r in results["Q4"]]
-    print(f"\n  H3 Q4IM: errors {e}, rates {_rates(e)}")
-    assert e[-1] <= 0.5 * q[-1]
-    assert e[-1] < 1e-10 or all(v >= 1.8 for v in _rates(e))
-
-
 def test_h4_tip_deflection(results):
     q4, im = results["Q4"][-1][1], results["Q4IM"][-1][1]
     print(f"\n  H4 tip deflection error: Q4 {q4:.2e}, Q4IM {im:.2e}")
@@ -148,3 +128,22 @@ def test_h5_second_order_away_from_the_loaded_corners_post_hoc(results, element)
     print(f"\n  H5 {element}: max at {[v[4] for v in r]}, RMS rates {rms}, middle-half rates {mid}")
     assert all(corner)
     assert all(1.8 <= v <= 2.25 for v in rms + mid)
+
+
+@pytest.mark.parametrize("element", ["Q4", "Q4IM"])
+def test_h6_the_largest_error_has_a_logarithm(results, element):
+    """What H2 and H3 left open. In the maximum norm the error of (bi)linear elements is h^2 ln(1/h) and not h^2 (a known bound,
+    sharp here): e/h^2 grows by the same amount with every halving of h. A power of h would make the increments grow or
+    shrink with a constant factor. Fitted on n = 8 and 16 the law gives n = 32 and 64; Q4IM is 13 times better than Q4."""
+    e = np.array([r[0] for r in results[element]] + [solve(n, element)[0] for n in (32, 64)])
+    n = np.array([*NS, 32, 64], float)
+    scaled = e * n ** 2 / D ** 2
+    rise = np.diff(scaled)
+    a, b = np.linalg.solve(np.column_stack([np.ones(2), np.log(n[1:3])]), scaled[1:3])
+    ahead = (a + b * np.log(n[3:])) / scaled[3:]
+    print(f"\n  H6 {element}: e/h^2 {np.array2string(scaled, precision=5)}, increments {np.array2string(rise, precision=5)}, "
+          f"law from n = 8, 16 over the error at 32, 64: {np.round(ahead, 4)}")
+    assert rise.min() > 0.0 and np.abs(rise[1:] / rise[1:].mean() - 1.0).max() <= 0.05
+    assert np.abs(ahead - 1.0).max() <= 0.02
+    if element == "Q4IM":
+        assert e[2] <= 0.5 * results["Q4"][-1][0]

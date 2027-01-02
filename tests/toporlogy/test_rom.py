@@ -110,16 +110,6 @@ def test_r5a_compliance_is_a_lower_bound(case) -> None:
         assert gap >= -1e-10 * s
 
 
-@pytest.mark.xfail(strict=True, reason="pre-registered R5 identity failed: s - s_r is a difference of two nearly equal "
-                                       "numbers and carries rounding above 1e-6 of e^2 (see docstring)")
-def test_r5b_compliance_gap_equals_the_energy_error(case) -> None:
-    """Pre-registered R5, first run (26 Nov 2026), not met: |(s − s_r) − e²| / e² up to 2.28e-5, above 1e-6 at 30 of 50
-    test points. The tolerance was set relative to e², which is about 1e-7 of s here; the absolute difference is at
-    most 1.3e-12 of s (rounding of the two solves). The post hoc test below states that."""
-    for _, gap, e2 in compliance_rows(case[3], case[4]):
-        assert abs(gap - e2) <= 1e-6 * e2
-
-
 def test_post_hoc_r5_identity_to_rounding_of_the_compliance(case) -> None:
     """POST HOC: the identity holds to 1e-11 of the compliance itself."""
     for s, gap, e2 in compliance_rows(case[3], case[4]):
@@ -134,17 +124,6 @@ def other_load_error(case) -> tuple[float, rom.ReducedSolution, float]:
     sol = model.solve(t, load=other)
     e, nu = energy_error(system, t, sol.u, load=other)
     return e / nu, sol, e
-
-
-@pytest.mark.xfail(strict=True, reason="pre-registered R6 error level not reached: relative error 0.293 < 0.5")
-def test_r6_a_basis_for_one_load_fails_on_another() -> None:
-    """Pre-registered R6, first run (26 Nov 2026), not met: the relative energy error of the other load is 0.293, not
-    >= 0.5. The failure is still large (29 % against 0.3 % worst case on the trained load) and the bound reports it
-    (next test)."""
-    physics, regions, F, system = problem()
-    model = rom.PODModel(system, thetas(40, 1), RANK)
-    rel, _, _ = other_load_error((physics, regions, F, system, model))
-    assert rel >= 0.5, rel
 
 
 def test_r6_the_bound_flags_the_untrained_load(case) -> None:

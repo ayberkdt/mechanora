@@ -62,12 +62,12 @@ Capacity form: the imbalance is of order 1e-2 of the energy scale and equals the
 | ID | Claim | Result |
 |---|---|---|
 | NH1 | Newton Jacobian equals central FD (both forms, Q4 and T6; Pchip / piecewise-linear and polynomial laws); negative control without k' detected | pass (<= 3.4e-11; control 1.6e-2) |
-| NH2 | spatial order with the time-consistent manufactured source (exact solution solves the backward-Euler scheme) | Q4 and T6 pass; T3 and Q9 least-squares windows **failed** on the coarsest level (xfail, ledger); finest-pair orders 1.95 / 1.99 / 3.00 / 2.99 (post hoc) |
+| NH2 | spatial order with the time-consistent manufactured source (exact solution solves the backward-Euler scheme) | Q4 and T6 pass; T3 and Q9 least-squares windows **failed** on the coarsest level; the two finest levels are in the window (post hoc), finest-pair orders 1.95 / 1.99 / 3.00 / 2.99 |
 | NH3 | temporal first order, continuous sympy source, Q9 16 x 16 | slope 0.978 (spatial floor 4.8 percent of the smallest time error) |
 | NH4 | per-step energy balance to rounding, telescoping, all boundary kinds on a T6 mesh | pass (2.4e-13 of the energy scale) |
 | NH5 | capacity form imbalance equals the closed form | pass (8e-10 relative; 1.0 to 2.0 percent of the energy scale) |
 | NH6 | k, C constant: equals `HeatProblem` (steady) and a dense backward Euler from `HeatProblem.K` and `kernels.mass` (transient, regression) | pass (1e-9 window) |
-| NH7 | steady 1-D k(T) against the Kirchhoff closed form (Dirichlet, flux, Robin) | prereg slope test **failed** (xfail): nodal values are exact to 6.3e-13 K at every mesh; post hoc proof and check |
+| NH7 | steady 1-D k(T) against the Kirchhoff closed form (Dirichlet, flux, Robin) | prereg slope test **failed**: nodal values are exact to 6.3e-13 K at every mesh; post hoc proof and check |
 | NH8 | refusals and rollback | pass |
 | NH9 | Newton iterations <= 6 | pass (3 per step) |
 

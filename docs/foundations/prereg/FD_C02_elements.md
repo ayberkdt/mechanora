@@ -54,3 +54,14 @@ First run (`docs/olcumler/fd_c02_ilk_kosu.txt`): the three benchmarks passed as 
 The harness has no line that asks which element it is looking at. A new element needs a case of about thirty lines.
 
 Not covered: curved cells (T10 with curved sides needs the higher rule, `test_mesh_assembly.py`), locking (`fem_genel.md` L1 to L3), curved shells, the mixed cells.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane stress]` | check corrected | `test_element_checks.py::test_c02_2_all_elements[mesh:T3 plane stress]` |
+| `test_element_checks.py::test_c02_2_t3_on_the_registered_meshes[plane strain]` | check corrected | `test_element_checks.py::test_c02_2_all_elements[mesh:T3 plane strain]` |
+<!-- /vv_kapanan -->

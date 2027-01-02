@@ -65,17 +65,6 @@ def test_h7a_implausibility_formula_and_monotone_in_sd(case: tuple) -> None:
     assert (wider <= imp).all()
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "H7 (affine part) failed on the first run (2026-12-02): y -> 0.01 y + 512 moves I by more than 1e-12 relative; "
-    "(a y + b) - (a u + b) cancels about ulp(512) = 1.1e-13 of an excess of order 1e-2 (floating-point "
-    "arithmetic, not the formula); threshold not changed"))
-@H
-@given(requirement_cases(), st.floats(0.01, 100), st.floats(-1e3, 1e3))
-def test_h7b_implausibility_is_affine_invariant(case: tuple, a: float, b: float) -> None:
-    imp, moved, _ = moved_case(case, a, b)
-    assert np.allclose(moved, imp, rtol=1e-12, atol=0)
-
-
 @H
 @given(requirement_cases(), st.floats(0.01, 100), st.floats(-1e3, 1e3))
 def test_h7c_affine_invariance_within_the_rounding_of_the_shift(case: tuple, a: float, b: float) -> None:

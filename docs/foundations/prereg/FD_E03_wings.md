@@ -93,3 +93,16 @@ Runs: `docs/olcumler/fd_e03_ilk_kosu.txt` (first), then the corrections below. F
 **Falsifiers.** WS5 spoke in the first run (a sign).
 
 **State of E03, E04 and E05.** The criteria of the plan are met for lift, transfer, divergence and the matrices of the forces, and flutter agrees with an exact solution (0.10 %) and with another team's doublets (0.06 %). The experiment is apart, as the plan wants: 6 % in the speed, 16 % in the frequency, with a flat plate, linear air without thickness, and a profile and a flutter speed taken from memory. NOT VERIFIED: the flutter speed and the profile against Yates's report; transonic flow is excluded.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_lifting_surface.py::test_ws2_rectangles_against_the_lifting_line[10.0-0.03]` | finding | `test_lifting_surface.py::test_ws2b_what_a_line_makes_of_a_short_wing_and_of_square_tips` |
+| `test_lifting_surface.py::test_ws2_drag_of_rectangles` | finding | `test_lifting_surface.py::test_ws2b_what_a_line_makes_of_a_short_wing_and_of_square_tips`<br>`test_lifting_surface.py::test_ws1_an_ellipse` |
+| `test_lifting_surface.py::test_wf2_two_lattices` | check corrected | `test_lifting_surface.py::test_wf6_finer_lattices` |
+| `test_lifting_surface.py::test_wf5_the_flutter_frequency` | finding | `test_lifting_surface.py::test_wf5b_linear_flow_gives_a_higher_flutter_frequency` |
+<!-- /vv_kapanan -->

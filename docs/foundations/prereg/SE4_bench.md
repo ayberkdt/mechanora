@@ -102,3 +102,12 @@ At 38 475 DOF the new way takes 16.5 s, and the former had not finished after 40
 The ten parts (ratio to the reference): assembly 7.7, factorisation 7.7, iteration 4.4, element tangent 166; cost in units of the reference: material 12
 elastic laws, history 2.1, gradient 0.008 solutions, refinement 9.6 meshes, cell problem 1.9 solutions, output 31 times `numpy.savez`.
 
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_bench.py::test_bn4_iterations_are_counted_not_timed` | check corrected | `test_bench.py::test_bn4b_post_hoc_iterations_at_three_cells` |
+<!-- /vv_kapanan -->

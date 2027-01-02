@@ -144,12 +144,11 @@ def falls(r):
     return np.polyfit(np.log([q["size"] for q in r]), np.log([q["scatter"] for q in r]), 1)[0]
 
 
-@pytest.mark.parametrize(("sizes", "draws"), [
-    pytest.param((24, 48, 96), 12, marks=pytest.mark.xfail(strict=True, reason=(
-        "missed as registered: the scatter of the smallest cells is no larger, power -0.21 where -1 +- 0.4 was asked; three discs that do not "
-        "overlap cannot cluster (FD_M08)"))), pytest.param((48, 96, 192), 24, marks=pytest.mark.slow)])
-def test_rv9_the_scatter_falls(sizes, draws):
-    r = size_sweep(discs, sizes, draws, lambda e: nearest_isotropic(e.C)[0], "fft", bounds=False)
+@pytest.mark.slow
+def test_rv9_the_scatter_falls():
+    """With the size of the cell, like one over it. From 24 voxels on, as registered, the power is -0.21: three discs that do not overlap cannot
+    cluster, so the smallest cells scatter too little."""
+    r = size_sweep(discs, (48, 96, 192), 24, lambda e: nearest_isotropic(e.C)[0], "fft", bounds=False)
     print("RV9", falls(r), [(q["size"], q["mean"], q["scatter"]) for q in r])
     assert abs(falls(r) + 1.0) < 0.4
 

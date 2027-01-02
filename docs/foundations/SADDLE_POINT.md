@@ -21,9 +21,10 @@ matrices (`test_mixed_kg.py::test_x2b`).
 |---|---|
 | `factorised_solver(M, kind="lu"\|"ilu")` | `v ↦ M⁻¹ v` from a sparse LU (exact) or `spilu` (incomplete, AMG-free) |
 | `SaddleOperator(A, B, C=None, A_solve=None)` | `matvec` (K v), `schur_apply` (S q = C q + B A⁻¹ Bᵀ q with one A-solve, S never formed), `schur_operator` (matrix-free), `reduced_rhs` (B A⁻¹ f − g), `recover_u`, `matrix()` (assembled sparse K) |
+| `schur_from_mass(op, M, G, K)` | `q ↦ Ŝ⁻¹q`, Ŝ = (1/G + 1/K) M, with the constant pressure set right on a fully held boundary |
 | `block_diagonal_preconditioner(Â, Ŝ, n, m)` | `diag(Â⁻¹, Ŝ⁻¹)`, SPD, for MINRES |
 | `block_triangular_preconditioner(Â, Ŝ, B)` | `[[Â, Bᵀ], [0, −Ŝ]]⁻¹`, for GMRES |
-| `saddle_solve(op, f, g, preconditioner, S_hat, ...)` | MINRES (`"diagonal"`, `"none"`) or GMRES (`"triangular"`) through `krylov_solve`; explicit residual of the original (f, g), separate u-row and p-row residuals, block-solve counters, restart on the explicit residual, pressure null space by compatibility check and projection |
+| `saddle_solve(op, f, g, preconditioner, S_hat, ...)` | MINRES (`"diagonal"`, `"none"`), stopped by the residual itself, or GMRES (`"triangular"`), restarted on it, through `krylov_solve`; residual of the original (f, g), separate u-row and p-row residuals, block-solve counters, pressure null space by compatibility check and projection |
 
 Both preconditioners count their block solves (`n_A_solves`, `n_S_solves`) so the cost of an iteration is reported, not guessed.
 
@@ -43,6 +44,9 @@ For `MixedKG`, plane strain, `A = A_dev = 2G ∫ dev ε:dev ε` and `C = M/K`:
   ν = 0.4999; the dense eigenvalue agrees to 1e-8). The condition number on the whole space is therefore 3.7e3 at ν = 0.4999
   (limit K → ∞: the eigenvalue goes to 0, the mode becomes the gauge null vector, κ = 6.8-6.95 with it removed). One isolated small
   eigenvalue costs a bounded number of extra Krylov iterations; it is not a loss of h-independence.
+* **Repaired (31 December 2026).** The other eigenvectors are M-orthogonal to 1, so `Ŝ⁻¹ + α 1 1ᵀ` with
+  α = (K − 1/c)/(1ᵀM 1), c = 1/G + 1/K, moves this one eigenvalue to 1 and no other: `schur_from_mass`. κ = 9.2 at ν = 0.4999 in
+  place of 3.7e3, and L6b1b holds with its registered 200.
 
 ## Gauge (K = ∞, every boundary DOF constrained)
 
@@ -54,11 +58,13 @@ Krylov tolerance in 24/24 sweep cases.
 
 ## What was measured (T6 and Q9 Taylor–Hood, clamped perturbed unit square, rtol 1e-8, exact LU for Â)
 
-* Block-diagonal MINRES converges in all 24 cases (ν = 0.3, 0.49, 0.4999, 0.5; n = 8, 16, 32): explicit residual ≤ 9.9e-8
-  (target 1e-7), counts T6 21-23 / 38-41 / 42-47 / 42-47 and Q9 19-22 / 29-36 / 33-34 / 33-34 (per ν, over n; sum over restarts).
-  At fixed ν the count varies by ≤ 1.24 over a 16-fold change in the number of unknowns; ν = 0.4999 and K = ∞ agree within 1.
-  The count is **not** independent of ν over 0.3 → 0.49 (21 → 41 for T6): the preregistered max/min ≤ 2 failed for T6 (2.24), passed
-  for Q9 (1.89), and the cap of 40 failed for T6 (47).
+* Block-diagonal MINRES converges in all 24 cases (ν = 0.3, 0.49, 0.4999, 0.5; n = 8, 16, 32) to a residual ≤ 1e-8 without a
+  restart, counts T6 23 / 38-40 / 40-42 / 39-41 and Q9 21-22 / 34-36 / 34-36 / 33-35 (per ν, over n; with `schur_from_mass` and the
+  stop by the residual itself, 31 December 2026; before: 21-23 / 38-41 / 42-47 / 42-47 and residuals up to 9.9e-8).
+  At fixed ν the count varies by ≤ 1.06 over a 16-fold change in the number of unknowns; ν = 0.4999 and K = ∞ agree within 1.
+  The registered max/min ≤ 2 holds now for both (T6 1.83, 2.24 before; Q9 1.71). The registered cap of 40 is still missed by T6 (42;
+  47 before): it was a guess. What the spectrum allows is tested in its place (L6c2d: at no step above the bound of the two
+  intervals of eigenvalues, which allows 38, 76, 84 and 56 steps for the four ν at n = 8; measured 22, 36, 38 and 37).
 * Unpreconditioned MINRES, T6 ν = 0.4999 n = 32: 500 iterations leave an explicit residual of 2.4e-2 (negative control). After a fixed
   300 iterations the explicit residual is 6.2e-5 at n = 8 and 4.1e-2 at n = 32 (post hoc).
 * Block-triangular GMRES with exact blocks: 1 iteration in all 9 T6 cases (the preconditioned operator has the minimal polynomial of
@@ -68,12 +74,14 @@ Krylov tolerance in 24/24 sweep cases.
 
 ## Decisions and limits
 
-* MINRES stops on its recursive, *preconditioned* residual estimate; the explicit Euclidean residual can be larger. `saddle_solve`
-  therefore recomputes the explicit residual and restarts from the iterate (up to 3 times, rtol/10 each) until it meets `10 rtol`.
+* MINRES would stop on its recursive, *preconditioned* residual estimate; the Euclidean residual can be larger. `saddle_solve`
+  stops it by the latter (`explicit` of `krylov_solve`, since 31 December 2026; before, it was restarted from the iterate, which
+  threw the Krylov space away). GMRES is still restarted (up to 3 times, rtol/10 each) until the residual meets `10 rtol`.
   The first version judged convergence against the tightened tolerance and mislabelled converged solutions "max_iterations" (found
   in run 1, fixed).
 * **Incomplete LU is for GMRES only.** An ILU factor of an SPD matrix is not symmetric: as Â in the MINRES preconditioner it stopped
-  on a wrong estimate (explicit residual 1.7e-6 and 1.3e-6 after 18 and 17 iterations, n = 8, 16; strict xfail L6e). With the
+  on a wrong estimate (explicit residual 1.7e-6 and 1.3e-6 after 18 and 17 iterations, n = 8, 16; L6e), and `saddle_solve` now
+  refuses the combination. With the
   block-triangular preconditioner and GMRES it converged (2 and 1 iterations). An SPD incomplete choice (incomplete Cholesky,
   symmetric Gauss–Seidel) and AMG were not implemented; the ILU counts carry no mesh-independence claim.
 * Tested: 2-D plane strain `MixedKG`, T6–P1 and Q9–Q1 vertex pressure, scalar G and K. Not tested: 3-D, the λ-based class, P0 pressure

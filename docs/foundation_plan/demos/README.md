@@ -11,7 +11,7 @@ Altı parça, yükten tasarıma kadar aynı kütüphaneden geçiyor. Her parçan
 | [C. Sandviç panel](c_sandwich_panel.md) | eğilme, bir yüzü ısıtma, frekanslar, burkulma, yüzey kırışması, sesin geçişi | L02, L05, H02, D01, T05, A04, A05 | 11 / 0 / 0 | 11 / 0 / 0 |
 | [D. Diskli mil](d_rotating_component.md) | kritik hız ve dönme hareketleri, ısı iletimi, sıcak mil, diskte dönme ve ısı gerilmesi, sabit boyda gevşeme | D05, M04, H01, H02, F03 | 12 / 1 / 0 | 12 / 1 / 0 |
 | [E. Cıvatalı bağlantı](e_bolted_connection.md) | sıkma, ayırma, geri bırakma, yana itme, delikte dayanma | T03, T04, M02 | 12 / 3 / 0 | 11 / 4 / 0 |
-| [F. Eniyilenmiş braket](f_optimized_bracket.md) | en hafif tasarım, dış çizginin çizilmesi, hücreleri yarıya bölünen ağlarda yeniden hesap, düzeltme turları, en katı rakip | C05, C06, O03, O04, O07 | 10 / 1 / 0 | 9 / 2 / 0 |
+| [F. Eniyilenmiş braket](f_optimized_bracket.md) | en hafif tasarım, dış çizginin çizilmesi, hücreleri yarıya bölünen ağlarda yeniden hesap, düzeltme turları, en katı rakip | C05, C06, O03, O04, O07 | 9 / 2 / 0 | 10 / 1 / 0 |
 
 ## Kaçan hedefler (tam boy)
 
@@ -23,16 +23,17 @@ Altı parça, yükten tasarıma kadar aynı kütüphaneden geçiyor. Her parçan
 | E7 | çekme kuvveti bırakılınca cıvatada %4,3 daha az ön yük kalıyor | %2 | sürtünme yolun bir kısmını tutuyor; CalculiX de aynısını söylüyor (17,17 kN, bizde 17,22 kN). Sürtünmesiz hesapta kayıp yok. Beklenti yanlıştı |
 | E9 | CalculiX ile yer değiştirme farkı %5,5 (kaba ağda %4,2) | %3 | o programın yüzeyler arası teması sürtünmeyle duruyor, eski (düğüm–yüzey) teması koşuyor. Sürtünmesiz halde iyi teması koşuyor ve fark ağ inceldikçe %1,4'ten %0,8'e iniyor. Sürtünmeli halin bağımsız denetimi **açık** |
 | E11 | uzaydaki modelde cıvatanın kısalması, dönel modeldekinden %5,4 az | %2 | uzaydaki hücreler beş kat uzun; aynı boydaki hücrelerle fark %1,1 |
-| F4 | son tasarım en iyilik koşullarını %19 kaçırıyor | %2 | bütün sınırlar tutuyor, ama tasarım en hafifi değil; koşu yineleme sayısıyla bitti |
+| F4 | son tasarım en iyilik koşullarını %81 kaçırıyor | %2 | bütün sınırlar tutuyor, ama tasarım en hafifi değil; koşu yineleme sayısıyla bitti |
+| F9 | parçanın en dar aralığı 0,28 mm | en az 1,0 mm | bir kesici oraya giremez. Aralığın genişliği tasarımdan istenmiyor; başka NumPy ve SciPy sürümleriyle 0,57 ile 1,65 mm arasında çıktı |
 
 ## Ne gösterdiler
 
-- **A.** Taşıyıcının ilk tasarımı gereğinden ağır: aynı koşulları %56 daha az sacla karşılayan bir biçim var (6,4 mm ve 50 mm; ilk frekans 120 Hz). 4218 bilinmeyenin yerine 12'yle hesaplanan titreşim 4e-6 içinde aynı.
+- **A.** Taşıyıcının ilk tasarımı gereğinden ağır: aynı koşulları %56 daha az sacla karşılayan bir biçim var (6,4 mm ve 50 mm; ilk frekans 120 Hz). 4218 bilinmeyenin yerine 12'yle hesaplanan titreşim 2e-6 içinde aynı.
 - **B.** 30 m/s'ye kadar ıraksamayan ve çırpınmayan kanat 24,5 g (dengeli 26,4 g, yarı-izotrop 37,7 g); PanelAero ile çırpınma hızı farkı %0,25.
 - **C.** Katman katman çizilen panel, tek bir kirişin formülleriyle eğilmede %0,2, burkulmada %0,2, yüzey kırışmasında %0,8, seste 0,33 dB içinde.
 - **D.** Kritik hız sıcakta %4,3 düşüyor; şekil değiştirme enerjisinden yapılan tahmin bunu %0,13 içinde veriyor.
 - **E.** Çekme yanal kenarlardan gelince cıvatanın gerilmesi önce *azalıyor* (kaldıraç etkisi); plakalar ayrılınca çekmenin tamamını taşıyor. Yana itmede her yüz kayarken kuvvet 5,26 kN; elle hesap 5,40 kN.
-- **F.** Yoğunluklar her sınırı tuttuğu hâlde çizilen ilk parça izin verilenin 2,3 katı gerilmeyle çıktı; üç düzeltme turundan sonra 0,90. Aynı alandaki en katı braket 1,26 katıyla kalıyor. **Zayıf yanı:** dış çizgi biraz içeri alınınca (0,65) parça ikiye ayrılıyor; üretim payına dayanıklı tasarım istenmedi.
+- **F.** Yoğunluklar her sınırı tuttuğu hâlde çizilen ilk parça izin verilenin 2,2 katı gerilmeyle çıktı; dört düzeltme turundan sonra 0,87. Aynı alandaki en katı braket 1,84 katıyla kalıyor. Hangi turun tuttuğu yuvarlama hatalarına bağlı: öteki sürümlerle üç tur yetti ve parça %7 hafif kaldı. **Zayıf yanı:** dış çizgi biraz içeri alınınca (0,65) parça ikiye ayrılıyor; üretim payına dayanıklı tasarım istenmedi.
 
 ## Yolda kütüphanede bulunan hatalar
 

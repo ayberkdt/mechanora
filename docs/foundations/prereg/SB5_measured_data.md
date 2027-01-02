@@ -120,3 +120,15 @@ material, two quasi-isotropic lay-ups, thin plies, tension; the model was fixed 
 
 **Not verified:** nobody has held the numbers against the printed pages; the load direction of the second set and the meaning of the numbers in brackets in its table (taken as coefficients of variation) come from the text,
 not from a statement in the table.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_open_hole.py::test_vo4_smaller_holes_agree_as_well[3.175]` | finding | `test_open_hole.py::test_vo4b_the_smallest_hole_is_overestimated` |
+| `test_open_hole.py::test_vo5_calibrated_lengths_carry_over_to_the_other_layup` | finding | `test_open_hole.py::test_vo5b_the_calibrated_lengths_are_no_constants_of_the_material` |
+| `test_open_hole.py::test_oh3_limits_of_the_toughness` | check corrected | `test_open_hole.py::test_oh3b_post_hoc_limits_with_the_accuracy_of_the_edge_stress` |
+<!-- /vv_kapanan -->

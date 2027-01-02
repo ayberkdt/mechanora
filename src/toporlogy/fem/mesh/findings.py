@@ -30,6 +30,7 @@ SMALL = 0.05
 _LINEAR = {"T3": "T6", "T4": "T10"}
 _FLAT = 5.0                                             # an ordinary H8 cell this much wider than thick bends badly
 _LEAN = 35.0                                            # degrees; a mitred right angle has 22.5 in the mean
+_UNEVEN = 2.0                                           # a strip of one such row of thin cells is a tenth too stiff
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,17 @@ def _leaning(X: np.ndarray, axis: np.ndarray) -> np.ndarray:
     return np.asarray(np.degrees(np.arccos(np.clip(cos, 0.0, 1.0))).mean(axis=1))
 
 
+def _uneven(X: np.ndarray, axis: np.ndarray) -> np.ndarray:
+    """The longer over the shorter of two opposite sides in the plane of the wall, of H8 cells ``X`` (cells, 8, 3) whose
+    direction ``axis`` of the reference cell leads through it."""
+    low = np.array([[0, 3, 7, 4], [0, 1, 5, 4], [0, 1, 2, 3]])[axis]
+    high = np.array([[1, 2, 6, 5], [3, 2, 6, 7], [4, 5, 6, 7]])[axis]
+    mid = 0.5 * (np.take_along_axis(X, low[:, :, None], axis=1) + np.take_along_axis(X, high[:, :, None], axis=1))
+    side = np.linalg.norm(np.roll(mid, -1, axis=1) - mid, axis=2)
+    pair = np.sort(np.stack([side[:, [0, 2]], side[:, [1, 3]]], axis=1), axis=2)
+    return np.asarray((pair[:, :, 1] / np.maximum(pair[:, :, 0], 1e-12 * side.max(axis=1, keepdims=True))).max(axis=1))
+
+
 def check_model(model: ElasticModel) -> list[Finding]:
     """The mesh, the kind of cells for the material, pieces without a connection, what the model itself remarked."""
     m, thin = model.mesh, model.problem.thin
@@ -158,6 +170,14 @@ def check_model(model: ElasticModel) -> list[Finding]:
                                f"square to the wall ({lean[k]:.0f} degrees off) and may be too stiff: they need rows "
                                "of cells through the wall, as the parts wall and box have them and a drawing of the "
                                "wall that is pushed through its thickness",
+                               _tuple(m.cell_points(on[[k]])[0].mean(axis=0))))
+        uneven = _uneven(m.cell_points(on), thin[on])
+        if (bad := uneven > _UNEVEN).any():
+            k = int(uneven.argmax())
+            out.append(Finding("note", "uneven_thin_cells", f"{int(bad.sum())} thin cells have opposite sides, one up "
+                               f"to {uneven[k]:.3g} times as long as the other. Where the wall is bent in its plane "
+                               "such cells are too stiff, one row of them by a quarter with sides of four to one; "
+                               "several rows across it make up for that",
                                _tuple(m.cell_points(on[[k]])[0].mean(axis=0))))
     nu, kept = float(model.poisson().max()), model.problem.volume
     if nu >= NEARLY_CONSTANT_VOLUME:

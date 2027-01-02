@@ -95,3 +95,13 @@ rows): 18 passed, 1 xfailed.
 
 MD6 is a comparison with measured data, but the equation was fitted by NIST to data of this kind, so it checks the
 transcription and the code rather than predicting an experiment.
+
+<!-- vv_kapanan: generated -->
+## What became of the misses (2026-12-31)
+
+Registered checks of this page that did not hold, and how they were closed. The reasons: [`docs/vv_kapanan.md`](../../vv_kapanan.md).
+
+| Check | Closed as | What holds now |
+|:---|:---|:---|
+| `test_material_data.py::test_md1_laws_against_high_precision_equations` | check corrected | `test_material_data.py::test_md1b_post_hoc_rounding_bound` |
+<!-- /vv_kapanan -->
